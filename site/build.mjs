@@ -38,6 +38,8 @@ function median(samples) {
 }
 
 const largest = report.protocol.sizes.at(-1);
+const revision = /^[a-f0-9]{40}$/.test(report.machine.commit) ? report.machine.commit : "main";
+const sourceRoot = `https://github.com/yuechen-li-dev/TypeScriptBench/blob/${revision}`;
 const passing = report.results.filter(({ status }) => status === "pass");
 const summaries = passing.map((result) => ({
   id: result.id,
@@ -80,15 +82,20 @@ function render(result) {
 <table><caption>First reused process (ms)</caption><thead><tr><th scope="col">Batch</th><th scope="col">Time</th></tr></thead><tbody>${trace}</tbody></table></details>`;
   return Runner(
     escape(result.name), "Pass",
-    `${result.build.appBytes.toLocaleString("en-US")} application bytes · ${escape(result.clock)} · <a href="https://github.com/yuechen-li-dev/TypeScriptBench/blob/${escape(report.machine.commit || "main")}/${escape(result.source)}">Source</a>`,
+    `${result.build.appBytes.toLocaleString("en-US")} application bytes · ${escape(result.clock)} · <a href="${sourceRoot}/${escape(result.source)}">Source</a>`,
     metrics + details,
   );
 }
 
 const machine = report.machine;
 const description = "Synthetic sensor readings are grouped into eight buckets. Each run must match an independent digest before its timing is shown.";
-const provenance = `${report.protocol.smoke ? "Smoke run · " : ""}${machine.platform}/${machine.arch} · ${machine.cpu} · ${report.generatedAt.slice(0, 10)}`;
-await writeFile(resolve(output, "index.html"), Page(escape(report.suite), description, escape(provenance), report.results.map(render).join("")));
+const mode = report.protocol.smoke ? "Smoke run" : "Sanity suite";
+const provenance = `${mode} · ${machine.platform}/${machine.arch} · ${machine.cpu} · ${report.generatedAt.slice(0, 10)}`;
+const page = Page(
+  escape(report.suite), description, escape(provenance),
+  `${sourceRoot}/README.md#measurement`, report.results.map(render).join(""),
+);
+await writeFile(resolve(output, "index.html"), page);
 await writeFile(resolve(output, "results.json"), raw);
 await copyFile(resolve(root, "site", "dashboard.css"), resolve(output, "dashboard.css"));
 console.log(`Wrote ${resolve(output, "index.html")}`);

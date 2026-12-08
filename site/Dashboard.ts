@@ -8,7 +8,7 @@ export function Runner(title: string, outcome: string, summary: string, details:
     return `<article class="runner"><div class="runner-title"><h3>${title}</h3><span class="outcome">${outcome}</span></div><p>${summary}</p>${details}</article>`;
 }
 
-export function Page(title: string, description: string, provenance: string, cards: string): string {
+export function Page(title: string, description: string, provenance: string, methodology: string, cards: string): string {
     return `<!doctype html>
 <html lang="en">
 <head>
@@ -22,7 +22,7 @@ export function Page(title: string, description: string, provenance: string, car
 <p class="brand">TypeScriptBench</p>
 <h1>${title}</h1>
 <p class="description">${description}</p>
-<nav aria-label="Run data"><a href="results.json">Raw results</a><a href="https://github.com/yuechen-li-dev/TypeScriptBench#measurement">Methodology</a></nav>
+<nav aria-label="Run data"><a href="results.json">Raw results</a><a href="${methodology}">Methodology</a></nav>
 </header>
 <section aria-labelledby="results-heading">
 <div class="section-heading"><h2 id="results-heading">Compiler results</h2><p>${provenance}</p></div>
