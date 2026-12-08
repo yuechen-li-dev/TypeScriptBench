@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  background: #111713;
+  color: #f0f4ea;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+body { margin: 0; }
+main { width: min(100% - 2.5rem, 66rem); margin: 0 auto; padding-block: 4rem; }
+header { border-bottom: 1px solid #415348; padding-bottom: 2.5rem; }
+.brand { margin: 0; color: #bcf783; font: 700 .9rem ui-monospace, monospace; }
+h1 { font-size: clamp(2.25rem, 7vw, 4.5rem); line-height: 1.06; margin: .7rem 0; letter-spacing: -.05em; }
+.description { max-width: 44rem; color: #cad8c9; }
+nav { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+a { color: #bcf783; text-underline-offset: .2em; }
+.section-heading { display: flex; gap: .5rem 1.5rem; align-items: baseline; flex-wrap: wrap; margin-block: 1.5rem 1rem; }
+.section-heading h2, .section-heading p { margin: 0; }
+.section-heading p, .runner p { color: #cad8c9; font-size: .875rem; }
+.runners { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: .85rem; }
+.runner { padding: 1.1rem; min-width: 0; background: #1b251d; border: 1px solid #415348; border-radius: .5rem; }
+.runner-title { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.runner-title h3 { font-size: 1rem; margin: 0; }
+.outcome { color: #bcf783; font: .8rem/1.4 ui-monospace, monospace; text-align: right; }
+.metric { display: grid; grid-template-columns: minmax(0, 11rem) minmax(2rem, 1fr) minmax(5rem, auto); gap: .5rem; align-items: center; font-size: .875rem; margin-block: .35rem; }
+.metric b { text-align: right; font-variant-numeric: tabular-nums; }
+meter { width: 100%; accent-color: #bcf783; }
+meter::-webkit-meter-optimum-value { background: #bcf783; }
+meter::-moz-meter-bar { background: #bcf783; }
+summary { cursor: pointer; margin-top: .7rem; color: #e2ebdd; }
+table { width: 100%; border-collapse: collapse; margin-block: .8rem; font-size: .8rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .35rem .4rem; border-bottom: 1px solid #415348; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
+@media (max-width: 32rem) { main { padding-block: 2rem; } }
