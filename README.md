@@ -28,10 +28,11 @@ in [cases.mjs](harness/cases.mjs). The
 [microbenchmark oracle](workloads/micro/oracle.mjs) computes expected digests
 independently of the timed executables.
 
-The matrix multiply detail page also reports two Copeland `Tensor.MatMul`
-lanes, one per backend. They use the same inputs, oracle, sizes, and trials as
-the handwritten loops, with input initialization and the output digest included
-in the timing. The suite table reports the original six lanes.
+The suite table labels the Copeland matrix multiply results that use the
+`Tensor.MatMul` builtin. The matrix detail page reports both the builtin and
+handwritten loops for each Copeland backend. All matrix lanes use the same
+inputs, oracle, sizes, and trials. The timing includes input initialization
+and the output digest.
 
 | Lane | Compiler and runtime |
 | --- | --- |

@@ -15,8 +15,12 @@ export function Section(title: string, provenance: string, cards: string): strin
 </section>`;
 }
 
-export function SuiteRow(href: string, title: string, cells: string): string {
-    return `<tr><th scope="row"><a href="${href}">${title}</a></th>${cells}</tr>`;
+export function SuiteRow(href: string, title: string, implementation: string, cells: string): string {
+    let note: string = "";
+    if (implementation.length > 0) {
+        note = `<small class="implementation">${implementation}</small>`;
+    }
+    return `<tr><th scope="row"><a href="${href}">${title}</a>${note}</th>${cells}</tr>`;
 }
 
 export function SuiteTable(columns: string, rows: string): string {

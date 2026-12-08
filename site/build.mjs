@@ -149,11 +149,17 @@ function compare(workload, reports) {
     const speedup = usable.length === reports.length ? median(usable.map((item) => item.speedup)) : null;
     comparisons.push({ id: adapter.id, observations, speedup });
   }
-  return { id: workload.id, name: workload.name, comparisons };
+  return { id: workload.id, name: workload.name, summary: workload.summary, comparisons };
 }
 
 function renderComparison(comparison) {
-  const cells = comparison.comparisons.slice(0, adapters.length).map(({ observations, speedup }) => {
+  const cells = adapters.map(({ id }) => {
+    const lane = comparison.summary?.lanes[id] ?? id;
+    const result = comparison.comparisons.find((item) => item.id === lane);
+    if (!result) {
+      throw new Error(`Missing summary lane ${lane} for ${comparison.id}.`);
+    }
+    const { observations, speedup } = result;
     if (speedup !== null) {
       const samples = observations.map((item) => `VM ${item.replica} ${item.speedup.toFixed(2)}×`).join(" · ");
       return `<td title="${escape(samples)}"><strong>${speedup.toFixed(2)}×</strong></td>`;
@@ -162,7 +168,7 @@ function renderComparison(comparison) {
     const label = failures.length === 0 ? "—" : `${observations.length - failures.length}/${observations.length} pass`;
     return `<td aria-label="${escape(failures.length ? label : "Below clock resolution or baseline unavailable")}">${escape(label)}</td>`;
   }).join("");
-  return SuiteRow(comparison.id + ".html", escape(comparison.name), cells);
+  return SuiteRow(comparison.id + ".html", escape(comparison.name), escape(comparison.summary?.label), cells);
 }
 
 async function renderSuite(directory) {

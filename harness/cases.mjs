@@ -39,6 +39,13 @@ export const microbenchmarks = [
       "Multiply square dense integer matrices and fold the weighted product entries. The Tensor.MatMul lanes use Copeland’s matrix intrinsic with the same inputs and digest.",
       "matrix width", [16, 56, 224], [[1, 0, 100072], [4, 3, 600899]], oracle.matrixMultiply),
     copelandTensor: resolve(root, "workloads", "micro", "matrix-multiply", "CopelandTensor.ts"),
+    summary: {
+      label: "Copeland uses Tensor.MatMul",
+      lanes: {
+        "copeland-node": "copeland-tensor-node",
+        "copeland-dotnet": "copeland-tensor-dotnet",
+      },
+    },
   },
   micro("insertion-sort", "Insertion sort", "Sort a deterministic dense integer array and digest its order.",
     "elements", [128, 1024, 11000], [[1, 1, 39022], [32, 99, 913653]], oracle.insertionSort),
