@@ -64,14 +64,17 @@ function render(result) {
   }
   const metrics = summary.metrics.map(({ label, value }, index) => {
     const width = maxima[index] === 0 ? 0 : value * 100 / maxima[index];
-    return Metric(escape(label), format(value), width.toFixed(3));
+    const duration = index === 2 && value === 0 ? "&lt;1" : format(value);
+    return Metric(escape(label), duration, width.toFixed(3));
   }).join("");
   const freshRows = report.protocol.sizes.map((size) => {
     const samples = result.fresh[size].map(({ firstResultMs }) => firstResultMs);
     return `<tr><th scope="row">${size.toLocaleString("en-US")}</th><td>${format(median(samples))}</td><td>${format(Math.min(...samples))}</td><td>${format(Math.max(...samples))}</td></tr>`;
   }).join("");
-  const trace = result.reused[0].batches.map(({ milliseconds }, index) =>
-    `<tr><th scope="row">${index + 1}</th><td>${format(milliseconds)}</td></tr>`).join("");
+  const trace = result.reused[0].batches.map(({ milliseconds }, index) => {
+    const duration = milliseconds === 0 ? "&lt;1" : format(milliseconds);
+    return `<tr><th scope="row">${index + 1}</th><td>${duration}</td></tr>`;
+  }).join("");
   const details = `<details><summary>Fresh processes and batch trace</summary>
 <table><caption>Time to first result (ms)</caption><thead><tr><th scope="col">Rows</th><th scope="col">Median</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead><tbody>${freshRows}</tbody></table>
 <table><caption>First reused process (ms)</caption><thead><tr><th scope="col">Batch</th><th scope="col">Time</th></tr></thead><tbody>${trace}</tbody></table></details>`;
