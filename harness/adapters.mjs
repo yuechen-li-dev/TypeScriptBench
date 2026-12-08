@@ -22,6 +22,15 @@ export const adapters = [
   { id: "gea", name: "GEA → C++ → Clang/LLVM", dialect: "ordinary", clock: "Date.now (1 ms)", build: buildGea },
 ];
 
+const tensorAdapters = [
+  { id: "copeland-tensor-node", name: "Copeland Tensor.MatMul → JS → Node", dialect: "copelandTensor", clock: "performance.now", build: buildCopelandJs },
+  { id: "copeland-tensor-dotnet", name: "Copeland Tensor.MatMul → C# → .NET 10 RyuJIT", dialect: "copelandTensor", clock: "Stopwatch", build: buildCopelandClr },
+];
+
+export function adaptersFor(workload) {
+  return workload.copelandTensor ? [...adapters, ...tensorAdapters] : adapters;
+}
+
 export const clang = process.env.CXX || "clang++";
 
 export async function stageWorkload(workload, directory) {
@@ -35,6 +44,7 @@ export async function stageWorkload(workload, directory) {
   return {
     ordinary,
     copeland: workload.copeland,
+    copelandTensor: workload.copelandTensor,
     ordinarySha256: createHash("sha256").update(input).digest("hex"),
   };
 }
@@ -52,7 +62,7 @@ export async function buildAdapter(adapter, runDirectory, input) {
   };
 
   try {
-    const artifact = await adapter.build(output, build, input);
+    const artifact = await adapter.build(output, build, input[adapter.dialect]);
     const files = await Promise.all(artifact.files.map(async (file) => ({
       name: basename(file),
       bytes: (await stat(file)).size,
@@ -77,7 +87,7 @@ export async function buildAdapter(adapter, runDirectory, input) {
   }
 }
 
-async function buildTs7(output, build, { ordinary }) {
+async function buildTs7(output, build, ordinary) {
   const resolverPath = resolve(root, "node_modules", "typescript", "lib", "getExePath.js");
   const { default: getExecutable } = await import(pathToFileURL(resolverPath));
   await build([getExecutable(), "-p", resolve(dirname(ordinary), "tsconfig.json"), "--outDir", output, "--pretty", "false"]);
@@ -85,7 +95,7 @@ async function buildTs7(output, build, { ordinary }) {
   return { launch: [process.execPath, js], files: [js] };
 }
 
-async function buildCopelandJs(output, build, { copeland: copelandSource }) {
+async function buildCopelandJs(output, build, copelandSource) {
   const js = resolve(output, "benchmark.cjs");
   const host = resolve(output, "host.cjs");
   await build(copeland("compile", copelandSource, "--emit", "javascript", "--javascript-profile", "production", "--out", js));
@@ -95,7 +105,7 @@ async function buildCopelandJs(output, build, { copeland: copelandSource }) {
   return { launch: [process.execPath, host], files: [js, host] };
 }
 
-async function buildCopelandClr(output, build, { copeland: copelandSource }) {
+async function buildCopelandClr(output, build, copelandSource) {
   const project = resolve(output, "Benchmark.csproj");
   const generated = resolve(output, "Benchmark.g.cs");
   const published = resolve(output, "publish");
@@ -110,13 +120,13 @@ async function buildCopelandClr(output, build, { copeland: copelandSource }) {
   return { launch: ["dotnet", resolve(published, "Benchmark.dll")], files };
 }
 
-async function buildScriptc(output, build, { ordinary }) {
+async function buildScriptc(output, build, ordinary) {
   const binary = resolve(output, executable);
   await build([...packageBin(peerRoot, "scriptc", "scriptc"), "build", ordinary, "--backend", "llvm", "-o", binary]);
   return { launch: [binary], files: [binary] };
 }
 
-async function buildPerry(output, build, { ordinary }) {
+async function buildPerry(output, build, ordinary) {
   const binary = resolve(output, executable);
   const [, launcher] = packageBin(peerRoot, "@perryts/perry", "perry");
   const require = createRequire(launcher);
@@ -150,7 +160,7 @@ async function buildPerry(output, build, { ordinary }) {
   return { launch: [binary], files: [binary] };
 }
 
-async function buildGea(output, build, { ordinary }) {
+async function buildGea(output, build, ordinary) {
   const probe = await execute([clang, "--version"], { timeout: 10_000 });
   if (!succeeded(probe) || !/\bclang version\b/i.test(probe.stdout)) {
     throw new Error(`GEA requires a Clang C++ compiler; ${clang} reported: ${probe.stdout || probe.stderr || probe.error}`);

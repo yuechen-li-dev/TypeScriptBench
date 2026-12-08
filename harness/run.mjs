@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { arch, cpus, release } from "node:os";
 import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { adapters, buildAdapter, clang, newRunDirectory, stageWorkload } from "./adapters.mjs";
+import { adaptersFor, buildAdapter, clang, newRunDirectory, stageWorkload } from "./adapters.mjs";
 import { workloads } from "./cases.mjs";
 import { dist, root, toolchains } from "./paths.mjs";
 import { execute, succeeded } from "./process.mjs";
@@ -12,19 +12,21 @@ const { values: options } = parseArgs({
   options: {
     smoke: { type: "boolean" },
     case: { type: "string", default: process.env.BENCH_CASE || "telemetry" },
-    runners: { type: "string", default: adapters.map(({ id }) => id).join(",") },
+    runners: { type: "string" },
     output: { type: "string", default: process.env.BENCH_OUTPUT || resolve(dist, "results.json") },
   },
 });
-const requested = new Set(options.runners.split(","));
-const selected = adapters.filter(({ id }) => requested.has(id));
-if (selected.length !== requested.size) {
-  throw new Error("Unknown runner. Use " + adapters.map(({ id }) => id).join(", "));
-}
 const smoke = options.smoke || process.env.BENCH_SMOKE === "1";
 const workload = workloads.find(({ id }) => id === options.case);
 if (!workload) {
   throw new Error("Unknown workload. Use " + workloads.map(({ id }) => id).join(", "));
+}
+
+const available = adaptersFor(workload);
+const requested = new Set(options.runners?.split(",") ?? available.map(({ id }) => id));
+const selected = available.filter(({ id }) => requested.has(id));
+if (selected.length !== requested.size) {
+  throw new Error("Unknown runner for " + workload.id + ". Use " + available.map(({ id }) => id).join(", "));
 }
 
 const checks = workload.checks.map(([size, seed, digest]) => ({ size, seed, digest }));
@@ -210,7 +212,8 @@ await writeFile(output, JSON.stringify({
 }, null, 2) + "\n");
 console.log(`Wrote ${output}`);
 
-const required = new Set(["ts7-node", "copeland-node", "copeland-dotnet"]);
+const required = new Set(selected.filter(({ id, dialect }) => id === "ts7-node" || dialect !== "ordinary")
+  .map(({ id }) => id));
 if (results.some(({ id, status }) => required.has(id) && status !== "pass")) {
   process.exitCode = 1;
 }

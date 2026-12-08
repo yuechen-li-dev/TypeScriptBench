@@ -28,6 +28,11 @@ in [cases.mjs](harness/cases.mjs). The
 [microbenchmark oracle](workloads/micro/oracle.mjs) computes expected digests
 independently of the timed executables.
 
+The matrix multiply detail page also reports two Copeland `Tensor.MatMul`
+lanes, one per backend. They use the same inputs, oracle, sizes, and trials as
+the handwritten loops, with input initialization and the output digest included
+in the timing. The suite table reports the original six lanes.
+
 | Lane | Compiler and runtime |
 | --- | --- |
 | TypeScript 7 | Go-based `typescript@7.0.2` with Node/V8 |
@@ -93,7 +98,7 @@ from both VMs per workload. To rebuild that dashboard, collect the
 - **Correctness.** Check known-answer cases and verify every recorded batch
   against its oracle. Build failures, incorrect results, crashes, timeouts,
   and malformed output remain visible with diagnostics and no timing bar.
-  The three managed runtime lanes are required for the workflow to pass.
+  All measured TypeScript 7 and Copeland lanes are required for the workflow to pass.
 
 TSPack installs the locked TypeScript compiler and runs the declared benchmark
 and dashboard targets. Peer compilers use a separate npm lock. The root npm

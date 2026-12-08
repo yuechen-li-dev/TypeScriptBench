@@ -1,7 +1,7 @@
 import { appendFile, copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { adapters } from "../harness/adapters.mjs";
+import { adapters, adaptersFor } from "../harness/adapters.mjs";
 import { microbenchmarks, telemetry, workloads } from "../harness/cases.mjs";
 import { copeland, dist, root } from "../harness/paths.mjs";
 import { execute, succeeded } from "../harness/process.mjs";
@@ -131,7 +131,7 @@ async function readReport(path) {
 
 function compare(workload, reports) {
   const comparisons = [];
-  for (const adapter of adapters) {
+  for (const adapter of adaptersFor(workload)) {
     const observations = reports.map((report) => {
       const row = report.results.find(({ id }) => id === adapter.id);
       const node = report.results.find(({ id }) => id === "ts7-node");
@@ -153,7 +153,7 @@ function compare(workload, reports) {
 }
 
 function renderComparison(comparison) {
-  const cells = comparison.comparisons.map(({ observations, speedup }) => {
+  const cells = comparison.comparisons.slice(0, adapters.length).map(({ observations, speedup }) => {
     if (speedup !== null) {
       const samples = observations.map((item) => `VM ${item.replica} ${item.speedup.toFixed(2)}×`).join(" · ");
       return `<td title="${escape(samples)}"><strong>${speedup.toFixed(2)}×</strong></td>`;
@@ -184,12 +184,14 @@ async function renderSuite(directory) {
     if (replicas.length !== 2 || replicas[0].replica !== 1 || replicas[1].replica !== 2) {
       throw new Error(`Expected two distinct replicas for ${workload.id}.`);
     }
+    const expectedAdapters = adaptersFor(workload);
     for (const report of replicas) {
       if (report.protocol.smoke || report.machine.dirty || report.machine.githubRun !== machine.githubRun
         || report.machine.commit !== machine.commit || report.versions.copeland !== versions.copeland
         || report.machine.platform !== "linux" || report.machine.arch !== "x64"
         || report.protocol.sizes.join(",") !== workload.sizes.join(",")
-        || report.results.length !== adapters.length || adapters.some(({ id }) => !report.results.some((row) => row.id === id))) {
+        || report.results.length !== expectedAdapters.length
+        || expectedAdapters.some(({ id }) => !report.results.some((row) => row.id === id))) {
         throw new Error(`Incompatible report for ${workload.id}, replica ${report.replica}.`);
       }
       const raw = resolve(rawDir, `${workload.id}-vm${report.replica}.json`);
