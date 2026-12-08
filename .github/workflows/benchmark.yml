@@ -1,0 +1,69 @@
+name: Sanity benchmark
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'codex/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  telemetry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read toolchain pins
+        id: versions
+        shell: bash
+        run: |
+          echo "copeland=$(jq -r .copeland toolchains.json)" >> "$GITHUB_OUTPUT"
+          echo "tspack=$(jq -r .tspack toolchains.json)" >> "$GITHUB_OUTPUT"
+          echo "node=$(jq -r .node toolchains.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: yuechen-li-dev/Copeland
+          ref: ${{ steps.versions.outputs.copeland }}
+          path: dist/upstream-copeland
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.versions.outputs.node }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: yuechen-li-dev/tspack/.github/actions/setup-tspack@v0.1.15
+        with:
+          version: ${{ steps.versions.outputs.tspack }}
+          github-token: ${{ github.token }}
+      - name: Prepare native toolchains
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld libuv1-dev libssl-dev zlib1g-dev pkg-config
+          npm ci --prefix tools/peers --ignore-scripts --no-audit --no-fund
+          npm rebuild --prefix tools/peers scriptc
+      - name: Build Copeland CLI
+        shell: bash
+        run: |
+          copeland="dist/upstream-copeland/src/Copeland/Copeland.Cli"
+          test "$(git -C dist/upstream-copeland rev-parse HEAD)" = "${{ steps.versions.outputs.copeland }}"
+          dotnet build "$copeland/Copeland.Cli.csproj" --configuration Release --framework net10.0
+          echo "COPELAND_CLI_DLL=$PWD/$copeland/bin/Release/net10.0/Copeland.Cli.dll" >> "$GITHUB_ENV"
+      - name: Materialize the locked benchmark workspace
+        run: tspack sync
+      - name: Measure on the same VM
+        run: tspack run benchmark
+      - name: Render the results with Copeland TS
+        if: ${{ !cancelled() && hashFiles('dist/results.json') != '' }}
+        run: tspack run dashboard
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && hashFiles('dist/results.json') != '' }}
+        with:
+          name: telemetry-linux-x64
+          path: dist/site/
+          if-no-files-found: error
