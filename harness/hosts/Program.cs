@@ -8,7 +8,7 @@ var rounds = int.Parse(args[2], CultureInfo.InvariantCulture);
 for (var round = 0; round < rounds; round++)
 {
     var started = Stopwatch.GetTimestamp();
-    var digest = Copeland.Generated.CopelandModule.Telemetry(rows, seed + round);
+    var digest = Copeland.Generated.CopelandModule.Run(rows, seed + round);
     var elapsed = Stopwatch.GetElapsedTime(started);
     Console.WriteLine(FormattableString.Invariant($"RESULT {digest} {elapsed.TotalMilliseconds}"));
 }

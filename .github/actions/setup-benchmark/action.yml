@@ -1,0 +1,38 @@
+name: Set up TypeScriptBench
+description: Install the pinned Node, .NET, Copeland and TSPack toolchains.
+runs:
+  using: composite
+  steps:
+    - name: Read toolchain pins
+      id: versions
+      shell: bash
+      run: |
+        echo "copeland=$(jq -r .copeland toolchains.json)" >> "$GITHUB_OUTPUT"
+        echo "tspack=$(jq -r .tspack toolchains.json)" >> "$GITHUB_OUTPUT"
+        echo "node=$(jq -r .node toolchains.json)" >> "$GITHUB_OUTPUT"
+    - uses: actions/checkout@v4
+      with:
+        repository: yuechen-li-dev/Copeland
+        ref: ${{ steps.versions.outputs.copeland }}
+        path: dist/upstream-copeland
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ steps.versions.outputs.node }}
+    - uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: global.json
+    - uses: yuechen-li-dev/tspack/.github/actions/setup-tspack@v0.1.15
+      with:
+        version: ${{ steps.versions.outputs.tspack }}
+        github-token: ${{ github.token }}
+    - name: Build Copeland CLI
+      shell: bash
+      run: |
+        copeland="dist/upstream-copeland/src/Copeland/Copeland.Cli"
+        test "$(git -C dist/upstream-copeland rev-parse HEAD)" = "${{ steps.versions.outputs.copeland }}"
+        dotnet build "$copeland/Copeland.Cli.csproj" --configuration Release --framework net10.0
+        echo "COPELAND_CLI_DLL=$PWD/$copeland/bin/Release/net10.0/Copeland.Cli.dll" >> "$GITHUB_ENV"
+    - name: Materialize the locked benchmark workspace
+      shell: bash
+      run: tspack sync

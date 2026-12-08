@@ -5,7 +5,7 @@ record Reading {
     value: int;
 }
 
-export function Telemetry(rows: int, seed: int): int {
+export function Run(rows: int, seed: int): int {
     const counts: MutableArray<int> = MutableArray<int>(8);
     const totals: MutableArray<int> = MutableArray<int>(8);
     let state: int = seed;

@@ -8,7 +8,31 @@ export function Runner(title: string, outcome: string, summary: string, details:
     return `<article class="runner"><div class="runner-title"><h3>${title}</h3><span class="outcome">${outcome}</span></div><p>${summary}</p>${details}</article>`;
 }
 
-export function Page(title: string, description: string, provenance: string, methodology: string, cards: string): string {
+export function Section(title: string, provenance: string, cards: string): string {
+    return `<section aria-label="${title}">
+<div class="section-heading"><h2>${title}</h2><p>${provenance}</p></div>
+<div class="runners">${cards}</div>
+</section>`;
+}
+
+export function SuiteRow(href: string, title: string, cells: string): string {
+    return `<tr><th scope="row"><a href="${href}">${title}</a></th>${cells}</tr>`;
+}
+
+export function SuiteTable(columns: string, rows: string): string {
+    return `<section aria-labelledby="suite-heading">
+<div class="section-heading"><h2 id="suite-heading">Suite 01 · Classic microbenchmarks</h2></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Workload comparison">
+<table class="suite-table">
+<caption>Late batches relative to Node on the same VM. Higher is faster.</caption>
+<thead><tr><th scope="col">Workload</th>${columns}</tr></thead>
+<tbody>${rows}</tbody>
+</table>
+</div>
+</section>`;
+}
+
+export function Page(title: string, description: string, links: string, contents: string): string {
     return `<!doctype html>
 <html lang="en">
 <head>
@@ -22,12 +46,9 @@ export function Page(title: string, description: string, provenance: string, met
 <p class="brand">TypeScriptBench</p>
 <h1>${title}</h1>
 <p class="description">${description}</p>
-<nav aria-label="Run data"><a href="results.json">Raw results</a><a href="${methodology}">Methodology</a></nav>
+<nav aria-label="Benchmark navigation">${links}</nav>
 </header>
-<section aria-labelledby="results-heading">
-<div class="section-heading"><h2 id="results-heading">Compiler results</h2><p>${provenance}</p></div>
-<div class="runners">${cards}</div>
-</section>
+${contents}
 </main></body>
 </html>`;
 }

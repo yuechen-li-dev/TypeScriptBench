@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url";
 
 export const root = fileURLToPath(new URL("..", import.meta.url));
 export const dist = resolve(root, "dist");
-export const workload = resolve(root, "workloads", "telemetry");
 export const toolchains = JSON.parse(readFileSync(resolve(root, "toolchains.json"), "utf8"));
 
 export function copeland(...args) {

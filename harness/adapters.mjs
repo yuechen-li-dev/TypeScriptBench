@@ -1,31 +1,45 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync } from "node:fs";
-import { appendFile, copyFile, mkdir, readdir, stat } from "node:fs/promises";
+import { appendFile, copyFile, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { basename, dirname, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { createZstdDecompress } from "node:zlib";
-import { copeland, dist, packageBin, root, workload } from "./paths.mjs";
+import { copeland, dist, packageBin, root } from "./paths.mjs";
 import { execute, succeeded } from "./process.mjs";
 
-const ordinary = resolve(workload, "ordinary", "Telemetry.ts");
-const copelandSource = resolve(workload, "copeland", "Telemetry.ts");
+const hosts = resolve(root, "harness", "hosts");
 const peerRoot = resolve(root, "tools", "peers");
-const executable = process.platform === "win32" ? "telemetry.exe" : "telemetry";
+const executable = process.platform === "win32" ? "benchmark.exe" : "benchmark";
 
 export const adapters = [
-  { id: "ts7-node", name: "TypeScript 7 → Node", source: ordinary, clock: "Date.now (1 ms)", build: buildTs7 },
-  { id: "copeland-node", name: "Copeland TS → JS → Node", source: copelandSource, clock: "performance.now", build: buildCopelandJs },
-  { id: "copeland-dotnet", name: "Copeland TS → C# → .NET 10 RyuJIT", source: copelandSource, clock: "Stopwatch", build: buildCopelandClr },
-  { id: "scriptc", name: "ScriptC → LLVM", source: ordinary, clock: "Date.now (1 ms)", build: buildScriptc },
-  { id: "perry", name: "Perry → LLVM", source: ordinary, clock: "Date.now (1 ms)", build: buildPerry },
-  { id: "gea", name: "GEA → C++ → Clang/LLVM", source: ordinary, clock: "Date.now (1 ms)", build: buildGea },
+  { id: "ts7-node", name: "TypeScript 7 → Node", dialect: "ordinary", clock: "Date.now (1 ms)", build: buildTs7 },
+  { id: "copeland-node", name: "Copeland TS → JS → Node", dialect: "copeland", clock: "performance.now", build: buildCopelandJs },
+  { id: "copeland-dotnet", name: "Copeland TS → C# → .NET 10 RyuJIT", dialect: "copeland", clock: "Stopwatch", build: buildCopelandClr },
+  { id: "scriptc", name: "ScriptC → LLVM", dialect: "ordinary", clock: "Date.now (1 ms)", build: buildScriptc },
+  { id: "perry", name: "Perry → LLVM", dialect: "ordinary", clock: "Date.now (1 ms)", build: buildPerry },
+  { id: "gea", name: "GEA → C++ → Clang/LLVM", dialect: "ordinary", clock: "Date.now (1 ms)", build: buildGea },
 ];
 
 export const clang = process.env.CXX || "clang++";
 
-export async function buildAdapter(adapter, runDirectory) {
+export async function stageWorkload(workload, directory) {
+  const ordinary = resolve(directory, "Benchmark.ts");
+  const kernel = await readFile(workload.ordinary, "utf8");
+  const host = await readFile(resolve(hosts, "ordinary.ts"), "utf8");
+  const input = kernel + "\n" + host;
+  await writeFile(ordinary, input);
+  await copyFile(resolve(hosts, "runtime.d.ts"), resolve(directory, "runtime.d.ts"));
+  await copyFile(resolve(hosts, "tsconfig.json"), resolve(directory, "tsconfig.json"));
+  return {
+    ordinary,
+    copeland: workload.copeland,
+    ordinarySha256: createHash("sha256").update(input).digest("hex"),
+  };
+}
+
+export async function buildAdapter(adapter, runDirectory, input) {
   const output = resolve(runDirectory, adapter.id);
   await mkdir(output);
   const commands = [];
@@ -38,7 +52,7 @@ export async function buildAdapter(adapter, runDirectory) {
   };
 
   try {
-    const artifact = await adapter.build(output, build);
+    const artifact = await adapter.build(output, build, input);
     const files = await Promise.all(artifact.files.map(async (file) => ({
       name: basename(file),
       bytes: (await stat(file)).size,
@@ -63,46 +77,46 @@ export async function buildAdapter(adapter, runDirectory) {
   }
 }
 
-async function buildTs7(output, build) {
+async function buildTs7(output, build, { ordinary }) {
   const resolverPath = resolve(root, "node_modules", "typescript", "lib", "getExePath.js");
   const { default: getExecutable } = await import(pathToFileURL(resolverPath));
-  await build([getExecutable(), "-p", resolve(workload, "ordinary", "tsconfig.json"), "--outDir", output, "--pretty", "false"]);
-  const js = resolve(output, "Telemetry.js");
+  await build([getExecutable(), "-p", resolve(dirname(ordinary), "tsconfig.json"), "--outDir", output, "--pretty", "false"]);
+  const js = resolve(output, "Benchmark.js");
   return { launch: [process.execPath, js], files: [js] };
 }
 
-async function buildCopelandJs(output, build) {
-  const js = resolve(output, "telemetry.cjs");
+async function buildCopelandJs(output, build, { copeland: copelandSource }) {
+  const js = resolve(output, "benchmark.cjs");
   const host = resolve(output, "host.cjs");
   await build(copeland("compile", copelandSource, "--emit", "javascript", "--javascript-profile", "production", "--out", js));
   // Single-file CLI emission places the exported function in script scope.
-  await appendFile(js, "\nmodule.exports = { Telemetry };\n");
-  await copyFile(resolve(workload, "copeland", "host.cjs"), host);
+  await appendFile(js, "\nmodule.exports = { Run };\n");
+  await copyFile(resolve(hosts, "host.cjs"), host);
   return { launch: [process.execPath, host], files: [js, host] };
 }
 
-async function buildCopelandClr(output, build) {
-  const project = resolve(output, "Telemetry.csproj");
-  const generated = resolve(output, "Telemetry.g.cs");
+async function buildCopelandClr(output, build, { copeland: copelandSource }) {
+  const project = resolve(output, "Benchmark.csproj");
+  const generated = resolve(output, "Benchmark.g.cs");
   const published = resolve(output, "publish");
-  await copyFile(resolve(workload, "copeland", "Telemetry.csproj"), project);
-  await copyFile(resolve(workload, "copeland", "Program.cs"), resolve(output, "Program.cs"));
+  await copyFile(resolve(hosts, "Benchmark.csproj"), project);
+  await copyFile(resolve(hosts, "Program.cs"), resolve(output, "Program.cs"));
   await build(copeland("compile", copelandSource, "--emit", "csharp", "--out", generated));
   await build(["dotnet", "restore", project, "--nologo"]);
   await build(["dotnet", "publish", project, "--no-restore", "--configuration", "Release", "--output", published, "--nologo"]);
   const files = (await readdir(published))
     .filter((name) => !name.endsWith(".pdb"))
     .map((name) => resolve(published, name));
-  return { launch: ["dotnet", resolve(published, "Telemetry.dll")], files };
+  return { launch: ["dotnet", resolve(published, "Benchmark.dll")], files };
 }
 
-async function buildScriptc(output, build) {
+async function buildScriptc(output, build, { ordinary }) {
   const binary = resolve(output, executable);
   await build([...packageBin(peerRoot, "scriptc", "scriptc"), "build", ordinary, "--backend", "llvm", "-o", binary]);
   return { launch: [binary], files: [binary] };
 }
 
-async function buildPerry(output, build) {
+async function buildPerry(output, build, { ordinary }) {
   const binary = resolve(output, executable);
   const [, launcher] = packageBin(peerRoot, "@perryts/perry", "perry");
   const require = createRequire(launcher);
@@ -136,7 +150,7 @@ async function buildPerry(output, build) {
   return { launch: [binary], files: [binary] };
 }
 
-async function buildGea(output, build) {
+async function buildGea(output, build, { ordinary }) {
   const probe = await execute([clang, "--version"], { timeout: 10_000 });
   if (!succeeded(probe) || !/\bclang version\b/i.test(probe.stdout)) {
     throw new Error(`GEA requires a Clang C++ compiler; ${clang} reported: ${probe.stdout || probe.stderr || probe.error}`);
@@ -146,7 +160,7 @@ async function buildGea(output, build) {
   await build([
     process.execPath, hostBuilder, ordinary, "--globals",
     "--out", resolve(output, "cpp"), "--exe", binary,
-  ], { timeout: 240_000, env: { CXX: clang } });
+  ], { timeout: 240_000, env: { CXX: clang, GEA_CXX_EXTRA: "-ffp-contract=off" } });
   return { launch: [binary], files: [binary] };
 }
 

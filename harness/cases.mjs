@@ -1,0 +1,51 @@
+import { resolve } from "node:path";
+import { root } from "./paths.mjs";
+import { expectedDigest } from "./oracle.mjs";
+import * as oracle from "../workloads/micro/oracle.mjs";
+
+export const telemetry = {
+  id: "telemetry",
+  suite: "00",
+  name: "Telemetry aggregation",
+  description: "Group deterministic sensor readings into eight buckets and digest the counts and totals.",
+  unit: "rows",
+  sizes: [512, 32768, 262144],
+  checks: [[0, 1, 0], [1, 1, 564107], [2, 2, 910573], [31, 65520, 209490]],
+  ordinary: resolve(root, "workloads", "telemetry", "ordinary", "Telemetry.ts"),
+  copeland: resolve(root, "workloads", "telemetry", "copeland", "Telemetry.ts"),
+  expected: expectedDigest,
+};
+
+function micro(id, name, description, unit, sizes, checks, expected) {
+  const directory = resolve(root, "workloads", "micro", id);
+  return {
+    id, suite: "01", name, description, unit, sizes, checks, expected,
+    ordinary: resolve(directory, "TypeScript.ts"),
+    copeland: resolve(directory, "Copeland.ts"),
+  };
+}
+
+export const microbenchmarks = [
+  micro("integer-mix", "Integer mix", "Generate a sequence of bounded integers and fold it into a checksum.",
+    "iterations", [4096, 262144, 2600000], [[1, 1, 139], [1024, 7, 481881]], oracle.integerMix),
+  micro("fibonacci", "Recursive Fibonacci", "Compute Fibonacci numbers by direct recursion.",
+    "base n", [20, 26, 31], [[8, 2, 21], [12, 3, 233]], oracle.fibonacci),
+  micro("sieve", "Prime sieve", "Mark composites in a dense boolean array and count the primes.",
+    "base limit", [8192, 65536, 1000000], [[10, 0, 4], [100, 0, 25]], oracle.sieve),
+  micro("mandelbrot", "Mandelbrot", "Sum escape iterations for a square grid with a seeded horizontal offset.",
+    "grid width", [32, 128, 416], [[2, 0, 83], [13, 7, 1821]], oracle.mandelbrot),
+  micro("matrix-multiply", "Matrix multiply", "Multiply square dense integer matrices and fold the weighted product entries.",
+    "matrix width", [16, 56, 144], [[1, 0, 100072], [4, 3, 600899]], oracle.matrixMultiply),
+  micro("insertion-sort", "Insertion sort", "Sort a deterministic dense integer array and digest its order.",
+    "elements", [128, 1024, 5600], [[1, 1, 39022], [32, 99, 913653]], oracle.insertionSort),
+  micro("string-build", "String build and scan", "Concatenate ASCII chunks in bounded blocks and inspect sampled characters.",
+    "chunks", [512, 8192, 250000], [[1, 0, 19], [129, 1, 1381]], oracle.stringBuild),
+  micro("closure-call", "Captured callable allocation and calls", "Create a callable with one captured integer per group and invoke it 16 times. Standard TypeScript uses a closure. Copeland uses explicit capture.",
+    "groups", [256, 8192, 100000], [[1, 0, 1689], [3, 17, 11243]], oracle.closureCall),
+  micro("record-allocation", "Record allocation", "Replace two-field records in a bounded ring and digest both evicted and retained values.",
+    "records", [512, 16384, 1000000], [[1, 1, 608], [65, 13, 119147]], oracle.recordAllocation),
+  micro("binary-search", "Binary search", "Find lower bounds for deterministic queries against a 4,096-element sorted table.",
+    "queries", [1024, 16384, 240000], [[1, 1, 7], [17, 22, 39002]], oracle.binarySearch),
+];
+
+export const workloads = [telemetry, ...microbenchmarks];

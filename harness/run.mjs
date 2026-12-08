@@ -3,16 +3,17 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { arch, cpus, release } from "node:os";
 import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { adapters, buildAdapter, clang, newRunDirectory } from "./adapters.mjs";
-import { expectedDigest } from "./oracle.mjs";
+import { adapters, buildAdapter, clang, newRunDirectory, stageWorkload } from "./adapters.mjs";
+import { workloads } from "./cases.mjs";
 import { dist, root, toolchains } from "./paths.mjs";
 import { execute, succeeded } from "./process.mjs";
 
 const { values: options } = parseArgs({
   options: {
     smoke: { type: "boolean" },
+    case: { type: "string", default: process.env.BENCH_CASE || "telemetry" },
     runners: { type: "string", default: adapters.map(({ id }) => id).join(",") },
-    output: { type: "string", default: resolve(dist, "results.json") },
+    output: { type: "string", default: process.env.BENCH_OUTPUT || resolve(dist, "results.json") },
   },
 });
 const requested = new Set(options.runners.split(","));
@@ -21,37 +22,58 @@ if (selected.length !== requested.size) {
   throw new Error("Unknown runner. Use " + adapters.map(({ id }) => id).join(", "));
 }
 const smoke = options.smoke || process.env.BENCH_SMOKE === "1";
+const workload = workloads.find(({ id }) => id === options.case);
+if (!workload) {
+  throw new Error("Unknown workload. Use " + workloads.map(({ id }) => id).join(", "));
+}
 
-const checks = [
-  { rows: 0, seed: 1, digest: 0 },
-  { rows: 1, seed: 1, digest: 564107 },
-  { rows: 2, seed: 2, digest: 910573 },
-  { rows: 31, seed: 65520, digest: 209490 },
-];
-for (const { rows, seed, digest } of checks) {
-  if (expectedDigest(rows, seed) !== digest) {
-    throw new Error(`Oracle failed its known answer for ${rows} rows, seed ${seed}.`);
+const checks = workload.checks.map(([size, seed, digest]) => ({ size, seed, digest }));
+for (const { size, seed, digest } of checks) {
+  if (workload.expected(size, seed) !== digest) {
+    throw new Error(`Oracle failed its known answer for size ${size}, seed ${seed}.`);
   }
 }
 
 const protocol = {
   smoke,
-  sizes: smoke ? [512, 32768] : [512, 32768, 262144],
+  sizes: smoke ? workload.sizes.slice(0, 2) : workload.sizes,
   freshTrials: smoke ? 2 : 7,
   reusedTrials: smoke ? 1 : 3,
   batches: smoke ? 3 : 16,
   firstReportedTailBatch: smoke ? 2 : 9,
   checks,
 };
+const smallest = protocol.sizes[0];
+const largest = protocol.sizes.at(-1);
+const first = { size: smallest, seed: 17, rounds: 1 };
+const freshTrials = protocol.sizes.flatMap((size) =>
+  Array.from({ length: protocol.freshTrials }, (_, trial) => ({ size, seed: 101 + trial, rounds: 1 })));
+const reuseTrials = Array.from({ length: protocol.reusedTrials }, (_, trial) => ({
+  size: largest, seed: 277 + trial * protocol.batches, rounds: protocol.batches,
+}));
+const expected = new Map();
+for (const { size, seed, rounds } of [first, ...freshTrials, ...reuseTrials]) {
+  for (let batch = 0; batch < rounds; batch += 1) {
+    expected.set(`${size}/${seed + batch}`, workload.expected(size, seed + batch));
+  }
+}
+for (const { size, seed, digest } of checks) {
+  expected.set(`${size}/${seed}`, digest);
+}
+
 const runDirectory = await newRunDirectory();
+const input = await stageWorkload(workload, runDirectory);
 const results = [];
 for (const adapter of selected) {
-  const build = await buildAdapter(adapter, runDirectory);
+  const build = await buildAdapter(adapter, runDirectory, input);
+  const source = workload[adapter.dialect];
+  const sourceSha256 = createHash("sha256").update(await readFile(source)).digest("hex");
   results.push({
     id: adapter.id,
     name: adapter.name,
-    source: relative(root, adapter.source).replaceAll("\\", "/"),
-    sourceSha256: createHash("sha256").update(await readFile(adapter.source)).digest("hex"),
+    source: relative(root, source).replaceAll("\\", "/"),
+    sourceSha256,
+    inputSha256: adapter.dialect === "ordinary" ? input.ordinarySha256 : sourceSha256,
     clock: adapter.clock,
     build,
     status: build.status,
@@ -64,14 +86,11 @@ for (const adapter of selected) {
   console.log(`${adapter.name} — ${build.status}`);
 }
 
-const largest = protocol.sizes.at(-1);
-const expected = new Map();
-
-async function sample(result, rows, seed, rounds) {
-  const execution = await execute([...result.build.launch, ...[rows, seed, rounds].map(String)], {
+async function sample(result, { size, seed, rounds }) {
+  const execution = await execute([...result.build.launch, ...[size, seed, rounds].map(String)], {
     timeout: 30_000,
   });
-  const invocation = { rows, seed, rounds, ...execution };
+  const invocation = { size, seed, rounds, ...execution };
 
   if (!succeeded(execution)) {
     result.status = execution.timedOut ? "timeout" : "runtime_error";
@@ -90,10 +109,7 @@ async function sample(result, rows, seed, rounds) {
   const values = [];
   for (const [index, [, digest, elapsed]] of batches.entries()) {
     const batchSeed = seed + index;
-    const key = `${rows}/${batchSeed}`;
-    if (!expected.has(key)) {
-      expected.set(key, expectedDigest(rows, batchSeed));
-    }
+    const key = `${size}/${batchSeed}`;
     if (Number(digest) !== expected.get(key)) {
       result.status = "wrong_result";
       result.failure = { ...invocation, batch: index + 1, expected: expected.get(key), actual: Number(digest) };
@@ -107,7 +123,7 @@ async function sample(result, rows, seed, rounds) {
     }
     values.push({ seed: batchSeed, digest: Number(digest), milliseconds });
   }
-  return { rows, seed, firstResultMs: execution.firstResultMs, processMs: execution.milliseconds, batches: values };
+  return { size, seed, firstResultMs: execution.firstResultMs, processMs: execution.milliseconds, batches: values };
 }
 
 async function interleave(trials, invoke) {
@@ -122,26 +138,25 @@ async function interleave(trials, invoke) {
 }
 
 await interleave(1, async (result) => {
-  result.firstLaunch = await sample(result, 512, 17, 1);
+  result.firstLaunch = await sample(result, first);
 });
-for (const { rows, seed } of checks) {
+for (const { size, seed } of checks) {
   await interleave(1, async (result) => {
-    const check = await sample(result, rows, seed, 1);
+    const check = await sample(result, { size, seed, rounds: 1 });
     if (check) {
       result.checks.push(check);
     }
   });
 }
-for (const rows of protocol.sizes) {
-  await interleave(protocol.freshTrials, async (result, trial) => {
-    const fresh = await sample(result, rows, 101 + trial, 1);
-    if (fresh) {
-      result.fresh[rows].push(fresh);
-    }
-  });
-}
+await interleave(freshTrials.length, async (result, trial) => {
+  const spec = freshTrials[trial];
+  const fresh = await sample(result, spec);
+  if (fresh) {
+    result.fresh[spec.size].push(fresh);
+  }
+});
 await interleave(protocol.reusedTrials, async (result, trial) => {
-  const reused = await sample(result, largest, 277 + trial * protocol.batches, protocol.batches);
+  const reused = await sample(result, reuseTrials[trial]);
   if (reused) {
     result.reused.push(reused);
   }
@@ -167,8 +182,8 @@ const ts7Build = results.find(({ id }) => id === "ts7-node")?.build.commands[0];
 const output = resolve(root, options.output);
 await mkdir(resolve(output, ".."), { recursive: true });
 await writeFile(output, JSON.stringify({
-  schemaVersion: 1,
-  suite: "Telemetry aggregation",
+  schemaVersion: 2,
+  workload: { id: workload.id, suite: workload.suite, name: workload.name, description: workload.description, unit: workload.unit },
   generatedAt: new Date().toISOString(),
   versions: {
     ...toolchains,
@@ -190,6 +205,7 @@ await writeFile(output, JSON.stringify({
     dirty: (await version(["git", "status", "--porcelain"])) !== "",
   },
   protocol,
+  replica: Number(process.env.BENCH_REPLICA || 1),
   results,
 }, null, 2) + "\n");
 console.log(`Wrote ${output}`);
