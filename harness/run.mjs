@@ -71,7 +71,7 @@ if (workload.pipeline) {
   const sizes = new Set([...protocol.sizes, ...checks.map(({ size }) => size)]);
   for (const size of sizes) {
     const bytes = Buffer.from(workload.pipeline.fixture(size), "utf8");
-    const path = resolve(runDirectory, `events-${size}.jsonl`);
+    const path = resolve(runDirectory, `input-${size}.${workload.pipeline.binary ? "bin" : "txt"}`);
     await writeFile(path, bytes);
     fixturePaths.set(size, path);
     fixtures.push({ size, bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });

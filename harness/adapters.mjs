@@ -46,8 +46,10 @@ export async function stageWorkload(workload, directory) {
   const ordinary = resolve(directory, "Benchmark.ts");
   const kernel = await readFile(workload.ordinary, "utf8");
   const pipeline = Boolean(workload.pipeline);
+  const binary = workload.pipeline?.binary === true;
   const host = await readFile(resolve(hosts, pipeline ? "pipeline-ordinary.ts" : "ordinary.ts"), "utf8");
-  const input = kernel + "\n" + host;
+  const loader = pipeline ? await readFile(resolve(hosts, binary ? "pipeline-read-binary.ts" : "pipeline-read-text.ts"), "utf8") : "";
+  const input = kernel + "\n" + host + (pipeline ? "\n" + loader : "");
   await writeFile(ordinary, input);
   await copyFile(resolve(hosts, pipeline ? "pipeline-runtime.d.ts" : "runtime.d.ts"), resolve(directory, "runtime.d.ts"));
   await copyFile(resolve(hosts, "tsconfig.json"), resolve(directory, "tsconfig.json"));
@@ -70,7 +72,7 @@ export async function stageWorkload(workload, directory) {
       inputSha256[dialect] = createHash("sha256").update(combined).digest("hex");
     }
   }
-  return { ordinary, ...copelandSources, pipeline, inputSha256, companion };
+  return { ordinary, ...copelandSources, pipeline, binary, inputSha256, companion };
 }
 
 export async function buildAdapter(adapter, runDirectory, input) {
@@ -86,7 +88,7 @@ export async function buildAdapter(adapter, runDirectory, input) {
   };
 
   try {
-    const artifact = await adapter.build(output, build, input[adapter.dialect], input.pipeline);
+    const artifact = await adapter.build(output, build, input[adapter.dialect], input.pipeline, input.binary);
     const files = await Promise.all(artifact.files.map(async (file) => ({
       name: basename(file),
       bytes: (await stat(file)).size,
@@ -131,7 +133,7 @@ async function buildCopelandJs(output, build, copelandSource, pipeline) {
   return { launch: [process.execPath, host], files: [js, host] };
 }
 
-async function buildCopelandClr(output, build, copelandSource, pipeline) {
+async function buildCopelandClr(output, build, copelandSource, pipeline, binary) {
   const project = resolve(output, "Benchmark.csproj");
   const generated = resolve(output, "Benchmark.g.cs");
   const published = resolve(output, "publish");
@@ -139,7 +141,8 @@ async function buildCopelandClr(output, build, copelandSource, pipeline) {
   await copyFile(resolve(hosts, pipeline ? "Pipeline.cs" : "Program.cs"), resolve(output, "Program.cs"));
   await build(copeland("compile", copelandSource, "--emit", "csharp", "--out", generated));
   await build(["dotnet", "restore", project, "--nologo"]);
-  await build(["dotnet", "publish", project, "--no-restore", "--configuration", "Release", "--output", published, "--nologo"]);
+  const publishFlags = binary ? ["-p:DefineConstants=BENCH_BINARY"] : [];
+  await build(["dotnet", "publish", project, "--no-restore", "--configuration", "Release", "--output", published, "--nologo", ...publishFlags]);
   const files = (await readdir(published))
     .filter((name) => !name.endsWith(".pdb"))
     .map((name) => resolve(published, name));

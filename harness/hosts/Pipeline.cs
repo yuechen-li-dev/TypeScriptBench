@@ -5,7 +5,11 @@ using Copeland.Generated;
 int rows = int.Parse(args[0], CultureInfo.InvariantCulture);
 int seed = int.Parse(args[1], CultureInfo.InvariantCulture);
 int rounds = int.Parse(args[2], CultureInfo.InvariantCulture);
+#if BENCH_BINARY
+int[] input = Array.ConvertAll(File.ReadAllBytes(args[3]), value => (int)value);
+#else
 string input = File.ReadAllText(args[3]);
+#endif
 
 for (int round = 0; round < rounds; round++)
 {
