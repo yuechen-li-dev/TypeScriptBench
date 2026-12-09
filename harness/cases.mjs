@@ -6,6 +6,7 @@ import { fixture as eventFixture, expected as eventDigest } from "../workloads/p
 import * as binaryTelemetry from "../workloads/pipelines/binary-telemetry/fixtures.mjs";
 import * as dependencyGraph from "../workloads/pipelines/dependency-graph/fixtures.mjs";
 import * as textIndex from "../workloads/pipelines/text-index/fixtures.mjs";
+import * as rayQuery from "../workloads/games/ray-query/fixtures.mjs";
 
 export const telemetry = {
   id: "telemetry",
@@ -93,10 +94,13 @@ const jsonlRollup = {
   },
 };
 
-function pipelineCase(id, { name, description, unit, sizes, checks, reference, stages, binary = false }) {
-  const directory = resolve(root, "workloads", "pipelines", id);
+function pipelineCase(id, {
+  name, description, unit, sizes, checks, reference, stages, binary = false,
+  suite = "02", group = "pipelines",
+}) {
+  const directory = resolve(root, "workloads", group, id);
   return {
-    id, suite: "02", name, description, unit, sizes, checks,
+    id, suite, name, description, unit, sizes, checks,
     ordinary: resolve(directory, "TypeScript.ts"),
     copeland: resolve(directory, "Copeland.ts"),
     expected: reference.expected,
@@ -183,6 +187,23 @@ export const suites = [
     name: "Data pipelines",
     description: "Measure stages, end-to-end time, and peak memory on workloads that transform shared input files.",
     workloads: pipelineWorkloads,
+  },
+  {
+    id: "03",
+    name: "Game primitives",
+    description: "Measure CPU kernels used in games, starting with ray queries against triangle meshes.",
+    workloads: [pipelineCase("ray-query", {
+      suite: "03",
+      group: "games",
+      name: "BVH build and ray queries",
+      description: "Build a binary bounding volume hierarchy over a quantized triangle mesh, then find the closest hit for a batch of finite rays.",
+      unit: "triangles",
+      sizes: [512, 4096, 32768],
+      checks: [[0, 1, 10188], [1, 0, 861645], [2, 5, 58797], [3, 9, 887989], [4, 17, 12305], [8, 2, 460984], [129, 43, 801259]],
+      reference: rayQuery,
+      stages: ["BVH build", "Closest-hit queries", "Digest"],
+      binary: true,
+    })],
   },
 ];
 
