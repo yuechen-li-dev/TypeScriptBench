@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suite 04 · Numerical algorithms · TypeScriptBench</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body><main>
+<header>
+<p class="brand">TypeScriptBench</p>
+<h1>Suite 04 · Numerical algorithms</h1>
+<p class="description">Measure irregular sparse gathers, regular FFT butterflies, and iterative optimization in double precision.</p>
+<nav aria-label="Benchmark navigation"><a href="index.html">All suites</a><a href="suite-results.json">Comparison data</a><a href="https://github.com/yuechen-li-dev/TypeScriptBench/blob/d84ebf9abcfd44159ba351e488067109e46c74b1/README.md#measurement">Methodology</a><a href="https://github.com/yuechen-li-dev/TypeScriptBench/actions/runs/48272533895">CI run</a></nav>
+</header>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Workload comparison">
+<table class="suite-table">
+<caption>Late batches relative to Node on the same VM. Higher is faster.</caption>
+<thead><tr><th scope="col">Workload</th><th scope="col">TS 7 · Node</th><th scope="col">Copeland · Node</th><th scope="col">Copeland · RyuJIT</th><th scope="col">ScriptC</th><th scope="col">Perry</th><th scope="col">GEA</th></tr></thead>
+<tbody><tr><th scope="row"><a href="csr-matvec.html">CSR sparse matrix–vector multiply</a><small class="implementation">Handwritten CSR loops</small></th><td title="VM 1 1.00× · VM 2 1.00×"><strong>1.00×</strong></td><td title="VM 1 0.71× · VM 2 0.57×"><strong>0.64×</strong></td><td title="VM 1 1.58× · VM 2 1.33×"><strong>1.46×</strong></td><td title="VM 1 0.54× · VM 2 0.53×"><strong>0.54×</strong></td><td title="VM 1 0.18× · VM 2 0.16×"><strong>0.17×</strong></td><td aria-label="0/2 pass">0/2 pass</td></tr><tr><th scope="row"><a href="csr-matvec.html">CSR sparse matrix–vector multiply · Tensor.CsrMatVec</a><small class="implementation">Copeland validates the CSR structure once per batch</small></th><td aria-label="No separate variant measured">—</td><td title="VM 1 1.18× · VM 2 1.08×"><strong>1.13×</strong></td><td title="VM 1 2.41× · VM 2 1.67×"><strong>2.04×</strong></td><td aria-label="No separate variant measured">—</td><td aria-label="No separate variant measured">—</td><td aria-label="No separate variant measured">—</td></tr><tr><th scope="row"><a href="csr-matvec.html">CSR sparse matrix–vector multiply · eight vectors at a time</a><small class="implementation">Both dialects reuse each row entry across eight vectors</small></th><td title="VM 1 1.08× · VM 2 1.29×"><strong>1.18×</strong></td><td title="VM 1 1.06× · VM 2 1.13×"><strong>1.09×</strong></td><td title="VM 1 2.14× · VM 2 2.46×"><strong>2.30×</strong></td><td aria-label="No separate variant measured">—</td><td aria-label="No separate variant measured">—</td><td aria-label="No separate variant measured">—</td></tr><tr><th scope="row"><a href="fft.html">Radix-2 complex FFT</a></th><td title="VM 1 1.00× · VM 2 1.00×"><strong>1.00×</strong></td><td title="VM 1 0.86× · VM 2 0.89×"><strong>0.87×</strong></td><td title="VM 1 1.40× · VM 2 1.49×"><strong>1.45×</strong></td><td title="VM 1 0.70× · VM 2 0.73×"><strong>0.72×</strong></td><td title="VM 1 0.17× · VM 2 0.17×"><strong>0.17×</strong></td><td aria-label="0/2 pass">0/2 pass</td></tr><tr><th scope="row"><a href="fft.html">Radix-2 complex FFT · fused bit reversal and reused twiddles</a><small class="implementation">Both dialects decode in bit-reversed order and share twiddles across blocks</small></th><td title="VM 1 1.05× · VM 2 1.10×"><strong>1.08×</strong></td><td title="VM 1 1.02× · VM 2 1.05×"><strong>1.03×</strong></td><td title="VM 1 1.82× · VM 2 1.88×"><strong>1.85×</strong></td><td aria-label="No separate variant measured">—</td><td aria-label="No separate variant measured">—</td><td aria-label="No separate variant measured">—</td></tr><tr><th scope="row"><a href="newton.html">Damped Newton optimization</a></th><td title="VM 1 1.00× · VM 2 1.00×"><strong>1.00×</strong></td><td title="VM 1 1.02× · VM 2 1.00×"><strong>1.01×</strong></td><td title="VM 1 0.74× · VM 2 1.38×"><strong>1.06×</strong></td><td title="VM 1 1.00× · VM 2 0.92×"><strong>0.96×</strong></td><td title="VM 1 0.50× · VM 2 0.48×"><strong>0.49×</strong></td><td aria-label="0/2 pass">0/2 pass</td></tr></tbody>
+</table>
+</div><p class="method-note">Each ratio is the median of two comparisons against Node on the same VM. A dash indicates an unmeasured variant, a result below the clock threshold, or a missing baseline. Select a workload to see exact timings, build outcomes, sources and raw samples.</p>
+</main></body>
+</html>
