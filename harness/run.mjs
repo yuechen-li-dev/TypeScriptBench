@@ -65,6 +65,18 @@ for (const { size, seed, digest } of checks) {
 
 const runDirectory = await newRunDirectory();
 const input = await stageWorkload(workload, runDirectory);
+const fixturePaths = new Map();
+const fixtures = [];
+if (workload.pipeline) {
+  const sizes = new Set([...protocol.sizes, ...checks.map(({ size }) => size)]);
+  for (const size of sizes) {
+    const bytes = Buffer.from(workload.pipeline.fixture(size), "utf8");
+    const path = resolve(runDirectory, `events-${size}.jsonl`);
+    await writeFile(path, bytes);
+    fixturePaths.set(size, path);
+    fixtures.push({ size, bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") });
+  }
+}
 const results = [];
 for (const adapter of selected) {
   const build = await buildAdapter(adapter, runDirectory, input);
@@ -88,10 +100,16 @@ for (const adapter of selected) {
   console.log(`${adapter.name} — ${build.status}`);
 }
 
-async function sample(result, { size, seed, rounds }) {
-  const execution = await execute([...result.build.launch, ...[size, seed, rounds].map(String)], {
-    timeout: 30_000,
-  });
+const timing = "(\\d+(?:\\.\\d+)?(?:[Ee][+-]?\\d+)?)";
+const expectedTimings = 1 + (workload.pipeline?.stages.length ?? 0);
+const resultLine = new RegExp(`^RESULT (\\d+)${` ${timing}`.repeat(expectedTimings)}$`);
+
+async function sample(result, { size, seed, rounds }, measureMemory = false) {
+  const command = [...result.build.launch, ...[size, seed, rounds].map(String)];
+  const fixture = fixturePaths.get(size);
+  if (fixture) command.push(fixture);
+  const launch = measureMemory ? ["/usr/bin/time", "-f", "BENCH_RSS_KIB %M", ...command] : command;
+  const execution = await execute(launch, { timeout: 30_000 });
   const invocation = { size, seed, rounds, ...execution };
 
   if (!succeeded(execution)) {
@@ -101,7 +119,7 @@ async function sample(result, { size, seed, rounds }) {
   }
 
   const lines = execution.stdout.trim().split(/\r?\n/);
-  const batches = lines.map((line) => line.match(/^RESULT (\d+) (\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?)$/));
+  const batches = lines.map((line) => line.match(resultLine));
   if (batches.length !== rounds || batches.some((batch) => !batch)) {
     result.status = "protocol_error";
     result.failure = invocation;
@@ -109,7 +127,7 @@ async function sample(result, { size, seed, rounds }) {
   }
 
   const values = [];
-  for (const [index, [, digest, elapsed]] of batches.entries()) {
+  for (const [index, [, digest, elapsed, ...stages]] of batches.entries()) {
     const batchSeed = seed + index;
     const key = `${size}/${batchSeed}`;
     if (Number(digest) !== expected.get(key)) {
@@ -118,12 +136,24 @@ async function sample(result, { size, seed, rounds }) {
       return null;
     }
     const milliseconds = Number(elapsed);
-    if (!Number.isFinite(milliseconds)) {
+    const stageMs = stages.map(Number);
+    const stageTotal = stageMs.reduce((sum, value) => sum + value, 0);
+    if (!Number.isFinite(milliseconds) || stageMs.some(value => !Number.isFinite(value))
+      || stageMs.length > 0 && Math.abs(milliseconds - stageTotal) > 0.001) {
       result.status = "protocol_error";
       result.failure = invocation;
       return null;
     }
-    values.push({ seed: batchSeed, digest: Number(digest), milliseconds });
+    values.push({ seed: batchSeed, digest: Number(digest), milliseconds, ...(stageMs.length ? { stageMs } : {}) });
+  }
+  if (measureMemory) {
+    const memory = execution.stderr.match(/^BENCH_RSS_KIB (\d+)\r?$/m);
+    if (!memory || Number(memory[1]) <= 0) {
+      result.status = "protocol_error";
+      result.failure = invocation;
+      return null;
+    }
+    return { size, seed, rounds, peakRssKiB: Number(memory[1]) };
   }
   return { size, seed, firstResultMs: execution.firstResultMs, processMs: execution.milliseconds, batches: values };
 }
@@ -164,6 +194,12 @@ await interleave(protocol.reusedTrials, async (result, trial) => {
   }
 });
 
+if (workload.pipeline && process.platform === "linux") {
+  await interleave(1, async (result) => {
+    result.memory = await sample(result, reuseTrials[0], true);
+  });
+}
+
 for (const result of results) {
   if (result.status === "built") {
     result.status = "pass";
@@ -185,7 +221,11 @@ const output = resolve(root, options.output);
 await mkdir(resolve(output, ".."), { recursive: true });
 await writeFile(output, JSON.stringify({
   schemaVersion: 2,
-  workload: { id: workload.id, suite: workload.suite, name: workload.name, description: workload.description, unit: workload.unit },
+  workload: {
+    id: workload.id, suite: workload.suite, name: workload.name, description: workload.description,
+    unit: workload.unit, ...(workload.pipeline ? { stages: workload.pipeline.stages } : {}),
+  },
+  ...(fixtures.length ? { fixtures } : {}),
   generatedAt: new Date().toISOString(),
   versions: {
     ...toolchains,

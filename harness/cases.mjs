@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import { root } from "./paths.mjs";
 import { expectedDigest } from "./oracle.mjs";
 import * as oracle from "../workloads/micro/oracle.mjs";
+import { fixture as eventFixture, expected as eventDigest } from "../workloads/pipelines/jsonl-rollup/fixtures.mjs";
 
 export const telemetry = {
   id: "telemetry",
@@ -59,6 +60,24 @@ export const microbenchmarks = [
     "queries", [1024, 16384, 240000], [[1, 1, 7], [17, 22, 39002]], oracle.binarySearch),
 ];
 
+const rollup = resolve(root, "workloads", "pipelines", "jsonl-rollup");
+const jsonlRollup = {
+  id: "jsonl-rollup",
+  suite: "02",
+  name: "JSONL event rollup",
+  description: "Validate JSONL event tuples, join settled events to a customer catalog, and rank the top five regions by total cents.",
+  unit: "event rows",
+  sizes: [256, 4096, 32768],
+  checks: [[0, 1, 483639], [1, 0, 722291], [56, 7, 213515], [129, 42, 468503]],
+  ordinary: resolve(rollup, "TypeScript.ts"),
+  copeland: resolve(rollup, "Copeland.ts"),
+  expected: eventDigest,
+  pipeline: {
+    fixture: eventFixture,
+    stages: ["Parse and validate", "Join and aggregate", "Rank and digest"],
+  },
+};
+
 export const suites = [
   {
     id: "00",
@@ -71,6 +90,12 @@ export const suites = [
     name: "Classic microbenchmarks",
     description: "Compare arithmetic, arrays, strings, records, captured calls, and matrix multiplication.",
     workloads: microbenchmarks,
+  },
+  {
+    id: "02",
+    name: "Data pipelines",
+    description: "Measure stages, end-to-end time, and peak memory on workloads that transform shared input files.",
+    workloads: [jsonlRollup],
   },
 ];
 

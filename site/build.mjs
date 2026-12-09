@@ -37,9 +37,12 @@ function median(samples) {
   return sorted[middle];
 }
 
+function lateBatches(report, row) {
+  return row.reused.flatMap(({ batches }) => batches.slice(report.protocol.firstReportedTailBatch - 1));
+}
+
 function lateMedian(report, row) {
-  return median(row.reused.flatMap(({ batches }) =>
-    batches.slice(report.protocol.firstReportedTailBatch - 1).map(({ milliseconds }) => milliseconds)));
+  return median(lateBatches(report, row).map(({ milliseconds }) => milliseconds));
 }
 
 function sourceRoot(report) {
@@ -63,6 +66,18 @@ function provenance(report) {
 
 function durations(values) {
   return [median(values), Math.min(...values), Math.max(...values)].map(format);
+}
+
+function pipelineMetrics(report, result) {
+  if (!report.workload.stages) return "";
+  const batches = lateBatches(report, result);
+  const stages = report.workload.stages.map((name, index) => {
+    const milliseconds = median(batches.map(batch => batch.stageMs[index]));
+    const duration = milliseconds === 0 ? "&lt;1" : format(milliseconds);
+    return `<tr><th scope="row">${escape(name)}</th><td>${duration}</td></tr>`;
+  }).join("");
+  const memory = result.memory ? `<p>Peak process RSS ${format(result.memory.peakRssKiB / 1024)} MiB</p>` : "";
+  return `<table><caption>Late-batch stages (ms)</caption><tbody>${stages}</tbody></table>${memory}`;
 }
 
 function resultCard(report, result, summary, maxima) {
@@ -100,7 +115,7 @@ function resultCard(report, result, summary, maxima) {
 <table><caption>First reused process (ms)</caption><thead><tr><th scope="col">Batch</th><th scope="col">Time</th></tr></thead><tbody>${trace}</tbody></table></details>`;
   return Runner(escape(result.name), "Pass",
     `${formatSize(result.build.appBytes)} application bytes · ${escape(result.clock)} · ${link(sourceRoot(report) + "/" + result.source, "Source")}`,
-    metrics + details);
+    metrics + pipelineMetrics(report, result) + details);
 }
 
 function renderReport(report, title) {
@@ -111,7 +126,7 @@ function renderReport(report, title) {
     summaries.set(row.id, [
       { label: "First launch", value: row.firstLaunch.firstResultMs },
       { label: "Fresh process", value: median(row.fresh[firstSize].map(({ firstResultMs }) => firstResultMs)) },
-      { label: "Late batches", value: lateMedian(report, row) },
+      { label: report.workload.stages ? "End-to-end batch" : "Late batches", value: lateMedian(report, row) },
       { label: "Build pipeline", value: row.build.buildMs },
     ]);
   }
@@ -206,6 +221,13 @@ async function renderHostedDashboard(directory) {
         || report.results.length !== expectedAdapters.length
         || expectedAdapters.some(({ id }) => !report.results.some((row) => row.id === id))) {
         throw new Error(`Incompatible report for ${workload.id}, replica ${report.replica}.`);
+      }
+      if (workload.pipeline) {
+        if (JSON.stringify(report.workload.stages) !== JSON.stringify(workload.pipeline.stages)
+          || !report.fixtures?.length || JSON.stringify(report.fixtures) !== JSON.stringify(replicas[0].fixtures)
+          || report.results.some(row => row.status === "pass" && !(row.memory?.peakRssKiB > 0))) {
+          throw new Error(`Missing or inconsistent pipeline evidence for ${workload.id}, replica ${report.replica}.`);
+        }
       }
       const raw = resolve(rawDir, `${workload.id}-vm${report.replica}.json`);
       await writeFile(raw, JSON.stringify(report, null, 2) + "\n");

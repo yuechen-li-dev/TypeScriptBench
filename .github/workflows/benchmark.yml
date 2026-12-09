@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         replica: [1, 2]
-        group: [startup, numeric, allocation, lookup]
+        group: [startup, numeric, allocation, lookup, pipelines]
         include:
           - group: startup
             cases: telemetry integer-mix fibonacci
@@ -28,6 +28,8 @@ jobs:
             cases: insertion-sort string-build closure-call
           - group: lookup
             cases: record-allocation binary-search
+          - group: pipelines
+            cases: jsonl-rollup
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
@@ -38,7 +40,7 @@ jobs:
       - name: Prepare native toolchains
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang lld libuv1-dev libssl-dev zlib1g-dev pkg-config
+          sudo apt-get install -y --no-install-recommends clang lld libuv1-dev libssl-dev zlib1g-dev pkg-config time
           npm ci --prefix tools/peers --ignore-scripts --no-audit --no-fund
           npm rebuild --prefix tools/peers scriptc
       - name: Measure workloads sequentially

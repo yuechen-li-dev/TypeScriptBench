@@ -6,6 +6,7 @@
 protocol, and reporting path with a deterministic sensor aggregation workload.
 [**Suite 01**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-01.html) contains ten classic microbenchmarks. Each fixture uses three
 declared work sizes and verifies the results before reporting timings.
+[**Suite 02**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-02.html) measures data pipelines, starting with a JSONL event rollup at 256, 4,096, and 32,768 input rows.
 
 | Suite 01 workload | Main operation |
 | --- | --- |
@@ -109,3 +110,29 @@ lock describes the corresponding baseline package request for separate install
 experiments. TypeScript 7's platform-specific optional packages can produce
 different materialized trees between package managers; file and byte counts
 matter in any install comparison.
+
+## Suite 02 · JSONL event rollup
+
+Each lane reads the same UTF-8 fixture. A line is a JSON tuple of three
+nonnegative decimal integers representing a customer ID, an amount in cents,
+and a settlement flag. Malformed lines and values outside the schema count as
+rejections. The kernel filters unsettled events, joins settled events against
+a 1,024-key customer catalog with exclusions, and ranks the five regions with
+the largest positive totals. Ties favor the lower region ID. The digest
+covers rejection, filter, missing-join, and match counts as well as the ranked
+results. The oracle decodes the fixtures with `JSON.parse`, joins using a
+`Map`, and sorts the aggregates independently of the timed parser and hash
+table.
+
+Fresh process timing includes loading the input file. Batch timing starts
+once the bytes are loaded and covers parsing and validation, joining and
+aggregation, and ranking and digesting. The detail page gives per-stage
+medians over the same late batches as the end-to-end median. On Linux, a
+separate process under GNU `time` measures peak RSS for the largest fixture
+and the first reused trial's batch count. That value includes the runtime and
+input buffer. Reports record the SHA-256 and size of each shared fixture.
+
+```sh
+BENCH_CASE=jsonl-rollup tspack run benchmark
+tspack run dashboard
+```
