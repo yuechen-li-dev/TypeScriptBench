@@ -172,7 +172,15 @@ function compare(workload, reports) {
     const speedup = usable.length === reports.length ? median(usable.map((item) => item.speedup)) : null;
     comparisons.push({ id: adapter.id, observations, speedup });
   }
-  return { id: workload.id, name: workload.name, summary: workload.summary, tunedSummary: workload.tunedSummary, comparisons };
+  const extraSummaries = workload.extraSummaries ?? [];
+  return {
+    id: workload.id,
+    name: workload.name,
+    summary: workload.summary,
+    tunedSummary: workload.tunedSummary,
+    extraSummaries,
+    comparisons,
+  };
 }
 
 function renderComparison(comparison, tunedSummary) {
@@ -263,8 +271,10 @@ async function renderHostedDashboard(directory) {
   for (const suite of suites) {
     const rows = suite.workloads.map(({ id }) => {
       const comparison = comparisons.get(id);
-      const original = renderComparison(comparison);
-      return comparison.tunedSummary ? original + renderComparison(comparison, comparison.tunedSummary) : original;
+      const variants = comparison.tunedSummary
+        ? [comparison.tunedSummary, ...comparison.extraSummaries]
+        : comparison.extraSummaries;
+      return renderComparison(comparison) + variants.map(summary => renderComparison(comparison, summary)).join("");
     }).join("");
     await writeFile(resolve(output, suiteHref(suite.id)),
       Page(escape(`Suite ${suite.id} · ${suite.name}`), escape(suite.description), allSuites + runLinks,

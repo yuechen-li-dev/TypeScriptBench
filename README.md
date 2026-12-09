@@ -201,7 +201,11 @@ triangle layout, and fixtures.
 | NPC state machines | 64, 512, 8,192 agents | Replay 64 events per agent through Patrol, Investigate, Chase, and Recover. The oracle checks state and action after every event, including the sight threshold and recovery. |
 
 The NPC row uses a plain switch for the TS7 baseline and a Copeland execution
-flow for both Copeland backends. A separate TS7/Node row uses the locked
+flow for both Copeland backends. The **transition match** row decodes events
+into a Copeland enum, selects each state's action with an exhaustive match,
+and writes the cursor and trace in one board update. It uses the same input
+tape, replay length, and oracle as the original row.
+A separate TS7/Node row uses the locked
 `machinalayout/deus` package. The DeusMachina lane includes its machine validation,
 snapshot creation, and diagnostic trace work. The application payload metric
 counts the compiled benchmark and excludes the separately installed npm package.
