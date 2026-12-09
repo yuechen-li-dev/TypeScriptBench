@@ -154,6 +154,12 @@ with the integer array ready to decode. The text index uses one document
 per line, recognizes lowercase ASCII words, and assigns term IDs in order
 of first occurrence. Its postings contain each matching document once.
 
+The **compact graph** Copeland lanes build contiguous dependent lists
+during decoding. They count affected parents during invalidation, then reuse
+the output buffer as the FIFO rebuild queue. Both graph variants produce the
+same rebuild order and cycle result. End-to-end timing compares all three
+stages, including reverse graph construction wherever it runs.
+
 ```sh
 BENCH_CASE=jsonl-rollup tspack run benchmark
 tspack run dashboard

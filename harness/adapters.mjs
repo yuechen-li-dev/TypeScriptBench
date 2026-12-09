@@ -27,16 +27,16 @@ const tensorAdapters = [
   { id: "copeland-tensor-dotnet", name: "Copeland Tensor.MatMul → C# → .NET 10 RyuJIT", dialect: "copelandTensor", clock: "Stopwatch", build: buildCopelandClr },
 ];
 
-const singleBufferAdapters = [
-  { id: "copeland-single-buffer-node", name: "Copeland single buffer → JS → Node", dialect: "copelandTuned", clock: "performance.now", build: buildCopelandJs },
-  { id: "copeland-single-buffer-dotnet", name: "Copeland single buffer → C# → .NET 10 RyuJIT", dialect: "copelandTuned", clock: "Stopwatch", build: buildCopelandClr },
-];
-
 export function adaptersFor(workload) {
+  const tuned = workload.tunedSummary;
+  const tunedAdapters = tuned ? [
+    { id: tuned.lanes["copeland-node"], name: `Copeland ${tuned.runtimeLabel} → JS → Node`, dialect: "copelandTuned", clock: "performance.now", build: buildCopelandJs },
+    { id: tuned.lanes["copeland-dotnet"], name: `Copeland ${tuned.runtimeLabel} → C# → .NET 10 RyuJIT`, dialect: "copelandTuned", clock: "Stopwatch", build: buildCopelandClr },
+  ] : [];
   return [
     ...adapters,
     ...(workload.copelandTensor ? tensorAdapters : []),
-    ...(workload.copelandTuned ? singleBufferAdapters : []),
+    ...tunedAdapters,
   ];
 }
 

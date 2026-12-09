@@ -80,6 +80,7 @@ const jsonlRollup = {
   tunedSummary: {
     name: "JSONL event rollup · single buffer",
     label: "Copeland scans the input by offset",
+    runtimeLabel: "single buffer",
     lanes: {
       "copeland-node": "copeland-single-buffer-node",
       "copeland-dotnet": "copeland-single-buffer-dotnet",
@@ -115,16 +116,30 @@ const pipelineWorkloads = [
     stages: ["Decode and validate", "Build histograms", "Digest"],
     binary: true,
   }),
-  pipelineCase("dependency-graph", {
-    name: "Dependency graph invalidation",
-    description: "Decode a package graph, find packages affected by changes, and emit a deterministic rebuild order that detects cycles.",
-    unit: "packages",
-    sizes: [512, 4096, 32768],
-    checks: [[0, 1, 217433], [1, 5, 500931], [6, 17, 252541], [7, 11, 234594], [8, 9, 234594], [129, 27, 756992]],
-    reference: dependencyGraph,
-    stages: ["Decode and validate", "Invalidate and order", "Digest"],
-    binary: true,
-  }),
+  {
+    ...pipelineCase("dependency-graph", {
+      name: "Dependency graph invalidation",
+      description: "Decode a package graph, find packages affected by changes, and emit a deterministic rebuild order that detects cycles. The compact Copeland port builds the reverse graph during decoding.",
+      unit: "packages",
+      sizes: [512, 4096, 32768],
+      checks: [[0, 1, 217433], [1, 5, 500931], [6, 17, 252541], [7, 11, 234594], [8, 9, 234594], [9, 17, 190417], [129, 27, 756992]],
+      reference: dependencyGraph,
+      stages: ["Decode and prepare", "Invalidate and order", "Digest"],
+      binary: true,
+    }),
+    copelandCompanion: resolve(root, "workloads", "pipelines", "dependency-graph", "CopelandDigest.ts"),
+    copelandTuned: resolve(root, "workloads", "pipelines", "dependency-graph", "CopelandCompact.ts"),
+    summary: { label: "Copeland uses linked dependent lists", lanes: {} },
+    tunedSummary: {
+      name: "Dependency graph invalidation · compact graph",
+      label: "Copeland uses contiguous dependent lists",
+      runtimeLabel: "compact graph",
+      lanes: {
+        "copeland-node": "copeland-compact-graph-node",
+        "copeland-dotnet": "copeland-compact-graph-dotnet",
+      },
+    },
+  },
   pipelineCase("text-index", {
     name: "Text index build and query",
     description: "Tokenize and intern terms from a fixed corpus, build document postings, and intersect 96 pairs of posting lists.",

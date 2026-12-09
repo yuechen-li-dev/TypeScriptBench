@@ -113,9 +113,9 @@ function resultCard(report, result, summary, maxima) {
   const details = `<details><summary>Fresh processes and batch trace</summary>
 <table><caption>Time to first result (ms)</caption><thead><tr><th scope="col">${escape(report.workload.unit)}</th><th scope="col">Median</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead><tbody>${freshRows}</tbody></table>
 <table><caption>First reused process (ms)</caption><thead><tr><th scope="col">Batch</th><th scope="col">Time</th></tr></thead><tbody>${trace}</tbody></table></details>`;
-  const sourceLinks = [link(sourceRoot(report) + "/" + result.source, result.companion ? "Parser source" : "Source")];
+  const sourceLinks = [link(sourceRoot(report) + "/" + result.source, "Source")];
   if (result.companion) {
-    sourceLinks.push(link(sourceRoot(report) + "/" + result.companion.source, "Shared aggregation"));
+    sourceLinks.push(link(sourceRoot(report) + "/" + result.companion.source, "Shared source"));
   }
   return Runner(escape(result.name), "Pass",
     `${formatSize(result.build.appBytes)} application bytes · ${escape(result.clock)} · ${sourceLinks.join(" · ")}`,
