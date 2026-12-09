@@ -160,6 +160,11 @@ the output buffer as the FIFO rebuild queue. Both graph variants produce the
 same rebuild order and cycle result. End-to-end timing compares all three
 stages, including reverse graph construction wherever it runs.
 
+The **packed tokens** Copeland lanes append term IDs and document separators
+to a growable list during tokenization. The original text index port reserves
+one slot per UTF-16 code unit plus room for the header and a final separator.
+Both versions use the same term-ID ordering and posting intersection rules.
+
 ```sh
 BENCH_CASE=jsonl-rollup tspack run benchmark
 tspack run dashboard

@@ -140,15 +140,29 @@ const pipelineWorkloads = [
       },
     },
   },
-  pipelineCase("text-index", {
-    name: "Text index build and query",
-    description: "Tokenize and intern terms from a fixed corpus, build document postings, and intersect 96 pairs of posting lists.",
-    unit: "documents",
-    sizes: [256, 2048, 16384],
-    checks: [[0, 1, 939535], [1, 17, 844364], [3, 11, 794247], [17, 9, 585700], [129, 42, 751888]],
-    reference: textIndex,
-    stages: ["Tokenize and intern", "Index and query", "Digest"],
-  }),
+  {
+    ...pipelineCase("text-index", {
+      name: "Text index build and query",
+      description: "Tokenize and intern terms from a fixed corpus, build document postings, and intersect 96 pairs of posting lists.",
+      unit: "documents",
+      sizes: [256, 2048, 16384],
+      checks: [[0, 1, 939535], [1, 17, 844364], [3, 11, 794247], [17, 9, 585700], [129, 42, 751888]],
+      reference: textIndex,
+      stages: ["Tokenize and intern", "Index and query", "Digest"],
+    }),
+    copelandCompanion: resolve(root, "workloads", "pipelines", "text-index", "CopelandQueries.ts"),
+    copelandTuned: resolve(root, "workloads", "pipelines", "text-index", "CopelandPackedTokens.ts"),
+    summary: { label: "Copeland sizes the token buffer from the input length", lanes: {} },
+    tunedSummary: {
+      name: "Text index build and query · packed tokens",
+      label: "Copeland appends tokens to a growable list",
+      runtimeLabel: "packed tokens",
+      lanes: {
+        "copeland-node": "copeland-packed-tokens-node",
+        "copeland-dotnet": "copeland-packed-tokens-dotnet",
+      },
+    },
+  },
 ];
 
 export const suites = [
