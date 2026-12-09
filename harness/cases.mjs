@@ -169,6 +169,34 @@ const pipelineWorkloads = [
   },
 ];
 
+const rayQueryDirectory = resolve(root, "workloads", "games", "ray-query");
+const rayQueryWorkload = {
+  ...pipelineCase("ray-query", {
+    suite: "03",
+    group: "games",
+    name: "BVH build and ray queries",
+    description: "Build a binary bounding volume hierarchy over a quantized triangle mesh, then find the closest hit for a batch of finite rays.",
+    unit: "triangles",
+    sizes: [512, 4096, 32768],
+    checks: [[0, 1, 10188], [1, 0, 861645], [2, 5, 58797], [3, 9, 887989], [4, 17, 12305], [8, 2, 460984], [129, 43, 801259]],
+    reference: rayQuery,
+    stages: ["BVH build", "Closest-hit queries", "Digest"],
+    binary: true,
+  }),
+  copelandCompanion: resolve(rayQueryDirectory, "CopelandQueries.ts"),
+  copelandTuned: resolve(rayQueryDirectory, "CopelandRanges.ts"),
+  summary: { label: "Copeland indexes the original arrays", lanes: {} },
+  tunedSummary: {
+    name: "BVH build and ray queries · array ranges",
+    label: "Copeland builds the BVH with local array views",
+    runtimeLabel: "array ranges",
+    lanes: {
+      "copeland-node": "copeland-array-ranges-node",
+      "copeland-dotnet": "copeland-array-ranges-dotnet",
+    },
+  },
+};
+
 export const suites = [
   {
     id: "00",
@@ -192,18 +220,7 @@ export const suites = [
     id: "03",
     name: "Game primitives",
     description: "Measure CPU kernels used in games, starting with ray queries against triangle meshes.",
-    workloads: [pipelineCase("ray-query", {
-      suite: "03",
-      group: "games",
-      name: "BVH build and ray queries",
-      description: "Build a binary bounding volume hierarchy over a quantized triangle mesh, then find the closest hit for a batch of finite rays.",
-      unit: "triangles",
-      sizes: [512, 4096, 32768],
-      checks: [[0, 1, 10188], [1, 0, 861645], [2, 5, 58797], [3, 9, 887989], [4, 17, 12305], [8, 2, 460984], [129, 43, 801259]],
-      reference: rayQuery,
-      stages: ["BVH build", "Closest-hit queries", "Digest"],
-      binary: true,
-    })],
+    workloads: [rayQueryWorkload],
   },
 ];
 

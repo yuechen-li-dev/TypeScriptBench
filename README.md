@@ -189,6 +189,11 @@ intersects the triangle planes and checks the projected edges. Known
 answers include empty meshes, equal-distance hits, degenerate faces,
 and segment endpoints.
 
+The **array ranges** Copeland lanes use half-open loops and checked views of
+the triangle, node, and ordering buffers during BVH construction. Both Copeland
+variants share the same traversal and digest source and use the same split rule,
+triangle layout, and fixtures.
+
 ```sh
 BENCH_CASE=ray-query tspack run benchmark
 ```
