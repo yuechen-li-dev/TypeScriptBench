@@ -10,6 +10,8 @@ declared work sizes and verifies the results before reporting timings.
 
 [**Suite 03**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-03.html) measures CPU game primitives for collision, mesh generation, text rendering, and NPC behavior.
 
+[**Suite 04**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-04.html) measures sparse matrix–vector multiplication, FFT, and numerical optimization.
+
 | Suite 01 workload | Main operation |
 | --- | --- |
 | Integer mix | Bounded recurrence and integer remainder |
@@ -212,4 +214,37 @@ counts the compiled benchmark and excludes the separately installed npm package.
 
 ```sh
 BENCH_CASE=ray-query tspack run benchmark
+```
+
+## Suite 04 · Numerical algorithms
+
+The TypeScript and Copeland kernels use double-precision values and the same
+binary fixtures. Reused batches time decoding, the numerical kernel, and the
+output check separately. Fixture generation and file loading are outside the
+reused batch timer.
+
+| Workload | Sizes | Computation and correctness |
+| --- | --- | --- |
+| CSR sparse matrix–vector multiply | 128, 1,024, 8,192 rows | Multiply a square matrix with uneven row lengths by 32 dense vectors. An independent column-wise scatter computes every output numerator with exact integer arithmetic. |
+| Radix-2 complex FFT | 64, 256, 1,024 samples per transform | Compute a batch of 256 forward, unscaled complex transforms. Read shared twiddle coefficients with 46 fractional bits so each lane runs the same butterflies. An independent direct DFT checks every complex bin at 1/64 resolution. [FFTW transform convention](https://www.fftw.org/doc/Complex-One_002dDimensional-DFTs.html) |
+| Damped Newton optimization | 64, 1,024, 32,768 starting points | Minimize the two-dimensional Rosenbrock function using an analytic Hessian and Armijo backtracking. The kernel checks that every final objective is at most 1e-10. An independent Hessian solve checks accepted steps and objective trials. [NEOS line search](https://neos-guide.org/guide/algorithms/line-search/) |
+
+The separate **Tensor.CsrMatVec** row uses the same decoder, fixtures, and
+digest as the handwritten sparse loops. Its multiply stage includes the
+builtin's validation of the CSR offsets, column indices, and buffer lengths
+before computing all 32 products.
+
+The **eight vectors at a time** row keeps eight accumulators per CSR row so
+both languages can reuse each sparse entry. Copeland validates two equal
+row views before walking their columns and weights. The **fused FFT** row
+loads samples directly in bit-reversed order and reuses each twiddle across
+blocks at a stage. Its Copeland butterfly stores can reuse the bounds
+established by the corresponding reads. The paired TS7 and Copeland variants
+use the same fixture, arithmetic order for each result, and oracle as their
+original rows.
+
+```sh
+BENCH_CASE=csr-matvec tspack run benchmark
+BENCH_CASE=fft tspack run benchmark
+BENCH_CASE=newton tspack run benchmark
 ```

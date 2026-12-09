@@ -28,6 +28,12 @@ const tensorAdapters = [
 ];
 
 export function adaptersFor(workload) {
+  const paired = workload.pairedSummary;
+  const pairedAdapters = paired ? [
+    { id: paired.lanes["ts7-node"], name: `TS7 ${paired.runtimeLabel} → Node`, dialect: "ordinaryPaired", clock: "Date.now (1 ms)", build: buildTs7 },
+    { id: paired.lanes["copeland-node"], name: `Copeland ${paired.runtimeLabel} → JS → Node`, dialect: "copelandPaired", clock: "performance.now", build: buildCopelandJs },
+    { id: paired.lanes["copeland-dotnet"], name: `Copeland ${paired.runtimeLabel} → C# → .NET 10 RyuJIT`, dialect: "copelandPaired", clock: "Stopwatch", build: buildCopelandClr },
+  ] : [];
   const tuned = workload.tunedSummary;
   const tunedAdapters = workload.copelandTuned ? [
     { id: tuned.lanes["copeland-node"], name: `Copeland ${tuned.runtimeLabel} → JS → Node`, dialect: "copelandTuned", clock: "performance.now", build: buildCopelandJs },
@@ -38,6 +44,7 @@ export function adaptersFor(workload) {
     ...(workload.deusMachina ? [deusAdapter] : []),
     ...(workload.copelandTensor ? tensorAdapters : []),
     ...tunedAdapters,
+    ...pairedAdapters,
   ];
 }
 
@@ -66,6 +73,7 @@ export async function stageWorkload(workload, directory) {
     copeland: workload.copeland,
     copelandTensor: workload.copelandTensor,
     copelandTuned: workload.copelandTuned,
+    copelandPaired: workload.copelandPaired,
   };
   const inputSha256 = { ordinary: createHash("sha256").update(input).digest("hex") };
   let companion;
@@ -80,6 +88,18 @@ export async function stageWorkload(workload, directory) {
       copelandSources[dialect] = staged;
       inputSha256[dialect] = createHash("sha256").update(combined).digest("hex");
     }
+  }
+  let ordinaryPaired;
+  if (workload.ordinaryPaired) {
+    const moduleDirectory = resolve(directory, "paired");
+    await mkdir(moduleDirectory);
+    ordinaryPaired = resolve(moduleDirectory, "Benchmark.ts");
+    const pairedKernel = await readFile(workload.ordinaryPaired, "utf8");
+    const pairedInput = pairedKernel + "\n" + host + (pipeline ? "\n" + loader : "");
+    await writeFile(ordinaryPaired, pairedInput);
+    await copyFile(resolve(directory, "runtime.d.ts"), resolve(moduleDirectory, "runtime.d.ts"));
+    await copyFile(resolve(directory, "tsconfig.json"), resolve(moduleDirectory, "tsconfig.json"));
+    inputSha256.ordinaryPaired = createHash("sha256").update(pairedInput).digest("hex");
   }
   let deusMachina;
   if (workload.deusMachina) {
@@ -98,7 +118,7 @@ export async function stageWorkload(workload, directory) {
     }));
     inputSha256.deusMachina = createHash("sha256").update(combined).digest("hex");
   }
-  return { ordinary, ...copelandSources, deusMachina, pipeline, binary, inputSha256, companion };
+  return { ordinary, ordinaryPaired, ...copelandSources, deusMachina, pipeline, binary, inputSha256, companion };
 }
 
 export async function buildAdapter(adapter, runDirectory, input) {

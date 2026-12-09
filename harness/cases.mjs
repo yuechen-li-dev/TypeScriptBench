@@ -10,6 +10,9 @@ import * as rayQuery from "../workloads/games/ray-query/fixtures.mjs";
 import * as tessellation from "../workloads/games/tessellation/fixtures.mjs";
 import * as msdf from "../workloads/games/msdf/fixtures.mjs";
 import * as npcStateMachine from "../workloads/games/npc-state-machine/fixtures.mjs";
+import * as sparse from "../workloads/numerics/csr-matvec/fixtures.mjs";
+import * as fft from "../workloads/numerics/fft/fixtures.mjs";
+import * as newton from "../workloads/numerics/newton/fixtures.mjs";
 
 export const telemetry = {
   id: "telemetry",
@@ -255,6 +258,80 @@ const gameWorkloads = [
   },
 ];
 
+function numericsCase(id, options) {
+  return pipelineCase(id, { ...options, suite: "04", group: "numerics", binary: true });
+}
+
+const numericWorkloads = [
+  {
+    ...numericsCase("csr-matvec", {
+      name: "CSR sparse matrix–vector multiply",
+      description: "Decode a compressed sparse row matrix and multiply it by 32 dense vectors, using Float64 values.",
+      unit: "matrix rows",
+      sizes: [128, 1024, 8192],
+      checks: [[0, 1, 2228], [1, 17, 189740], [2, 4, 950976], [3, 17, 1000003], [13, 43, 124665]],
+      reference: sparse,
+      stages: ["Decode CSR and vectors", "Multiply vectors", "Digest"],
+    }),
+    copelandCompanion: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandInput.ts"),
+    copelandTuned: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandCsr.ts"),
+    ordinaryPaired: resolve(root, "workloads", "numerics", "csr-matvec", "TypeScriptBlocked.ts"),
+    copelandPaired: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandBlocked.ts"),
+    pairedSummary: {
+      name: "CSR sparse matrix–vector multiply · eight vectors at a time",
+      label: "Both dialects reuse each row entry across eight vectors",
+      runtimeLabel: "eight-vector CSR",
+      lanes: {
+        "ts7-node": "ts7-blocked-csr-node",
+        "copeland-node": "copeland-blocked-csr-node",
+        "copeland-dotnet": "copeland-blocked-csr-dotnet",
+      },
+    },
+    summary: { label: "Handwritten CSR loops", lanes: {} },
+    tunedSummary: {
+      name: "CSR sparse matrix–vector multiply · Tensor.CsrMatVec",
+      label: "Copeland validates the CSR structure once per batch",
+      runtimeLabel: "Tensor.CsrMatVec",
+      lanes: {
+        "copeland-node": "copeland-csr-node",
+        "copeland-dotnet": "copeland-csr-dotnet",
+      },
+    },
+  },
+  {
+    ...numericsCase("fft", {
+      name: "Radix-2 complex FFT",
+      description: "Compute 256 forward, unscaled complex transforms per batch using in-place radix-2 butterflies and shared Float64 twiddles.",
+      unit: "samples per transform",
+      sizes: [64, 256, 1024],
+      checks: [[0, 1, 1000003], [1, 17, 423271], [2, 4, 901933], [3, 17, 1000003], [8, 43, 901461]],
+      reference: fft,
+      stages: ["Decode and prepare", "Compute FFTs", "Digest"],
+    }),
+    ordinaryPaired: resolve(root, "workloads", "numerics", "fft", "TypeScriptFused.ts"),
+    copelandPaired: resolve(root, "workloads", "numerics", "fft", "CopelandFused.ts"),
+    pairedSummary: {
+      name: "Radix-2 complex FFT · fused bit reversal and reused twiddles",
+      label: "Both dialects decode in bit-reversed order and share twiddles across blocks",
+      runtimeLabel: "fused FFT",
+      lanes: {
+        "ts7-node": "ts7-fused-fft-node",
+        "copeland-node": "copeland-fused-fft-node",
+        "copeland-dotnet": "copeland-fused-fft-dotnet",
+      },
+    },
+  },
+  numericsCase("newton", {
+    name: "Damped Newton optimization",
+    description: "Minimize the two-dimensional Rosenbrock function from a batch of starting points, with an analytic Hessian and backtracking line search.",
+    unit: "starting points",
+    sizes: [64, 1024, 32768],
+    checks: [[0, 1, 2228], [1, 17, 511949], [2, 4, 44666], [3, 17, 1000003], [13, 43, 112782]],
+    reference: newton,
+    stages: ["Decode starting points", "Optimize", "Validate and digest"],
+  }),
+];
+
 export const suites = [
   {
     id: "00",
@@ -279,6 +356,12 @@ export const suites = [
     name: "Game primitives",
     description: "Measure CPU ray queries, polygon tessellation, distance fields, and NPC event replay.",
     workloads: gameWorkloads,
+  },
+  {
+    id: "04",
+    name: "Numerical algorithms",
+    description: "Measure irregular sparse gathers, regular FFT butterflies, and iterative optimization in double precision.",
+    workloads: numericWorkloads,
   },
 ];
 
