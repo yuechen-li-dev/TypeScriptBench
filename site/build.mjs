@@ -2,7 +2,7 @@ import { appendFile, copyFile, mkdir, readFile, readdir, writeFile } from "node:
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { adapters, adaptersFor } from "../harness/adapters.mjs";
-import { microbenchmarks, telemetry, workloads } from "../harness/cases.mjs";
+import { suites, workloads } from "../harness/cases.mjs";
 import { copeland, dist, root } from "../harness/paths.mjs";
 import { execute, succeeded } from "../harness/process.mjs";
 
@@ -15,8 +15,8 @@ const compilation = await execute(copeland(
 if (!succeeded(compilation)) {
   throw new Error(compilation.stderr || compilation.stdout || compilation.error);
 }
-await appendFile(compiled, "\nmodule.exports = { Page, Section, Runner, Metric, SuiteTable, SuiteRow };\n");
-const { Page, Section, Runner, Metric, SuiteTable, SuiteRow } = createRequire(import.meta.url)(compiled);
+await appendFile(compiled, "\nmodule.exports = { Page, Section, Runner, Metric, SuiteCard, SuiteIndex, SuiteTable, SuiteRow };\n");
+const { Page, Section, Runner, Metric, SuiteCard, SuiteIndex, SuiteTable, SuiteRow } = createRequire(import.meta.url)(compiled);
 
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (match) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -49,6 +49,10 @@ function sourceRoot(report) {
 
 function link(href, label) {
   return `<a href="${escape(href)}">${escape(label)}</a>`;
+}
+
+function suiteHref(id) {
+  return `suite-${id}.html`;
 }
 
 function provenance(report) {
@@ -171,7 +175,7 @@ function renderComparison(comparison) {
   return SuiteRow(comparison.id + ".html", escape(comparison.name), escape(comparison.summary?.label), cells);
 }
 
-async function renderSuite(directory) {
+async function renderHostedDashboard(directory) {
   const entries = await readdir(directory, { recursive: true, withFileTypes: true });
   const reports = [];
   for (const entry of entries.filter((item) => item.isFile() && item.name.endsWith(".json"))) {
@@ -183,7 +187,9 @@ async function renderSuite(directory) {
   }
   const rawDir = resolve(output, "runs");
   await mkdir(rawDir, { recursive: true });
-  const comparisons = [];
+  const comparisons = new Map();
+  const methodology = link(sourceRoot(reports[0]) + "/README.md#measurement", "Methodology");
+  const allSuites = link("index.html", "All suites");
   for (const workload of workloads) {
     const replicas = reports.filter(({ workload: candidate }) => candidate.id === workload.id)
       .sort((left, right) => left.replica - right.replica);
@@ -195,6 +201,7 @@ async function renderSuite(directory) {
       if (report.protocol.smoke || report.machine.dirty || report.machine.githubRun !== machine.githubRun
         || report.machine.commit !== machine.commit || report.versions.copeland !== versions.copeland
         || report.machine.platform !== "linux" || report.machine.arch !== "x64"
+        || report.workload.suite !== workload.suite
         || report.protocol.sizes.join(",") !== workload.sizes.join(",")
         || report.results.length !== expectedAdapters.length
         || expectedAdapters.some(({ id }) => !report.results.some((row) => row.id === id))) {
@@ -203,11 +210,12 @@ async function renderSuite(directory) {
       const raw = resolve(rawDir, `${workload.id}-vm${report.replica}.json`);
       await writeFile(raw, JSON.stringify(report, null, 2) + "\n");
     }
-    comparisons.push(compare(workload, replicas));
+    comparisons.set(workload.id, compare(workload, replicas));
     const links = [
-      link("index.html", "All workloads"),
+      allSuites,
+      link(suiteHref(workload.suite), `Suite ${workload.suite} overview`),
       ...replicas.map(({ replica }) => link(`runs/${workload.id}-vm${replica}.json`, `VM ${replica} raw results`)),
-      link(sourceRoot(replicas[0]) + "/README.md#measurement", "Methodology"),
+      methodology,
     ].join("");
     const sections = replicas.map((report) => renderReport(report, `VM ${report.replica}`)).join("");
     await writeFile(resolve(output, workload.id + ".html"),
@@ -216,24 +224,34 @@ async function renderSuite(directory) {
 
   const shortNames = ["TS 7 · Node", "Copeland · Node", "Copeland · RyuJIT", "ScriptC", "Perry", "GEA"];
   const columns = shortNames.map((name) => `<th scope="col">${escape(name)}</th>`).join("");
-  const microRows = microbenchmarks.map(({ id }) => renderComparison(comparisons.find((item) => item.id === id))).join("");
-  const links = [
-    link(telemetry.id + ".html", "Suite 00 · Telemetry"),
+  const runLinks = [
     link("suite-results.json", "Comparison data"),
-    link(sourceRoot(reports[0]) + "/README.md#measurement", "Methodology"),
+    methodology,
     link(`https://github.com/yuechen-li-dev/TypeScriptBench/actions/runs/${machine.githubRun}`, "CI run"),
   ].join("");
   const note = '<p class="method-note">Each ratio is the median of two comparisons against Node on the same VM. A dash indicates a result below the clock threshold or a missing baseline. Select a workload to see exact timings, build outcomes, sources and raw samples.</p>';
+  for (const suite of suites) {
+    const rows = suite.workloads.map(({ id }) => renderComparison(comparisons.get(id))).join("");
+    await writeFile(resolve(output, suiteHref(suite.id)),
+      Page(escape(`Suite ${suite.id} · ${suite.name}`), escape(suite.description), allSuites + runLinks,
+        SuiteTable(columns, rows) + note));
+  }
+
+  const cards = suites.map(suite => {
+    const count = suite.workloads.length;
+    return SuiteCard(escape(suiteHref(suite.id)), escape(`Suite ${suite.id}`), escape(suite.name),
+      escape(suite.description), `${count} ${count === 1 ? "workload" : "workloads"}`);
+  }).join("");
   await writeFile(resolve(output, "index.html"),
-    Page("TypeScriptBench", "Ten classic microbenchmarks across six TypeScript compiler and runtime lanes.", links,
-      SuiteTable(columns, microRows) + note));
+    Page("Benchmark suites", "Compare TypeScript compilers and runtimes across two Linux replicas.", runLinks, SuiteIndex(cards)));
   await writeFile(resolve(output, "suite-results.json"), JSON.stringify({
-    schemaVersion: 2, run: machine.githubRun, revision: machine.commit, copeland: versions.copeland, comparisons,
+    schemaVersion: 2, run: machine.githubRun, revision: machine.commit, copeland: versions.copeland,
+    comparisons: [...comparisons.values()],
   }, null, 2) + "\n");
 }
 
 if (process.env.BENCH_REPORTS) {
-  await renderSuite(resolve(root, process.env.BENCH_REPORTS));
+  await renderHostedDashboard(resolve(root, process.env.BENCH_REPORTS));
 } else {
   const input = resolve(root, process.env.BENCH_RESULTS || "dist/results.json");
   const report = await readReport(input);

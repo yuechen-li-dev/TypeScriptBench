@@ -59,4 +59,19 @@ export const microbenchmarks = [
     "queries", [1024, 16384, 240000], [[1, 1, 7], [17, 22, 39002]], oracle.binarySearch),
 ];
 
-export const workloads = [telemetry, ...microbenchmarks];
+export const suites = [
+  {
+    id: "00",
+    name: "Telemetry sanity check",
+    description: "Group sensor readings into eight buckets to verify the toolchains, timing protocol, and correctness checks.",
+    workloads: [telemetry],
+  },
+  {
+    id: "01",
+    name: "Classic microbenchmarks",
+    description: "Compare arithmetic, arrays, strings, records, captured calls, and matrix multiplication.",
+    workloads: microbenchmarks,
+  },
+];
+
+export const workloads = suites.flatMap(suite => suite.workloads);

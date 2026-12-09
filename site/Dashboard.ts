@@ -15,6 +15,21 @@ export function Section(title: string, provenance: string, cards: string): strin
 </section>`;
 }
 
+export function SuiteCard(href: string, suite: string, title: string, description: string, count: string): string {
+    return `<li>
+<a class="suite-card" href="${href}">
+<span class="suite-id">${suite}</span>
+<h2>${title}</h2>
+<p>${description}</p>
+<span class="suite-count">${count}</span>
+</a>
+</li>`;
+}
+
+export function SuiteIndex(cards: string): string {
+    return `<ul class="suite-index" aria-label="Benchmark suites" role="list">${cards}</ul>`;
+}
+
 export function SuiteRow(href: string, title: string, implementation: string, cells: string): string {
     let note: string = "";
     if (implementation.length > 0) {
@@ -24,16 +39,13 @@ export function SuiteRow(href: string, title: string, implementation: string, ce
 }
 
 export function SuiteTable(columns: string, rows: string): string {
-    return `<section aria-labelledby="suite-heading">
-<div class="section-heading"><h2 id="suite-heading">Suite 01 · Classic microbenchmarks</h2></div>
-<div class="table-scroll" tabindex="0" role="region" aria-label="Workload comparison">
+    return `<div class="table-scroll" tabindex="0" role="region" aria-label="Workload comparison">
 <table class="suite-table">
 <caption>Late batches relative to Node on the same VM. Higher is faster.</caption>
 <thead><tr><th scope="col">Workload</th>${columns}</tr></thead>
 <tbody>${rows}</tbody>
 </table>
-</div>
-</section>`;
+</div>`;
 }
 
 export function Page(title: string, description: string, links: string, contents: string): string {

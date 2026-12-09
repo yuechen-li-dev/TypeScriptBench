@@ -1,10 +1,10 @@
 # TypeScriptBench
 
-[View the dashboard](https://yuechen-li-dev.github.io/TypeScriptBench/)
+[Browse benchmark suites](https://yuechen-li-dev.github.io/TypeScriptBench/)
 
-**Suite 00** is the telemetry sanity check. It verifies the compiler, result
+[**Suite 00**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-00.html) is the telemetry sanity check. It verifies the compiler, result
 protocol, and reporting path with a deterministic sensor aggregation workload.
-**Suite 01** contains ten classic microbenchmarks. Each fixture uses three
+[**Suite 01**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-01.html) contains ten classic microbenchmarks. Each fixture uses three
 declared work sizes and verifies the results before reporting timings.
 
 | Suite 01 workload | Main operation |
@@ -71,7 +71,9 @@ platform linker.
 
 The [GitHub Actions workflow](.github/workflows/benchmark.yml) runs the
 complete suites on Ubuntu x64 and uploads the dashboard with the raw reports
-from both VMs per workload. To rebuild that dashboard, collect the
+from both VMs per workload. The hosted build writes the suite index to
+`dist/site/index.html`, with one overview page per suite and a detail page per
+workload. To rebuild that dashboard, collect the
 `results-*` artifacts from one workflow run into a directory and set
 `BENCH_REPORTS` to that directory before `tspack run dashboard`.
 
