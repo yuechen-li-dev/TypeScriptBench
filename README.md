@@ -233,6 +233,9 @@ The separate **Tensor.CsrMatVec** row uses the same decoder, fixtures, and
 digest as the handwritten sparse loops. Its multiply stage includes the
 builtin's validation of the CSR offsets, column indices, and buffer lengths
 before computing all 32 products.
+The handwritten Copeland CSR lane seals its decoder-owned storage as it finishes
+decoding. It still uses scalar vector-major dot products in the original sparse
+entry order. The multiply stage consumes the decoder's bounds proof.
 
 The **eight vectors at a time** row keeps eight accumulators per CSR row so
 both languages can reuse each sparse entry. Copeland validates two equal

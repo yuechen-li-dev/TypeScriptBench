@@ -1,16 +1,21 @@
 export type CopelandProfile = "Copeland";
 
-export function Rollup(batch: SparseBatch, seed: int): MutableArray<float> {
-  const output: MutableArray<float> = MutableArray<float>(1 + batch.rows * 32);
-  if (!batch.valid) { output[0] = -1.0; return output; }
+export function Rollup(batch: CsrBatch, seed: int): MutableArray<float> {
+  if (!Tensor.CsrValid(batch)) {
+    return MutableArray<float>(1, -1.0);
+  }
+  const rows: int = Tensor.CsrRows(batch);
+  const count: int = Tensor.CsrVectorCount(batch);
+  const output: MutableArray<float> = MutableArray<float>(1 + rows * count);
   output[0] = Float.From(seed);
-  for (let vector: int = 0; vector < 32; vector = vector + 1) {
-    const base: int = vector * batch.rows;
-    for (let row: int = 0; row < batch.rows; row = row + 1) {
+  for (let vector: int = 0; vector < count; vector = vector + 1) {
+    const base: int = vector * rows;
+    const vectorBase: int = Tensor.CsrVectorBase(batch, vector);
+    for (let row: int = 0; row < rows; row = row + 1) {
       let sum: float = 0.0;
-      const end: int = batch.offsets[row + 1];
-      for (let entry: int = batch.offsets[row]; entry < end; entry = entry + 1) {
-        sum = sum + batch.weights[entry] * batch.vectors[base + batch.columns[entry]];
+      const end: int = Tensor.CsrRowEnd(batch, row);
+      for (let entry: int = Tensor.CsrRowStart(batch, row); entry < end; entry = entry + 1) {
+        sum = sum + Tensor.CsrWeight(batch, entry) * Tensor.CsrValue(batch, vectorBase, entry);
       }
       output[base + row + 1] = sum;
     }

@@ -81,6 +81,7 @@ const results = [];
 for (const adapter of selected) {
   const build = await buildAdapter(adapter, runDirectory, input);
   const source = workload[adapter.dialect];
+  const companion = input.companions[adapter.dialect];
   const sourceSha256 = createHash("sha256").update(await readFile(source)).digest("hex");
   results.push({
     id: adapter.id,
@@ -88,10 +89,10 @@ for (const adapter of selected) {
     source: relative(root, source).replaceAll("\\", "/"),
     sourceSha256,
     inputSha256: input.inputSha256[adapter.dialect] ?? sourceSha256,
-    ...(input.companion && adapter.dialect.startsWith("copeland") ? {
+    ...(companion ? {
       companion: {
-        source: relative(root, input.companion.path).replaceAll("\\", "/"),
-        sha256: input.companion.sha256,
+        source: relative(root, companion.path).replaceAll("\\", "/"),
+        sha256: companion.sha256,
       },
     } : {}),
     clock: adapter.clock,

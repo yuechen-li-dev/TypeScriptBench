@@ -274,6 +274,7 @@ const numericWorkloads = [
       stages: ["Decode CSR and vectors", "Multiply vectors", "Digest"],
     }),
     copelandCompanion: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandInput.ts"),
+    copelandPrimaryCompanion: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandOwnedInput.ts"),
     copelandTuned: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandCsr.ts"),
     ordinaryPaired: resolve(root, "workloads", "numerics", "csr-matvec", "TypeScriptBlocked.ts"),
     copelandPaired: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandBlocked.ts"),

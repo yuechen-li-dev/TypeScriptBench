@@ -76,18 +76,25 @@ export async function stageWorkload(workload, directory) {
     copelandPaired: workload.copelandPaired,
   };
   const inputSha256 = { ordinary: createHash("sha256").update(input).digest("hex") };
-  let companion;
-  if (workload.copelandCompanion) {
-    const shared = await readFile(workload.copelandCompanion);
-    companion = { path: workload.copelandCompanion, sha256: createHash("sha256").update(shared).digest("hex") };
-    for (const [dialect, source] of Object.entries(copelandSources)) {
-      if (!source) continue;
-      const combined = Buffer.concat([await readFile(source), Buffer.from("\n"), shared]);
-      const staged = resolve(directory, dialect + ".ts");
-      await writeFile(staged, combined);
-      copelandSources[dialect] = staged;
-      inputSha256[dialect] = createHash("sha256").update(combined).digest("hex");
+  const companions = {};
+  const companionFiles = new Map();
+  for (const [dialect, source] of Object.entries(copelandSources)) {
+    if (!source) continue;
+    const path = dialect === "copeland"
+      ? workload.copelandPrimaryCompanion ?? workload.copelandCompanion
+      : workload.copelandCompanion;
+    if (!path) continue;
+    if (!companionFiles.has(path)) {
+      const bytes = await readFile(path);
+      companionFiles.set(path, { bytes, sha256: createHash("sha256").update(bytes).digest("hex") });
     }
+    const { bytes, sha256 } = companionFiles.get(path);
+    const combined = Buffer.concat([await readFile(source), Buffer.from("\n"), bytes]);
+    const staged = resolve(directory, dialect + ".ts");
+    await writeFile(staged, combined);
+    copelandSources[dialect] = staged;
+    inputSha256[dialect] = createHash("sha256").update(combined).digest("hex");
+    companions[dialect] = { path, sha256 };
   }
   let ordinaryPaired;
   if (workload.ordinaryPaired) {
@@ -118,7 +125,7 @@ export async function stageWorkload(workload, directory) {
     }));
     inputSha256.deusMachina = createHash("sha256").update(combined).digest("hex");
   }
-  return { ordinary, ordinaryPaired, ...copelandSources, deusMachina, pipeline, binary, inputSha256, companion };
+  return { ordinary, ordinaryPaired, ...copelandSources, deusMachina, pipeline, binary, inputSha256, companions };
 }
 
 export async function buildAdapter(adapter, runDirectory, input) {
