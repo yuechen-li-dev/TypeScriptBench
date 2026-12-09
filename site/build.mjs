@@ -113,8 +113,12 @@ function resultCard(report, result, summary, maxima) {
   const details = `<details><summary>Fresh processes and batch trace</summary>
 <table><caption>Time to first result (ms)</caption><thead><tr><th scope="col">${escape(report.workload.unit)}</th><th scope="col">Median</th><th scope="col">Min</th><th scope="col">Max</th></tr></thead><tbody>${freshRows}</tbody></table>
 <table><caption>First reused process (ms)</caption><thead><tr><th scope="col">Batch</th><th scope="col">Time</th></tr></thead><tbody>${trace}</tbody></table></details>`;
+  const sourceLinks = [link(sourceRoot(report) + "/" + result.source, result.companion ? "Parser source" : "Source")];
+  if (result.companion) {
+    sourceLinks.push(link(sourceRoot(report) + "/" + result.companion.source, "Shared aggregation"));
+  }
   return Runner(escape(result.name), "Pass",
-    `${formatSize(result.build.appBytes)} application bytes · ${escape(result.clock)} · ${link(sourceRoot(report) + "/" + result.source, "Source")}`,
+    `${formatSize(result.build.appBytes)} application bytes · ${escape(result.clock)} · ${sourceLinks.join(" · ")}`,
     metrics + pipelineMetrics(report, result) + details);
 }
 
@@ -168,12 +172,16 @@ function compare(workload, reports) {
     const speedup = usable.length === reports.length ? median(usable.map((item) => item.speedup)) : null;
     comparisons.push({ id: adapter.id, observations, speedup });
   }
-  return { id: workload.id, name: workload.name, summary: workload.summary, comparisons };
+  return { id: workload.id, name: workload.name, summary: workload.summary, tunedSummary: workload.tunedSummary, comparisons };
 }
 
-function renderComparison(comparison) {
+function renderComparison(comparison, tunedSummary) {
+  const summary = tunedSummary ?? comparison.summary;
   const cells = adapters.map(({ id }) => {
-    const lane = comparison.summary?.lanes[id] ?? id;
+    if (tunedSummary && !tunedSummary.lanes[id]) {
+      return '<td aria-label="No separate variant measured">—</td>';
+    }
+    const lane = summary?.lanes[id] ?? id;
     const result = comparison.comparisons.find((item) => item.id === lane);
     if (!result) {
       throw new Error(`Missing summary lane ${lane} for ${comparison.id}.`);
@@ -187,7 +195,7 @@ function renderComparison(comparison) {
     const label = failures.length === 0 ? "—" : `${observations.length - failures.length}/${observations.length} pass`;
     return `<td aria-label="${escape(failures.length ? label : "Below clock resolution or baseline unavailable")}">${escape(label)}</td>`;
   }).join("");
-  return SuiteRow(comparison.id + ".html", escape(comparison.name), escape(comparison.summary?.label), cells);
+  return SuiteRow(comparison.id + ".html", escape(tunedSummary?.name ?? comparison.name), escape(summary?.label), cells);
 }
 
 async function renderHostedDashboard(directory) {
@@ -253,7 +261,11 @@ async function renderHostedDashboard(directory) {
   ].join("");
   const note = '<p class="method-note">Each ratio is the median of two comparisons against Node on the same VM. A dash indicates a result below the clock threshold or a missing baseline. Select a workload to see exact timings, build outcomes, sources and raw samples.</p>';
   for (const suite of suites) {
-    const rows = suite.workloads.map(({ id }) => renderComparison(comparisons.get(id))).join("");
+    const rows = suite.workloads.map(({ id }) => {
+      const comparison = comparisons.get(id);
+      const original = renderComparison(comparison);
+      return comparison.tunedSummary ? original + renderComparison(comparison, comparison.tunedSummary) : original;
+    }).join("");
     await writeFile(resolve(output, suiteHref(suite.id)),
       Page(escape(`Suite ${suite.id} · ${suite.name}`), escape(suite.description), allSuites + runLinks,
         SuiteTable(columns, rows) + note));

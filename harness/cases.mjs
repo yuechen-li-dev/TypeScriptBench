@@ -71,6 +71,16 @@ const jsonlRollup = {
   checks: [[0, 1, 483639], [1, 0, 722291], [56, 7, 213515], [129, 42, 468503]],
   ordinary: resolve(rollup, "TypeScript.ts"),
   copeland: resolve(rollup, "Copeland.ts"),
+  copelandTuned: resolve(rollup, "CopelandSingleBuffer.ts"),
+  copelandCompanion: resolve(rollup, "CopelandAggregation.ts"),
+  tunedSummary: {
+    name: "JSONL event rollup · single buffer",
+    label: "Copeland scans the input by offset",
+    lanes: {
+      "copeland-node": "copeland-single-buffer-node",
+      "copeland-dotnet": "copeland-single-buffer-dotnet",
+    },
+  },
   expected: eventDigest,
   pipeline: {
     fixture: eventFixture,

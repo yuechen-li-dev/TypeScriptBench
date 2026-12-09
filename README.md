@@ -132,6 +132,13 @@ separate process under GNU `time` measures peak RSS for the largest fixture
 and the first reused trial's batch count. That value includes the runtime and
 input buffer. Reports record the SHA-256 and size of each shared fixture.
 
+The **single-buffer** Copeland lanes also scan the input by offset using
+`String.IndexOf(input, newline, start)`. They build the same event buffer
+and use the same aggregation and ranking source as the split-based Copeland
+lanes. Both variants run the same fixtures, digests, and timing protocol on
+Node and .NET RyuJIT. The suite table shows the single-buffer variant on its
+own row, and the workload page contains all measurements and source links.
+
 ```sh
 BENCH_CASE=jsonl-rollup tspack run benchmark
 tspack run dashboard
