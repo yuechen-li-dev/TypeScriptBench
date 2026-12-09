@@ -8,6 +8,8 @@ protocol, and reporting path with a deterministic sensor aggregation workload.
 declared work sizes and verifies the results before reporting timings.
 [**Suite 02**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-02.html) measures file-backed data pipelines.
 
+**Suite 03** measures CPU kernels used in games, starting with BVH construction and ray queries.
+
 | Suite 01 workload | Main operation |
 | --- | --- |
 | Integer mix | Bounded recurrence and integer remainder |
@@ -168,4 +170,25 @@ Both versions use the same term-ID ordering and posting intersection rules.
 ```sh
 BENCH_CASE=jsonl-rollup tspack run benchmark
 tspack run dashboard
+```
+
+## Suite 03 · Game primitives
+
+The ray-query workload uses generated meshes of 512, 4,096, and 32,768
+triangles with 128, 1,024, and 4,096 rays, respectively. All lanes load the
+same byte-quantized vertices and ray endpoints into integer arrays before
+the batch timer starts.
+
+**BVH build** computes triangle bounds and partitions the mesh on the
+longest centroid axis into a binary hierarchy with at most four triangles
+per leaf. **Closest-hit queries** traverses that hierarchy and writes the
+nearest triangle ID and normalized distance along each ray segment. Equal-distance
+hits favor the lowest triangle ID. The digest folds the hit IDs and
+quantized distances in query order. The independent brute-force oracle
+intersects the triangle planes and checks the projected edges. Known
+answers include empty meshes, equal-distance hits, degenerate faces,
+and segment endpoints.
+
+```sh
+BENCH_CASE=ray-query tspack run benchmark
 ```
