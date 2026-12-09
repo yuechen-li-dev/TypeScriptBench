@@ -229,11 +229,12 @@ const gameWorkloads = [
       name: "NPC state machines",
       description: "Replay events through Patrol, Investigate, Chase and Recover states and record each agent's state and action at every step.",
       unit: "agents",
-      sizes: [64, 512, 2048],
+      sizes: [64, 512, 8192],
       checks: [[0, 1, 2228], [1, 17, 662934], [2, 4, 270361], [3, 17, 1000003], [13, 43, 626683]],
       reference: npcStateMachine,
       stages: ["Validate and prepare", "Replay NPC events", "Digest"],
     }),
+    sampleTimeoutMs: 60_000,
     deusMachina: resolve(root, "workloads", "games", "npc-state-machine", "DeusMachina.mts"),
     summary: { label: "Plain switch and Copeland flows", lanes: {} },
     tunedSummary: {

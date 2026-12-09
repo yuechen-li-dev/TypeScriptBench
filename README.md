@@ -198,7 +198,7 @@ triangle layout, and fixtures.
 | --- | --- | --- |
 | Polygon tessellation | 64, 512, 4,096 outlines | Validate concave rectilinear contours with up to two holes, then emit indexed, counterclockwise triangles on a shared lattice. An independent point-in-polygon oracle checks coverage and verifies the expected mesh area against the contour area. |
 | MSDF generation | 8, 48, 192 outlines | Validate and color straight edges, then compute a 32×32 RGB distance field for each outline. A separate per-channel reference selects the nearest eligible edge and checks the quantized output. This measures raw fields before artifact correction or atlas packing. |
-| NPC state machines | 64, 512, 2,048 agents | Replay 64 events per agent through Patrol, Investigate, Chase, and Recover. The oracle checks state and action after every event, including the sight threshold and recovery. |
+| NPC state machines | 64, 512, 8,192 agents | Replay 64 events per agent through Patrol, Investigate, Chase, and Recover. The oracle checks state and action after every event, including the sight threshold and recovery. |
 
 The NPC row uses a plain switch for the TS7 baseline and a Copeland execution
 flow for both Copeland backends. A separate TS7/Node row uses the locked

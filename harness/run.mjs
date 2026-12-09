@@ -115,7 +115,7 @@ async function sample(result, { size, seed, rounds }, measureMemory = false) {
   const fixture = fixturePaths.get(size);
   if (fixture) command.push(fixture);
   const launch = measureMemory ? ["/usr/bin/time", "-f", "BENCH_RSS_KIB %M", ...command] : command;
-  const execution = await execute(launch, { timeout: 30_000 });
+  const execution = await execute(launch, { timeout: workload.sampleTimeoutMs ?? 30_000 });
   const invocation = { size, seed, rounds, ...execution };
 
   if (!succeeded(execution)) {
