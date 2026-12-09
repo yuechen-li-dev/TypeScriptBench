@@ -3,6 +3,9 @@ import { root } from "./paths.mjs";
 import { expectedDigest } from "./oracle.mjs";
 import * as oracle from "../workloads/micro/oracle.mjs";
 import { fixture as eventFixture, expected as eventDigest } from "../workloads/pipelines/jsonl-rollup/fixtures.mjs";
+import * as binaryTelemetry from "../workloads/pipelines/binary-telemetry/fixtures.mjs";
+import * as dependencyGraph from "../workloads/pipelines/dependency-graph/fixtures.mjs";
+import * as textIndex from "../workloads/pipelines/text-index/fixtures.mjs";
 
 export const telemetry = {
   id: "telemetry",
@@ -89,6 +92,50 @@ const jsonlRollup = {
   },
 };
 
+function pipelineCase(id, { name, description, unit, sizes, checks, reference, stages, binary = false }) {
+  const directory = resolve(root, "workloads", "pipelines", id);
+  return {
+    id, suite: "02", name, description, unit, sizes, checks,
+    ordinary: resolve(directory, "TypeScript.ts"),
+    copeland: resolve(directory, "Copeland.ts"),
+    expected: reference.expected,
+    pipeline: { fixture: reference.fixture, stages, binary },
+  };
+}
+
+const pipelineWorkloads = [
+  jsonlRollup,
+  pipelineCase("binary-telemetry", {
+    name: "Binary telemetry decode",
+    description: "Decode length-prefixed little-endian frames, count malformed and truncated frames, and build sensor and reading histograms.",
+    unit: "frames",
+    sizes: [512, 8192, 131072],
+    checks: [[0, 1, 342658], [1, 7, 841828], [2, 3, 858989], [3, 11, 542032], [4, 17, 241529], [92, 43, 596545]],
+    reference: binaryTelemetry,
+    stages: ["Decode and validate", "Build histograms", "Digest"],
+    binary: true,
+  }),
+  pipelineCase("dependency-graph", {
+    name: "Dependency graph invalidation",
+    description: "Decode a package graph, find packages affected by changes, and emit a deterministic rebuild order that detects cycles.",
+    unit: "packages",
+    sizes: [512, 4096, 32768],
+    checks: [[0, 1, 217433], [1, 5, 500931], [6, 17, 252541], [7, 11, 234594], [8, 9, 234594], [129, 27, 756992]],
+    reference: dependencyGraph,
+    stages: ["Decode and validate", "Invalidate and order", "Digest"],
+    binary: true,
+  }),
+  pipelineCase("text-index", {
+    name: "Text index build and query",
+    description: "Tokenize and intern terms from a fixed corpus, build document postings, and intersect 96 pairs of posting lists.",
+    unit: "documents",
+    sizes: [256, 2048, 16384],
+    checks: [[0, 1, 939535], [1, 17, 844364], [3, 11, 794247], [17, 9, 585700], [129, 42, 751888]],
+    reference: textIndex,
+    stages: ["Tokenize and intern", "Index and query", "Digest"],
+  }),
+];
+
 export const suites = [
   {
     id: "00",
@@ -106,7 +153,7 @@ export const suites = [
     id: "02",
     name: "Data pipelines",
     description: "Measure stages, end-to-end time, and peak memory on workloads that transform shared input files.",
-    workloads: [jsonlRollup],
+    workloads: pipelineWorkloads,
   },
 ];
 

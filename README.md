@@ -6,7 +6,7 @@
 protocol, and reporting path with a deterministic sensor aggregation workload.
 [**Suite 01**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-01.html) contains ten classic microbenchmarks. Each fixture uses three
 declared work sizes and verifies the results before reporting timings.
-[**Suite 02**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-02.html) measures data pipelines, starting with a JSONL event rollup at 256, 4,096, and 32,768 input rows.
+[**Suite 02**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-02.html) measures file-backed data pipelines.
 
 | Suite 01 workload | Main operation |
 | --- | --- |
@@ -138,6 +138,21 @@ and use the same aggregation and ranking source as the split-based Copeland
 lanes. Both variants run the same fixtures, digests, and timing protocol on
 Node and .NET RyuJIT. The suite table shows the single-buffer variant on its
 own row, and the workload page contains all measurements and source links.
+
+### Additional pipelines
+
+| Workload | Work sizes | Output checked by the oracle |
+| --- | --- | --- |
+| Binary telemetry decode | 512, 8,192, 131,072 frames | Accepted, malformed, truncated, and filtered frame counts, sensor and reading histograms, and a signed-reading checksum |
+| Dependency graph invalidation | 512, 4,096, 32,768 packages | Affected count, FIFO rebuild order with ascending dependent lists, and cycle or invalid-input status |
+| Text index build and query | 256, 2,048, 16,384 documents | Interned term and posting counts, plus match counts and document ID checksums for 96 intersections |
+
+The binary telemetry and graph workloads read shared little-endian files.
+Each host widens the file bytes to integer array entries once at startup.
+Fresh timing and peak RSS include that conversion. Reused batches begin
+with the integer array ready to decode. The text index uses one document
+per line, recognizes lowercase ASCII words, and assigns term IDs in order
+of first occurrence. Its postings contain each matching document once.
 
 ```sh
 BENCH_CASE=jsonl-rollup tspack run benchmark
