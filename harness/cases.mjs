@@ -236,12 +236,22 @@ const gameWorkloads = [
     }),
     sampleTimeoutMs: 60_000,
     deusMachina: resolve(root, "workloads", "games", "npc-state-machine", "DeusMachina.mts"),
+    copelandTuned: resolve(root, "workloads", "games", "npc-state-machine", "CopelandTransitionMatch.ts"),
     summary: { label: "Plain switch and Copeland flows", lanes: {} },
     tunedSummary: {
+      name: "NPC state machines · transition match",
+      label: "Copeland flows match on an event enum",
+      runtimeLabel: "transition match",
+      lanes: {
+        "copeland-node": "copeland-transition-match-node",
+        "copeland-dotnet": "copeland-transition-match-dotnet",
+      },
+    },
+    extraSummaries: [{
       name: "NPC state machines · DeusMachina",
       label: "TS7 uses MachinaLayout's DeusMachina runtime",
       lanes: { "ts7-node": "deusmachina-node" },
-    },
+    }],
   },
 ];
 
