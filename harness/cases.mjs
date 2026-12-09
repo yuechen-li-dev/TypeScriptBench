@@ -263,15 +263,29 @@ function numericsCase(id, options) {
 }
 
 const numericWorkloads = [
-  numericsCase("csr-matvec", {
-    name: "CSR sparse matrix–vector multiply",
-    description: "Decode a compressed sparse row matrix and multiply it by 32 dense vectors, using Float64 values.",
-    unit: "matrix rows",
-    sizes: [128, 1024, 8192],
-    checks: [[0, 1, 2228], [1, 17, 189740], [2, 4, 950976], [3, 17, 1000003], [13, 43, 124665]],
-    reference: sparse,
-    stages: ["Decode CSR and vectors", "Multiply vectors", "Digest"],
-  }),
+  {
+    ...numericsCase("csr-matvec", {
+      name: "CSR sparse matrix–vector multiply",
+      description: "Decode a compressed sparse row matrix and multiply it by 32 dense vectors, using Float64 values.",
+      unit: "matrix rows",
+      sizes: [128, 1024, 8192],
+      checks: [[0, 1, 2228], [1, 17, 189740], [2, 4, 950976], [3, 17, 1000003], [13, 43, 124665]],
+      reference: sparse,
+      stages: ["Decode CSR and vectors", "Multiply vectors", "Digest"],
+    }),
+    copelandCompanion: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandInput.ts"),
+    copelandTuned: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandCsr.ts"),
+    summary: { label: "Handwritten CSR loops", lanes: {} },
+    tunedSummary: {
+      name: "CSR sparse matrix–vector multiply · Tensor.CsrMatVec",
+      label: "Copeland validates the CSR structure once per batch",
+      runtimeLabel: "Tensor.CsrMatVec",
+      lanes: {
+        "copeland-node": "copeland-csr-node",
+        "copeland-dotnet": "copeland-csr-dotnet",
+      },
+    },
+  },
   numericsCase("fft", {
     name: "Radix-2 complex FFT",
     description: "Compute 256 forward, unscaled complex transforms per batch using in-place radix-2 butterflies and shared Float64 twiddles.",
