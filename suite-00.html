@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suite 00 · Telemetry sanity check · TypeScriptBench</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body><main>
+<header>
+<p class="brand">TypeScriptBench</p>
+<h1>Suite 00 · Telemetry sanity check</h1>
+<p class="description">Group sensor readings into eight buckets to verify the toolchains, timing protocol, and correctness checks.</p>
+<nav aria-label="Benchmark navigation"><a href="index.html">All suites</a><a href="suite-results.json">Comparison data</a><a href="https://github.com/yuechen-li-dev/TypeScriptBench/blob/7f7d4a865ce938ae4ef128f01427fdad6ff614cb/README.md#measurement">Methodology</a><a href="https://github.com/yuechen-li-dev/TypeScriptBench/actions/runs/48190142406">CI run</a></nav>
+</header>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Workload comparison">
+<table class="suite-table">
+<caption>Late batches relative to Node on the same VM. Higher is faster.</caption>
+<thead><tr><th scope="col">Workload</th><th scope="col">TS 7 · Node</th><th scope="col">Copeland · Node</th><th scope="col">Copeland · RyuJIT</th><th scope="col">ScriptC</th><th scope="col">Perry</th><th scope="col">GEA</th></tr></thead>
+<tbody><tr><th scope="row"><a href="telemetry.html">Telemetry aggregation</a></th><td title="VM 1 1.00× · VM 2 1.00×"><strong>1.00×</strong></td><td title="VM 1 0.72× · VM 2 1.16×"><strong>0.94×</strong></td><td title="VM 1 0.98× · VM 2 1.44×"><strong>1.21×</strong></td><td title="VM 1 0.67× · VM 2 1.00×"><strong>0.83×</strong></td><td title="VM 1 0.15× · VM 2 0.26×"><strong>0.21×</strong></td><td title="VM 1 0.22× · VM 2 0.33×"><strong>0.28×</strong></td></tr></tbody>
+</table>
+</div><p class="method-note">Each ratio is the median of two comparisons against Node on the same VM. A dash indicates a result below the clock threshold or a missing baseline. Select a workload to see exact timings, build outcomes, sources and raw samples.</p>
+</main></body>
+</html>
