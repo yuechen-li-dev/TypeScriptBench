@@ -1,5 +1,6 @@
 const files = new Map();
 const decoded = new Map();
+const mixedCycle = [[], [0, 0], [1], [2, 4], [3], [4], [], [6], [7]];
 
 export function fixture(rows) {
   if (files.has(rows)) return files.get(rows);
@@ -17,10 +18,11 @@ export function fixture(rows) {
         parents.add(state % node);
       }
     }
-    const record = Buffer.alloc(1 + parents.size * 2);
-    record[0] = parents.size;
+    const dependencies = rows === mixedCycle.length ? mixedCycle[node] : [...parents];
+    const record = Buffer.alloc(1 + dependencies.length * 2);
+    record[0] = dependencies.length;
     let offset = 1;
-    for (const parent of parents) {
+    for (const parent of dependencies) {
       record.writeUInt16LE(parent, offset);
       offset += 2;
     }
