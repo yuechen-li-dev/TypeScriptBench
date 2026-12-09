@@ -244,6 +244,9 @@ await writeFile(output, JSON.stringify({
     dotnetRuntimes: await version(["dotnet", "--list-runtimes"]),
     cxx: selected.some(({ id }) => id === "gea") ? await version([clang, "--version"]) : null,
     peers: JSON.parse(await readFile(resolve(root, "tools/peers/package.json"), "utf8")).devDependencies,
+    ...(workload.deusMachina ? {
+      machinalayout: JSON.parse(await readFile(resolve(root, "node_modules/machinalayout/package.json"), "utf8")).version,
+    } : {}),
   },
   machine: {
     platform: process.platform, arch: arch(), osRelease: release(),

@@ -29,16 +29,25 @@ const tensorAdapters = [
 
 export function adaptersFor(workload) {
   const tuned = workload.tunedSummary;
-  const tunedAdapters = tuned ? [
+  const tunedAdapters = workload.copelandTuned ? [
     { id: tuned.lanes["copeland-node"], name: `Copeland ${tuned.runtimeLabel} → JS → Node`, dialect: "copelandTuned", clock: "performance.now", build: buildCopelandJs },
     { id: tuned.lanes["copeland-dotnet"], name: `Copeland ${tuned.runtimeLabel} → C# → .NET 10 RyuJIT`, dialect: "copelandTuned", clock: "Stopwatch", build: buildCopelandClr },
   ] : [];
   return [
     ...adapters,
+    ...(workload.deusMachina ? [deusAdapter] : []),
     ...(workload.copelandTensor ? tensorAdapters : []),
     ...tunedAdapters,
   ];
 }
+
+const deusAdapter = {
+  id: "deusmachina-node",
+  name: "TypeScript 7 + DeusMachina → Node",
+  dialect: "deusMachina",
+  clock: "Date.now (1 ms)",
+  build: (output, build, source) => buildTs7Entry(output, build, source, "Benchmark.mjs"),
+};
 
 export const clang = process.env.CXX || "clang++";
 
@@ -72,7 +81,24 @@ export async function stageWorkload(workload, directory) {
       inputSha256[dialect] = createHash("sha256").update(combined).digest("hex");
     }
   }
-  return { ordinary, ...copelandSources, pipeline, binary, inputSha256, companion };
+  let deusMachina;
+  if (workload.deusMachina) {
+    const moduleDirectory = resolve(directory, "deus");
+    await mkdir(moduleDirectory);
+    deusMachina = resolve(moduleDirectory, "Benchmark.mts");
+    const source = await readFile(workload.deusMachina, "utf8");
+    const nodeLoader = await readFile(resolve(hosts, "pipeline-read-binary-node.mts"), "utf8");
+    const combined = source + "\n" + host + "\n" + nodeLoader;
+    await writeFile(deusMachina, combined);
+    await copyFile(resolve(hosts, "node-fs-runtime.d.ts"), resolve(moduleDirectory, "node-fs-runtime.d.ts"));
+    await writeFile(resolve(moduleDirectory, "tsconfig.json"), JSON.stringify({
+      extends: "../tsconfig.json",
+      compilerOptions: { module: "NodeNext", moduleResolution: "NodeNext", skipLibCheck: true },
+      files: ["../runtime.d.ts", "node-fs-runtime.d.ts", "Benchmark.mts"],
+    }));
+    inputSha256.deusMachina = createHash("sha256").update(combined).digest("hex");
+  }
+  return { ordinary, ...copelandSources, deusMachina, pipeline, binary, inputSha256, companion };
 }
 
 export async function buildAdapter(adapter, runDirectory, input) {
@@ -113,11 +139,15 @@ export async function buildAdapter(adapter, runDirectory, input) {
   }
 }
 
-async function buildTs7(output, build, ordinary) {
+function buildTs7(output, build, ordinary) {
+  return buildTs7Entry(output, build, ordinary, "Benchmark.js");
+}
+
+async function buildTs7Entry(output, build, source, entry) {
   const resolverPath = resolve(root, "node_modules", "typescript", "lib", "getExePath.js");
   const { default: getExecutable } = await import(pathToFileURL(resolverPath));
-  await build([getExecutable(), "-p", resolve(dirname(ordinary), "tsconfig.json"), "--outDir", output, "--pretty", "false"]);
-  const js = resolve(output, "Benchmark.js");
+  await build([getExecutable(), "-p", resolve(dirname(source), "tsconfig.json"), "--outDir", output, "--pretty", "false"]);
+  const js = resolve(output, entry);
   return { launch: [process.execPath, js], files: [js] };
 }
 
