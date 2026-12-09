@@ -7,6 +7,9 @@ import * as binaryTelemetry from "../workloads/pipelines/binary-telemetry/fixtur
 import * as dependencyGraph from "../workloads/pipelines/dependency-graph/fixtures.mjs";
 import * as textIndex from "../workloads/pipelines/text-index/fixtures.mjs";
 import * as rayQuery from "../workloads/games/ray-query/fixtures.mjs";
+import * as tessellation from "../workloads/games/tessellation/fixtures.mjs";
+import * as msdf from "../workloads/games/msdf/fixtures.mjs";
+import * as npcStateMachine from "../workloads/games/npc-state-machine/fixtures.mjs";
 
 export const telemetry = {
   id: "telemetry",
@@ -197,6 +200,51 @@ const rayQueryWorkload = {
   },
 };
 
+function gameCase(id, options) {
+  return pipelineCase(id, { ...options, suite: "03", group: "games", binary: true });
+}
+
+const gameWorkloads = [
+  rayQueryWorkload,
+  gameCase("tessellation", {
+    name: "Polygon tessellation",
+    description: "Tessellate concave rectilinear outlines with holes into a conforming indexed triangle mesh.",
+    unit: "outlines",
+    sizes: [64, 512, 4096],
+    checks: [[0, 1, 2228], [1, 17, 877151], [2, 4, 631987], [3, 17, 1000003], [13, 43, 44200]],
+    reference: tessellation,
+    stages: ["Validate contours", "Tessellate indexed triangles", "Digest"],
+  }),
+  gameCase("msdf", {
+    name: "MSDF generation",
+    description: "Color line-segment outlines and rasterize a signed distance field with three eight-bit channels per pixel.",
+    unit: "outlines",
+    sizes: [8, 48, 192],
+    checks: [[0, 1, 2228], [1, 17, 809039], [2, 4, 272210], [3, 17, 1000003], [13, 43, 114683]],
+    reference: msdf,
+    stages: ["Validate and color edges", "Rasterize RGB distance fields", "Digest"],
+  }),
+  {
+    ...gameCase("npc-state-machine", {
+      name: "NPC state machines",
+      description: "Replay events through Patrol, Investigate, Chase and Recover states and record each agent's state and action at every step.",
+      unit: "agents",
+      sizes: [64, 512, 8192],
+      checks: [[0, 1, 2228], [1, 17, 662934], [2, 4, 270361], [3, 17, 1000003], [13, 43, 626683]],
+      reference: npcStateMachine,
+      stages: ["Validate and prepare", "Replay NPC events", "Digest"],
+    }),
+    sampleTimeoutMs: 60_000,
+    deusMachina: resolve(root, "workloads", "games", "npc-state-machine", "DeusMachina.mts"),
+    summary: { label: "Plain switch and Copeland flows", lanes: {} },
+    tunedSummary: {
+      name: "NPC state machines · DeusMachina",
+      label: "TS7 uses MachinaLayout's DeusMachina runtime",
+      lanes: { "ts7-node": "deusmachina-node" },
+    },
+  },
+];
+
 export const suites = [
   {
     id: "00",
@@ -219,8 +267,8 @@ export const suites = [
   {
     id: "03",
     name: "Game primitives",
-    description: "Measure CPU kernels used in games, starting with ray queries against triangle meshes.",
-    workloads: [rayQueryWorkload],
+    description: "Measure CPU ray queries, polygon tessellation, distance fields, and NPC event replay.",
+    workloads: gameWorkloads,
   },
 ];
 

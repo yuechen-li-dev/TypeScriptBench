@@ -8,7 +8,7 @@ protocol, and reporting path with a deterministic sensor aggregation workload.
 declared work sizes and verifies the results before reporting timings.
 [**Suite 02**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-02.html) measures file-backed data pipelines.
 
-**Suite 03** measures CPU kernels used in games, starting with BVH construction and ray queries.
+[**Suite 03**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-03.html) measures CPU game primitives for collision, mesh generation, text rendering, and NPC behavior.
 
 | Suite 01 workload | Main operation |
 | --- | --- |
@@ -106,10 +106,10 @@ workload. To rebuild that dashboard, collect the
   and malformed output remain visible with diagnostics and no timing bar.
   All measured TypeScript 7 and Copeland lanes are required for the workflow to pass.
 
-TSPack installs the locked TypeScript compiler and runs the declared benchmark
-and dashboard targets. Peer compilers use a separate npm lock. The root npm
-lock describes the corresponding baseline package request for separate install
-experiments. TypeScript 7's platform-specific optional packages can produce
+TSPack installs the locked TypeScript compiler and MachinaLayout package and
+runs the declared benchmark and dashboard targets. Peer compilers use a
+separate npm lock. The root npm lock describes the corresponding package
+request for separate install experiments. TypeScript 7's platform-specific optional packages can produce
 different materialized trees between package managers; file and byte counts
 matter in any install comparison.
 
@@ -193,6 +193,18 @@ The **array ranges** Copeland lanes use half-open loops and checked views of
 the triangle, node, and ordering buffers during BVH construction. Both Copeland
 variants share the same traversal and digest source and use the same split rule,
 triangle layout, and fixtures.
+
+| Workload | Sizes | Measured stages and checks |
+| --- | --- | --- |
+| Polygon tessellation | 64, 512, 4,096 outlines | Validate concave rectilinear contours with up to two holes, then emit indexed, counterclockwise triangles on a shared lattice. An independent point-in-polygon oracle checks coverage and verifies the expected mesh area against the contour area. |
+| MSDF generation | 8, 48, 192 outlines | Validate and color straight edges, then compute a 32×32 RGB distance field for each outline. A separate per-channel reference selects the nearest eligible edge and checks the quantized output. This measures raw fields before artifact correction or atlas packing. |
+| NPC state machines | 64, 512, 8,192 agents | Replay 64 events per agent through Patrol, Investigate, Chase, and Recover. The oracle checks state and action after every event, including the sight threshold and recovery. |
+
+The NPC row uses a plain switch for the TS7 baseline and a Copeland execution
+flow for both Copeland backends. A separate TS7/Node row uses the locked
+`machinalayout/deus` package. The DeusMachina lane includes its machine validation,
+snapshot creation, and diagnostic trace work. The application payload metric
+counts the compiled benchmark and excludes the separately installed npm package.
 
 ```sh
 BENCH_CASE=ray-query tspack run benchmark

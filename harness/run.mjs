@@ -115,7 +115,7 @@ async function sample(result, { size, seed, rounds }, measureMemory = false) {
   const fixture = fixturePaths.get(size);
   if (fixture) command.push(fixture);
   const launch = measureMemory ? ["/usr/bin/time", "-f", "BENCH_RSS_KIB %M", ...command] : command;
-  const execution = await execute(launch, { timeout: 30_000 });
+  const execution = await execute(launch, { timeout: workload.sampleTimeoutMs ?? 30_000 });
   const invocation = { size, seed, rounds, ...execution };
 
   if (!succeeded(execution)) {
@@ -244,6 +244,9 @@ await writeFile(output, JSON.stringify({
     dotnetRuntimes: await version(["dotnet", "--list-runtimes"]),
     cxx: selected.some(({ id }) => id === "gea") ? await version([clang, "--version"]) : null,
     peers: JSON.parse(await readFile(resolve(root, "tools/peers/package.json"), "utf8")).devDependencies,
+    ...(workload.deusMachina ? {
+      machinalayout: JSON.parse(await readFile(resolve(root, "node_modules/machinalayout/package.json"), "utf8")).version,
+    } : {}),
   },
   machine: {
     platform: process.platform, arch: arch(), osRelease: release(),
