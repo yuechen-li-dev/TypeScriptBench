@@ -40,10 +40,7 @@ export function Parse(input: int[], rows: int): CsrBatch {
   if (cursor != matrixEnd) {
     return InvalidOwnedBatch();
   }
-  const payload = input[matrixEnd .. input.length];
-  for (const index of 0 .. payload.length) {
-    Tensor.CsrAppendVector(batch, Float.From(payload[index] - 128) * 0.0625);
-  }
+  Tensor.CsrAppendScaledInts(batch, input, matrixEnd, denseCount, 128, 0.0625);
   if (!Tensor.CsrSeal(batch)) {
     return InvalidOwnedBatch();
   }
