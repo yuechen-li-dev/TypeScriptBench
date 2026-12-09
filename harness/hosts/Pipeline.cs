@@ -14,7 +14,7 @@ string input = File.ReadAllText(args[3]);
 for (int round = 0; round < rounds; round++)
 {
     long started = Stopwatch.GetTimestamp();
-    int[] events = CopelandModule.Parse(input, rows);
+    var events = CopelandModule.Parse(input, rows);
     long parsed = Stopwatch.GetTimestamp();
     int[] groups = CopelandModule.Rollup(events, seed + round);
     long rolled = Stopwatch.GetTimestamp();
