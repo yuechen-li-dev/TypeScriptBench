@@ -275,6 +275,18 @@ const numericWorkloads = [
     }),
     copelandCompanion: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandInput.ts"),
     copelandTuned: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandCsr.ts"),
+    ordinaryPaired: resolve(root, "workloads", "numerics", "csr-matvec", "TypeScriptBlocked.ts"),
+    copelandPaired: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandBlocked.ts"),
+    pairedSummary: {
+      name: "CSR sparse matrix–vector multiply · eight vectors at a time",
+      label: "Both dialects reuse each row entry across eight vectors",
+      runtimeLabel: "eight-vector CSR",
+      lanes: {
+        "ts7-node": "ts7-blocked-csr-node",
+        "copeland-node": "copeland-blocked-csr-node",
+        "copeland-dotnet": "copeland-blocked-csr-dotnet",
+      },
+    },
     summary: { label: "Handwritten CSR loops", lanes: {} },
     tunedSummary: {
       name: "CSR sparse matrix–vector multiply · Tensor.CsrMatVec",
@@ -286,15 +298,29 @@ const numericWorkloads = [
       },
     },
   },
-  numericsCase("fft", {
-    name: "Radix-2 complex FFT",
-    description: "Compute 256 forward, unscaled complex transforms per batch using in-place radix-2 butterflies and shared Float64 twiddles.",
-    unit: "samples per transform",
-    sizes: [64, 256, 1024],
-    checks: [[0, 1, 1000003], [1, 17, 423271], [2, 4, 901933], [3, 17, 1000003], [8, 43, 901461]],
-    reference: fft,
-    stages: ["Decode and prepare", "Compute FFTs", "Digest"],
-  }),
+  {
+    ...numericsCase("fft", {
+      name: "Radix-2 complex FFT",
+      description: "Compute 256 forward, unscaled complex transforms per batch using in-place radix-2 butterflies and shared Float64 twiddles.",
+      unit: "samples per transform",
+      sizes: [64, 256, 1024],
+      checks: [[0, 1, 1000003], [1, 17, 423271], [2, 4, 901933], [3, 17, 1000003], [8, 43, 901461]],
+      reference: fft,
+      stages: ["Decode and prepare", "Compute FFTs", "Digest"],
+    }),
+    ordinaryPaired: resolve(root, "workloads", "numerics", "fft", "TypeScriptFused.ts"),
+    copelandPaired: resolve(root, "workloads", "numerics", "fft", "CopelandFused.ts"),
+    pairedSummary: {
+      name: "Radix-2 complex FFT · fused bit reversal and reused twiddles",
+      label: "Both dialects decode in bit-reversed order and share twiddles across blocks",
+      runtimeLabel: "fused FFT",
+      lanes: {
+        "ts7-node": "ts7-fused-fft-node",
+        "copeland-node": "copeland-fused-fft-node",
+        "copeland-dotnet": "copeland-fused-fft-dotnet",
+      },
+    },
+  },
   numericsCase("newton", {
     name: "Damped Newton optimization",
     description: "Minimize the two-dimensional Rosenbrock function from a batch of starting points, with an analytic Hessian and backtracking line search.",

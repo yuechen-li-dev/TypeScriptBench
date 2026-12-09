@@ -234,6 +234,15 @@ digest as the handwritten sparse loops. Its multiply stage includes the
 builtin's validation of the CSR offsets, column indices, and buffer lengths
 before computing all 32 products.
 
+The **eight vectors at a time** row keeps eight accumulators per CSR row so
+both languages can reuse each sparse entry. Copeland validates two equal
+row views before walking their columns and weights. The **fused FFT** row
+loads samples directly in bit-reversed order and reuses each twiddle across
+blocks at a stage. Its Copeland butterfly stores can reuse the bounds
+established by the corresponding reads. The paired TS7 and Copeland variants
+use the same fixture, arithmetic order for each result, and oracle as their
+original rows.
+
 ```sh
 BENCH_CASE=csr-matvec tspack run benchmark
 BENCH_CASE=fft tspack run benchmark

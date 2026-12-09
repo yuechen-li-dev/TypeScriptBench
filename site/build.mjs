@@ -172,7 +172,8 @@ function compare(workload, reports) {
     const speedup = usable.length === reports.length ? median(usable.map((item) => item.speedup)) : null;
     comparisons.push({ id: adapter.id, observations, speedup });
   }
-  const extraSummaries = workload.extraSummaries ?? [];
+  const extraSummaries = [...(workload.extraSummaries ?? [])];
+  if (workload.pairedSummary) extraSummaries.push(workload.pairedSummary);
   return {
     id: workload.id,
     name: workload.name,
