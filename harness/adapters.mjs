@@ -27,8 +27,17 @@ const tensorAdapters = [
   { id: "copeland-tensor-dotnet", name: "Copeland Tensor.MatMul → C# → .NET 10 RyuJIT", dialect: "copelandTensor", clock: "Stopwatch", build: buildCopelandClr },
 ];
 
+const singleBufferAdapters = [
+  { id: "copeland-single-buffer-node", name: "Copeland single buffer → JS → Node", dialect: "copelandTuned", clock: "performance.now", build: buildCopelandJs },
+  { id: "copeland-single-buffer-dotnet", name: "Copeland single buffer → C# → .NET 10 RyuJIT", dialect: "copelandTuned", clock: "Stopwatch", build: buildCopelandClr },
+];
+
 export function adaptersFor(workload) {
-  return workload.copelandTensor ? [...adapters, ...tensorAdapters] : adapters;
+  return [
+    ...adapters,
+    ...(workload.copelandTensor ? tensorAdapters : []),
+    ...(workload.copelandTuned ? singleBufferAdapters : []),
+  ];
 }
 
 export const clang = process.env.CXX || "clang++";
@@ -42,13 +51,26 @@ export async function stageWorkload(workload, directory) {
   await writeFile(ordinary, input);
   await copyFile(resolve(hosts, pipeline ? "pipeline-runtime.d.ts" : "runtime.d.ts"), resolve(directory, "runtime.d.ts"));
   await copyFile(resolve(hosts, "tsconfig.json"), resolve(directory, "tsconfig.json"));
-  return {
-    ordinary,
+  const copelandSources = {
     copeland: workload.copeland,
     copelandTensor: workload.copelandTensor,
-    pipeline,
-    ordinarySha256: createHash("sha256").update(input).digest("hex"),
+    copelandTuned: workload.copelandTuned,
   };
+  const inputSha256 = { ordinary: createHash("sha256").update(input).digest("hex") };
+  let companion;
+  if (workload.copelandCompanion) {
+    const shared = await readFile(workload.copelandCompanion);
+    companion = { path: workload.copelandCompanion, sha256: createHash("sha256").update(shared).digest("hex") };
+    for (const [dialect, source] of Object.entries(copelandSources)) {
+      if (!source) continue;
+      const combined = Buffer.concat([await readFile(source), Buffer.from("\n"), shared]);
+      const staged = resolve(directory, dialect + ".ts");
+      await writeFile(staged, combined);
+      copelandSources[dialect] = staged;
+      inputSha256[dialect] = createHash("sha256").update(combined).digest("hex");
+    }
+  }
+  return { ordinary, ...copelandSources, pipeline, inputSha256, companion };
 }
 
 export async function buildAdapter(adapter, runDirectory, input) {

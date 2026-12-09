@@ -87,7 +87,13 @@ for (const adapter of selected) {
     name: adapter.name,
     source: relative(root, source).replaceAll("\\", "/"),
     sourceSha256,
-    inputSha256: adapter.dialect === "ordinary" ? input.ordinarySha256 : sourceSha256,
+    inputSha256: input.inputSha256[adapter.dialect] ?? sourceSha256,
+    ...(input.companion && adapter.dialect !== "ordinary" ? {
+      companion: {
+        source: relative(root, input.companion.path).replaceAll("\\", "/"),
+        sha256: input.companion.sha256,
+      },
+    } : {}),
     clock: adapter.clock,
     build,
     status: build.status,
