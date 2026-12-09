@@ -229,10 +229,11 @@ reused batch timer.
 | Radix-2 complex FFT | 64, 256, 1,024 samples per transform | Compute a batch of 256 forward, unscaled complex transforms. Read shared twiddle coefficients with 46 fractional bits so each lane runs the same butterflies. An independent direct DFT checks every complex bin at 1/64 resolution. [FFTW transform convention](https://www.fftw.org/doc/Complex-One_002dDimensional-DFTs.html) |
 | Damped Newton optimization | 64, 1,024, 32,768 starting points | Minimize the two-dimensional Rosenbrock function using an analytic Hessian and Armijo backtracking. The kernel checks that every final objective is at most 1e-10. An independent Hessian solve checks accepted steps and objective trials. [NEOS line search](https://neos-guide.org/guide/algorithms/line-search/) |
 
-The separate **Tensor.CsrMatVec** row uses the same decoder, fixtures, and
+The separate **Tensor.CsrMatVec** row uses the same input format, fixtures, and
 digest as the handwritten sparse loops. Its multiply stage includes the
 builtin's validation of the CSR offsets, column indices, and buffer lengths
 before computing all 32 products.
+
 The handwritten Copeland CSR lane seals its decoder-owned storage as it finishes
 decoding. It still uses scalar vector-major dot products in the original sparse
 entry order. The multiply stage consumes the decoder's bounds proof.
