@@ -259,7 +259,7 @@ async function renderHostedDashboard(directory) {
     methodology,
     link(`https://github.com/yuechen-li-dev/TypeScriptBench/actions/runs/${machine.githubRun}`, "CI run"),
   ].join("");
-  const note = '<p class="method-note">Each ratio is the median of two comparisons against Node on the same VM. A dash indicates a result below the clock threshold or a missing baseline. Select a workload to see exact timings, build outcomes, sources and raw samples.</p>';
+  const note = '<p class="method-note">Each ratio is the median of two comparisons against Node on the same VM. A dash indicates an unmeasured variant, a result below the clock threshold, or a missing baseline. Select a workload to see exact timings, build outcomes, sources and raw samples.</p>';
   for (const suite of suites) {
     const rows = suite.workloads.map(({ id }) => {
       const comparison = comparisons.get(id);

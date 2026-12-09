@@ -73,6 +73,7 @@ const jsonlRollup = {
   copeland: resolve(rollup, "Copeland.ts"),
   copelandTuned: resolve(rollup, "CopelandSingleBuffer.ts"),
   copelandCompanion: resolve(rollup, "CopelandAggregation.ts"),
+  summary: { label: "Copeland splits the input into lines", lanes: {} },
   tunedSummary: {
     name: "JSONL event rollup · single buffer",
     label: "Copeland scans the input by offset",
