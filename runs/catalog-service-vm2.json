@@ -1,0 +1,4503 @@
+{
+  "schemaVersion": 2,
+  "workload": {
+    "id": "catalog-service",
+    "suite": "05",
+    "name": "Catalog HTTP service · development trace",
+    "description": "Update an in-memory catalog and query its category index over HTTP. The development trace spreads traffic across the catalog.",
+    "unit": "primary requests",
+    "stages": [
+      "Handle requests",
+      "HTTP transport and client",
+      "Validate and digest"
+    ]
+  },
+  "fixtures": [
+    {
+      "size": 128,
+      "bytes": 4163,
+      "sha256": "0acc492f9b30922cd472bad773e265c448c24f244025f455b51bc3474d2dcc4e"
+    },
+    {
+      "size": 1024,
+      "bytes": 34893,
+      "sha256": "e49226ba53f70b8a3c39f8780130783b15a5c674f13512d489c269952c161e82"
+    },
+    {
+      "size": 4096,
+      "bytes": 113811,
+      "sha256": "08119d1affae6a2c0b880ef939bcc39b344bb21f522a92444c783f3abf7aa20d"
+    },
+    {
+      "size": 8,
+      "bytes": 297,
+      "sha256": "f657ec444a7a3e42868ba42e4c45d938ade0ff6c3e9d2b6659465df1de0c40e7"
+    },
+    {
+      "size": 32,
+      "bytes": 1002,
+      "sha256": "3166f85d7f3e45a683a2273aa30ecec6189c49c78109615ec35ae7d512634264"
+    }
+  ],
+  "generatedAt": "2026-12-10T02:07:57.256Z",
+  "versions": {
+    "copeland": "ec68bb8771cde8987347e67e647613d2cde6de3c",
+    "tspack": "v0.1.15",
+    "node": "26.2.0",
+    "v8": "14.6.202.34-node.20",
+    "typescript": "Version 7.0.2",
+    "dotnetSdk": "10.0.404",
+    "dotnetRuntimes": "Microsoft.AspNetCore.App 8.0.6 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 8.0.22 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 8.0.34 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 9.0.6 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 9.0.23 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 10.0.8 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 10.0.11 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 10.0.15 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 11.0.0 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.NETCore.App 8.0.6 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 8.0.22 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 8.0.34 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 9.0.6 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 9.0.23 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 10.0.8 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 10.0.11 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 10.0.15 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 11.0.0 [/usr/share/dotnet/shared/Microsoft.NETCore.App]",
+    "cxx": null,
+    "peers": {
+      "@geastack/compiler": "1.0.87",
+      "@geastack/core": "0.1.78",
+      "@geastack/host": "0.1.34",
+      "@perryts/perry": "0.5.1665",
+      "scriptc": "0.5.2"
+    }
+  },
+  "machine": {
+    "platform": "linux",
+    "arch": "x64",
+    "osRelease": "7.0.0-1020-azure",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpus": 4,
+    "runnerImage": "ubuntu24",
+    "runnerImageVersion": "20261129.29.1",
+    "githubRun": "48452935483",
+    "commit": "73129ed5774c1423ece579a89ac1f6c5ea9e3459",
+    "dirty": false
+  },
+  "protocol": {
+    "smoke": false,
+    "sizes": [
+      128,
+      1024,
+      4096
+    ],
+    "freshTrials": 7,
+    "reusedTrials": 3,
+    "batches": 16,
+    "firstReportedTailBatch": 9,
+    "checks": [
+      {
+        "size": 8,
+        "seed": 17,
+        "digest": 624451
+      },
+      {
+        "size": 32,
+        "seed": 43,
+        "digest": 70344
+      }
+    ]
+  },
+  "replica": 2,
+  "results": [
+    {
+      "id": "ts7-node",
+      "name": "TypeScript 7 → Node",
+      "source": "workloads/services/catalog/TypeScript.ts",
+      "sourceSha256": "6bd85e51bed3214b27f0a44b0995d6e5410bdd3635745742d02f99be5a8c9709",
+      "inputSha256": "4c6d22466ffb362619c6ff854a037eed70d30f0a8bf070a839dcf23e17c795dc",
+      "companion": {
+        "source": "workloads/services/catalog/host.cjs",
+        "sha256": "14680afd6e5f8c8df590c6ce043d79b1e4f98f0bd7de93abe670ee69830e95ad"
+      },
+      "clock": "performance.now",
+      "build": {
+        "status": "built",
+        "launch": [
+          "/opt/hostedtoolcache/node/26.2.0/x64/bin/node",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/ts7-node/host.cjs",
+          "/opt/hostedtoolcache/node/26.2.0/x64/bin/node",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/ts7-node/server.cjs",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/ts7-node/Benchmark.js"
+        ],
+        "buildMs": 261.5588899999998,
+        "commands": [
+          {
+            "command": [
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/node_modules/.tspack-instances/40b2b91bfd4116c8d5a1b44874f21d7a75f577594403f7f7e7749e428f0d89e3/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+              "-p",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/tsconfig.json",
+              "--outDir",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/ts7-node",
+              "--pretty",
+              "false"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "",
+            "stderr": "",
+            "milliseconds": 261.5588899999998,
+            "firstResultMs": null
+          }
+        ],
+        "files": [
+          {
+            "name": "host.cjs",
+            "bytes": 4112
+          },
+          {
+            "name": "Benchmark.js",
+            "bytes": 2657
+          },
+          {
+            "name": "server.cjs",
+            "bytes": 1900
+          }
+        ],
+        "appBytes": 8669
+      },
+      "status": "pass",
+      "firstLaunch": {
+        "size": 128,
+        "seed": 17,
+        "firstResultMs": 145.85163999999986,
+        "processMs": 152.25996899999973,
+        "batches": [
+          {
+            "seed": 17,
+            "digest": 348243,
+            "milliseconds": 91.14280400000001,
+            "stageMs": [
+              2.2943629999999757,
+              88.61010900000002,
+              0.23833200000001398
+            ],
+            "requestLatency": {
+              "requests": 181,
+              "p50": 0.3769670000000076,
+              "p95": 0.7484359999999981,
+              "p99": 3.670344
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "size": 8,
+          "seed": 17,
+          "firstResultMs": 82.91199099999994,
+          "processMs": 89.3418929999998,
+          "batches": [
+            {
+              "seed": 17,
+              "digest": 624451,
+              "milliseconds": 25.899232999999995,
+              "stageMs": [
+                0.41361099999998885,
+                25.361939000000007,
+                0.12368299999999977
+              ],
+              "requestLatency": {
+                "requests": 12,
+                "p50": 0.8944219999999916,
+                "p95": 13.483054999999993,
+                "p99": 13.483054999999993
+              }
+            }
+          ]
+        },
+        {
+          "size": 32,
+          "seed": 43,
+          "firstResultMs": 95.63240399999995,
+          "processMs": 102.01450999999906,
+          "batches": [
+            {
+              "seed": 43,
+              "digest": 70344,
+              "milliseconds": 37.395010000000006,
+              "stageMs": [
+                0.7296620000000047,
+                36.46396099999999,
+                0.20138700000001108
+              ],
+              "requestLatency": {
+                "requests": 43,
+                "p50": 0.46749099999999544,
+                "p95": 0.9496140000000111,
+                "p99": 13.247465999999996
+              }
+            }
+          ]
+        }
+      ],
+      "fresh": {
+        "128": [
+          {
+            "size": 128,
+            "seed": 101,
+            "firstResultMs": 149.47904999999992,
+            "processMs": 157.47335399999974,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 780064,
+                "milliseconds": 89.99517600000001,
+                "stageMs": [
+                  2.1904859999999715,
+                  87.60996200000002,
+                  0.1947280000000262
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3512280000000061,
+                  "p95": 0.7161270000000002,
+                  "p99": 3.9317530000000005
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 102,
+            "firstResultMs": 142.0804189999999,
+            "processMs": 150.6699609999996,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 416156,
+                "milliseconds": 88.041232,
+                "stageMs": [
+                  2.1613959999999324,
+                  85.61308200000008,
+                  0.2667539999999917
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.38038199999999733,
+                  "p95": 0.7701560000000001,
+                  "p99": 1.0992420000000038
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 103,
+            "firstResultMs": 136.32273600000008,
+            "processMs": 143.0092850000001,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 52248,
+                "milliseconds": 82.248042,
+                "stageMs": [
+                  1.9868489999999497,
+                  80.01610100000005,
+                  0.24509199999999964
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3312090000000012,
+                  "p95": 0.732120000000009,
+                  "p99": 3.946084000000006
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 104,
+            "firstResultMs": 136.21324999999888,
+            "processMs": 142.37974099999883,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 688343,
+                "milliseconds": 79.7405,
+                "stageMs": [
+                  2.0557389999998392,
+                  77.44294400000015,
+                  0.2418169999999975
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3348840000000024,
+                  "p95": 0.6363289999999893,
+                  "p99": 3.907447999999995
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 105,
+            "firstResultMs": 131.08923700000014,
+            "processMs": 137.41830799999843,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 324435,
+                "milliseconds": 75.622783,
+                "stageMs": [
+                  1.9108579999999762,
+                  73.47631700000004,
+                  0.23560799999999915
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3324309999999997,
+                  "p95": 0.6318469999999934,
+                  "p99": 1.0124549999999886
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 106,
+            "firstResultMs": 132.6875060000002,
+            "processMs": 139.00716900000043,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 960530,
+                "milliseconds": 77.095616,
+                "stageMs": [
+                  1.9046709999999578,
+                  74.99507600000004,
+                  0.19586900000000185
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3215840000000014,
+                  "p95": 0.5988340000000036,
+                  "p99": 3.560856000000001
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 107,
+            "firstResultMs": 139.22437400000126,
+            "processMs": 145.67948100000103,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 596622,
+                "milliseconds": 81.64111599999998,
+                "stageMs": [
+                  2.033980000000078,
+                  79.40017999999992,
+                  0.20695599999999104
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3341429999999974,
+                  "p95": 0.7656900000000064,
+                  "p99": 1.1663920000000019
+                }
+              }
+            ]
+          }
+        ],
+        "1024": [
+          {
+            "size": 1024,
+            "seed": 101,
+            "firstResultMs": 384.1841970000005,
+            "processMs": 393.0797340000008,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 174440,
+                "milliseconds": 328.744708,
+                "stageMs": [
+                  9.354252000000358,
+                  318.5159619999996,
+                  0.874494000000027
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.167507999999998,
+                  "p95": 0.37442399999999054,
+                  "p99": 0.5768439999999941
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 102,
+            "firstResultMs": 403.55150499999945,
+            "processMs": 412.7453540000006,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 170041,
+                "milliseconds": 344.896766,
+                "stageMs": [
+                  9.986895000000317,
+                  334.18228399999975,
+                  0.7275869999999713
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.19850399999995716,
+                  "p95": 0.37236099999999794,
+                  "p99": 0.5636650000000145
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 103,
+            "firstResultMs": 397.3826530000006,
+            "processMs": 406.2781810000015,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 165642,
+                "milliseconds": 340.733359,
+                "stageMs": [
+                  10.242144000000252,
+                  329.6023389999998,
+                  0.888875999999982
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.20312099999995326,
+                  "p95": 0.3669229999999857,
+                  "p99": 0.5738540000000114
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 104,
+            "firstResultMs": 390.734966,
+            "processMs": 399.2774639999989,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 161243,
+                "milliseconds": 330.848645,
+                "stageMs": [
+                  9.513585999999002,
+                  320.44495500000096,
+                  0.890104000000008
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.17088200000000597,
+                  "p95": 0.380061000000012,
+                  "p99": 0.5817389999999989
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 105,
+            "firstResultMs": 382.5896240000002,
+            "processMs": 390.9395680000016,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 156844,
+                "milliseconds": 322.59556399999997,
+                "stageMs": [
+                  9.303773000000064,
+                  312.66135099999997,
+                  0.6304399999999646
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.17056199999998967,
+                  "p95": 0.3732609999999994,
+                  "p99": 0.6384220000000056
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 106,
+            "firstResultMs": 393.5730250000015,
+            "processMs": 401.485904000001,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 152445,
+                "milliseconds": 335.59251700000004,
+                "stageMs": [
+                  9.838700000000365,
+                  325.1415839999997,
+                  0.6122330000000034
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.1979819999999961,
+                  "p95": 0.36918499999998744,
+                  "p99": 0.6271660000000026
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 107,
+            "firstResultMs": 387.0550980000007,
+            "processMs": 395.66861600000266,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 148046,
+                "milliseconds": 330.474888,
+                "stageMs": [
+                  9.16587599999994,
+                  320.6897550000001,
+                  0.6192570000000046
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.17728199999999106,
+                  "p95": 0.3907789999999949,
+                  "p99": 0.7225899999999967
+                }
+              }
+            ]
+          }
+        ],
+        "4096": [
+          {
+            "size": 4096,
+            "seed": 101,
+            "firstResultMs": 1017.0205979999992,
+            "processMs": 1026.3669150000023,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 135646,
+                "milliseconds": 948.859365,
+                "stageMs": [
+                  27.48787699999363,
+                  919.4627200000064,
+                  1.9087680000000091
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.14840999999995574,
+                  "p95": 0.292712999999992,
+                  "p99": 0.4190799999999939
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 102,
+            "firstResultMs": 1039.7862410000016,
+            "processMs": 1049.6668570000002,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 702683,
+                "milliseconds": 971.822908,
+                "stageMs": [
+                  27.88415899999356,
+                  941.4860280000063,
+                  2.4527210000001105
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.16944999999998345,
+                  "p95": 0.29966300000000956,
+                  "p99": 0.41019500000000164
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 103,
+            "firstResultMs": 978.6325619999952,
+            "processMs": 987.7077759999993,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 269717,
+                "milliseconds": 909.769687,
+                "stageMs": [
+                  25.00377899999564,
+                  882.5721680000044,
+                  2.1937399999999343
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.1375230000001011,
+                  "p95": 0.29400400000000104,
+                  "p99": 0.43702500000000555
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 104,
+            "firstResultMs": 1004.4131989999951,
+            "processMs": 1013.9087029999937,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 836754,
+                "milliseconds": 936.27639,
+                "stageMs": [
+                  26.897307000000758,
+                  906.8867829999992,
+                  2.4923
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.15135299999997187,
+                  "p95": 0.28963800000002493,
+                  "p99": 0.4175169999999895
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 105,
+            "firstResultMs": 1028.3360979999998,
+            "processMs": 1037.3529759999947,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 403788,
+                "milliseconds": 956.544772,
+                "stageMs": [
+                  27.976158000004425,
+                  926.2480359999956,
+                  2.320577999999955
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.15913499999999203,
+                  "p95": 0.2975490000000036,
+                  "p99": 0.4186390000000131
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 106,
+            "firstResultMs": 1029.4609760000021,
+            "processMs": 1038.8481109999993,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 970825,
+                "milliseconds": 963.9151089999999,
+                "stageMs": [
+                  27.88926799999451,
+                  933.8346850000054,
+                  2.191155999999978
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.16383199999995668,
+                  "p95": 0.294163999999995,
+                  "p99": 0.4262590000000017
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 107,
+            "firstResultMs": 985.3336029999991,
+            "processMs": 994.8897020000004,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 537859,
+                "milliseconds": 913.567141,
+                "stageMs": [
+                  25.875446999999177,
+                  885.8341300000008,
+                  1.8575640000000249
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.1394159999999829,
+                  "p95": 0.28539100000000417,
+                  "p99": 0.4174370000000067
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reused": [
+        {
+          "size": 4096,
+          "seed": 277,
+          "firstResultMs": 1014.5894799999951,
+          "processMs": 11445.052683999995,
+          "batches": [
+            {
+              "seed": 277,
+              "digest": 933861,
+              "milliseconds": 948.6581769999999,
+              "stageMs": [
+                27.26560500000005,
+                919.4512339999999,
+                1.9413379999999734
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14886000000001332,
+                "p95": 0.2860430000000065,
+                "p99": 0.4182779999999866
+              }
+            },
+            {
+              "seed": 278,
+              "digest": 500895,
+              "milliseconds": 800.188515,
+              "stageMs": [
+                22.170020000009913,
+                777.2522929999901,
+                0.7662020000000211
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1380340000000615,
+                "p95": 0.18931999999995242,
+                "p99": 0.25296400000001995
+              }
+            },
+            {
+              "seed": 279,
+              "digest": 67929,
+              "milliseconds": 761.5209130000001,
+              "stageMs": [
+                20.90819499999293,
+                739.8555890000071,
+                0.7571290000000772
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.126948000000084,
+                "p95": 0.18106800000032308,
+                "p99": 0.22911900000008245
+              }
+            },
+            {
+              "seed": 280,
+              "digest": 634966,
+              "milliseconds": 721.4002299999997,
+              "stageMs": [
+                17.15448799999831,
+                702.1270120000017,
+                2.1187299999996867
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11207500000000437,
+                "p95": 0.17548900000019785,
+                "p99": 0.26032500000019354
+              }
+            },
+            {
+              "seed": 281,
+              "digest": 202000,
+              "milliseconds": 696.6259609999997,
+              "stageMs": [
+                15.34345599996459,
+                680.2695190000354,
+                1.012985999999728
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11628199999995559,
+                "p95": 0.1682680000003529,
+                "p99": 0.20711600000004182
+              }
+            },
+            {
+              "seed": 282,
+              "digest": 769037,
+              "milliseconds": 645.4666180000004,
+              "stageMs": [
+                13.3977079999936,
+                631.0781070000062,
+                0.9908030000005965
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10675799999989977,
+                "p95": 0.15704199999981938,
+                "p99": 0.20202900000003865
+              }
+            },
+            {
+              "seed": 283,
+              "digest": 336071,
+              "milliseconds": 717.576986,
+              "stageMs": [
+                16.106911000038053,
+                699.4064259999614,
+                2.0636490000006233
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.12262199999986478,
+                "p95": 0.16882999999961612,
+                "p99": 0.20330999999987398
+              }
+            },
+            {
+              "seed": 284,
+              "digest": 903108,
+              "milliseconds": 675.932632,
+              "stageMs": [
+                14.844335000010688,
+                660.0970919999891,
+                0.9912050000002637
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1084499999997206,
+                "p95": 0.1652750000002925,
+                "p99": 0.20519299999978102
+              }
+            },
+            {
+              "seed": 285,
+              "digest": 470142,
+              "milliseconds": 722.2565979999999,
+              "stageMs": [
+                16.239449000000604,
+                704.3090949999996,
+                1.70805399999972
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.12692799999967974,
+                "p95": 0.16837800000030256,
+                "p99": 0.21391599999969912
+              }
+            },
+            {
+              "seed": 286,
+              "digest": 37176,
+              "milliseconds": 688.0748670000003,
+              "stageMs": [
+                14.916812999992544,
+                672.3858330000076,
+                0.7722210000001724
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11110400000052323,
+                "p95": 0.1675679999998465,
+                "p99": 0.20702600000004168
+              }
+            },
+            {
+              "seed": 287,
+              "digest": 604213,
+              "milliseconds": 721.9779130000006,
+              "stageMs": [
+                16.581615000004604,
+                704.5604229999954,
+                0.8358750000006694
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13214500000049156,
+                "p95": 0.17027199999938603,
+                "p99": 0.21012100000007194
+              }
+            },
+            {
+              "seed": 288,
+              "digest": 171247,
+              "milliseconds": 622.9016209999991,
+              "stageMs": [
+                12.591132000057769,
+                609.4929109999412,
+                0.8175780000001396
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10563600000023143,
+                "p95": 0.15011199999935343,
+                "p99": 0.2024200000005294
+              }
+            },
+            {
+              "seed": 289,
+              "digest": 738284,
+              "milliseconds": 656.1702839999998,
+              "stageMs": [
+                13.719610999991346,
+                641.5050260000098,
+                0.9456469999986439
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10712899999998626,
+                "p95": 0.15999700000065786,
+                "p99": 0.20720600000095146
+              }
+            },
+            {
+              "seed": 290,
+              "digest": 305318,
+              "milliseconds": 641.7238199999993,
+              "stageMs": [
+                13.412978000200383,
+                627.4782219997996,
+                0.8326199999992241
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1065470000012283,
+                "p95": 0.1539969999994355,
+                "p99": 0.20442199999888544
+              }
+            },
+            {
+              "seed": 291,
+              "digest": 872355,
+              "milliseconds": 617.6101230000004,
+              "stageMs": [
+                12.414009000045553,
+                604.3475299999536,
+                0.8485840000012104
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10557599999992817,
+                "p95": 0.14869999999973516,
+                "p99": 0.19353599999885773
+              }
+            },
+            {
+              "seed": 292,
+              "digest": 439389,
+              "milliseconds": 708.4723490000015,
+              "stageMs": [
+                15.92382200000975,
+                691.7660609999912,
+                0.7824660000005679
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11976700000013807,
+                "p95": 0.16849899999942863,
+                "p99": 0.1944419999999809
+              }
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 293,
+          "firstResultMs": 974.3017109999928,
+          "processMs": 11610.862284000003,
+          "batches": [
+            {
+              "seed": 293,
+              "digest": 6423,
+              "milliseconds": 906.963473,
+              "stageMs": [
+                25.87226799999987,
+                879.1654180000002,
+                1.925787000000014
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1374129999999809,
+                "p95": 0.28762499999999136,
+                "p99": 0.4046480000000088
+              }
+            },
+            {
+              "seed": 294,
+              "digest": 573460,
+              "milliseconds": 769.6625839999999,
+              "stageMs": [
+                20.427894999999012,
+                748.428617000001,
+                0.8060719999998582
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.12668700000006083,
+                "p95": 0.1843619999999646,
+                "p99": 0.23932399999989684
+              }
+            },
+            {
+              "seed": 295,
+              "digest": 140494,
+              "milliseconds": 726.8761690000001,
+              "stageMs": [
+                18.795357000029753,
+                707.3231809999704,
+                0.7576309999999467
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11778400000002875,
+                "p95": 0.1789049999999861,
+                "p99": 0.2415169999999307
+              }
+            },
+            {
+              "seed": 296,
+              "digest": 707531,
+              "milliseconds": 725.6295150000001,
+              "stageMs": [
+                16.901683000024605,
+                707.9640219999756,
+                0.7638099999999213
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11383799999975963,
+                "p95": 0.17527900000004593,
+                "p99": 0.26160600000002887
+              }
+            },
+            {
+              "seed": 297,
+              "digest": 274565,
+              "milliseconds": 791.2943729999997,
+              "stageMs": [
+                18.97158799998715,
+                770.5294120000126,
+                1.7933729999999741
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1479190000000017,
+                "p95": 0.17326599999978498,
+                "p99": 0.21807200000012017
+              }
+            },
+            {
+              "seed": 298,
+              "digest": 841602,
+              "milliseconds": 735.6556039999996,
+              "stageMs": [
+                16.650059000005513,
+                718.1781109999943,
+                0.8274339999998119
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14587500000016007,
+                "p95": 0.16968099999940023,
+                "p99": 0.20754699999997683
+              }
+            },
+            {
+              "seed": 299,
+              "digest": 408636,
+              "milliseconds": 644.486285,
+              "stageMs": [
+                12.69634699998096,
+                629.9484450000182,
+                1.8414930000008098
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10562600000048405,
+                "p95": 0.15632099999947968,
+                "p99": 0.1980729999995674
+              }
+            },
+            {
+              "seed": 300,
+              "digest": 975673,
+              "milliseconds": 604.7027699999999,
+              "stageMs": [
+                11.777229999977862,
+                591.9160370000218,
+                1.0095030000002225
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10476500000004307,
+                "p95": 0.12962200000038138,
+                "p99": 0.20162799999980052
+              }
+            },
+            {
+              "seed": 301,
+              "digest": 542707,
+              "milliseconds": 732.3819059999996,
+              "stageMs": [
+                16.488860000024033,
+                714.9203689999758,
+                0.9726769999997487
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14492500000051223,
+                "p95": 0.1689699999997174,
+                "p99": 0.2193539999998393
+              }
+            },
+            {
+              "seed": 302,
+              "digest": 109741,
+              "milliseconds": 642.485662,
+              "stageMs": [
+                12.614324999995006,
+                628.8382700000047,
+                1.033067000000301
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1061970000000656,
+                "p95": 0.15249600000061037,
+                "p99": 0.2110419999999067
+              }
+            },
+            {
+              "seed": 303,
+              "digest": 676778,
+              "milliseconds": 687.0554859999993,
+              "stageMs": [
+                14.78200600002765,
+                671.3615519999721,
+                0.9119279999995342
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11105399999996735,
+                "p95": 0.166175999999723,
+                "p99": 0.21550899999965623
+              }
+            },
+            {
+              "seed": 304,
+              "digest": 243812,
+              "milliseconds": 727.6765029999997,
+              "stageMs": [
+                16.493047000012666,
+                710.4213699999882,
+                0.762085999998817
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14510400000108348,
+                "p95": 0.17035199999918405,
+                "p99": 0.22817700000086916
+              }
+            },
+            {
+              "seed": 305,
+              "digest": 810849,
+              "milliseconds": 679.0949169999985,
+              "stageMs": [
+                14.535469000114972,
+                663.7914319998836,
+                0.7680159999999887
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11005299999851559,
+                "p95": 0.1641730000010284,
+                "p99": 0.21691099999952712
+              }
+            },
+            {
+              "seed": 306,
+              "digest": 377883,
+              "milliseconds": 732.4353389999997,
+              "stageMs": [
+                16.027139000039824,
+                715.4907939999594,
+                0.9174060000004829
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14386299999932817,
+                "p95": 0.17051200000059907,
+                "p99": 0.21155299999918498
+              }
+            },
+            {
+              "seed": 307,
+              "digest": 944920,
+              "milliseconds": 713.1126879999993,
+              "stageMs": [
+                15.931344000049648,
+                696.3585469999489,
+                0.822797000000719
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.12260100000094099,
+                "p95": 0.16856899999947927,
+                "p99": 0.21247399999992922
+              }
+            },
+            {
+              "seed": 308,
+              "digest": 511954,
+              "milliseconds": 691.7179890000007,
+              "stageMs": [
+                15.152788999977929,
+                675.751247000022,
+                0.8139530000007653
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1136979999992036,
+                "p95": 0.16570400000091468,
+                "p99": 0.21177300000090327
+              }
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 309,
+          "firstResultMs": 992.3283569999912,
+          "processMs": 11218.318511999998,
+          "batches": [
+            {
+              "seed": 309,
+              "digest": 78988,
+              "milliseconds": 925.7116609999999,
+              "stageMs": [
+                26.328888000003005,
+                897.439874999997,
+                1.9428980000000138
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1507129999999961,
+                "p95": 0.2857620000000054,
+                "p99": 0.4059699999999964
+              }
+            },
+            {
+              "seed": 310,
+              "digest": 646025,
+              "milliseconds": 712.4915179999999,
+              "stageMs": [
+                17.49244499999884,
+                694.2268600000011,
+                0.7722129999999652
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11658299999999144,
+                "p95": 0.18306100000017977,
+                "p99": 0.2399559999998928
+              }
+            },
+            {
+              "seed": 311,
+              "digest": 213059,
+              "milliseconds": 688.1088009999999,
+              "stageMs": [
+                16.567136999998866,
+                670.7845520000012,
+                0.7571119999997791
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11387899999999718,
+                "p95": 0.16956100000015795,
+                "p99": 0.2292200000001685
+              }
+            },
+            {
+              "seed": 312,
+              "digest": 780096,
+              "milliseconds": 725.793122,
+              "stageMs": [
+                16.46103299998049,
+                707.2793940000192,
+                2.0526950000003126
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11169599999993807,
+                "p95": 0.17520999999987907,
+                "p99": 0.24159800000006726
+              }
+            },
+            {
+              "seed": 313,
+              "digest": 347130,
+              "milliseconds": 692.44094,
+              "stageMs": [
+                14.910100999994029,
+                676.5042910000061,
+                1.0265479999998206
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11144500000000335,
+                "p95": 0.1720540000001165,
+                "p99": 0.21572900000001027
+              }
+            },
+            {
+              "seed": 314,
+              "digest": 914167,
+              "milliseconds": 648.2629069999998,
+              "stageMs": [
+                13.00985299998456,
+                634.2650140000151,
+                0.9880400000001828
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10481499999968946,
+                "p95": 0.16162900000017544,
+                "p99": 0.2028199999995195
+              }
+            },
+            {
+              "seed": 315,
+              "digest": 481201,
+              "milliseconds": 723.64444,
+              "stageMs": [
+                16.006866000028822,
+                705.5436079999708,
+                2.093966000000364
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14418300000033923,
+                "p95": 0.1689589999996315,
+                "p99": 0.21249400000033347
+              }
+            },
+            {
+              "seed": 316,
+              "digest": 48235,
+              "milliseconds": 648.6390940000001,
+              "stageMs": [
+                13.052063999981328,
+                634.6218830000189,
+                0.9651469999998881
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10459400000036112,
+                "p95": 0.16167899999982183,
+                "p99": 0.19773299999997107
+              }
+            },
+            {
+              "seed": 317,
+              "digest": 615272,
+              "milliseconds": 675.0376560000004,
+              "stageMs": [
+                13.851347000036185,
+                659.4687089999634,
+                1.717600000000857
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10935200000039913,
+                "p95": 0.16526400000020658,
+                "p99": 0.20503300000018498
+              }
+            },
+            {
+              "seed": 318,
+              "digest": 182306,
+              "milliseconds": 646.8309650000001,
+              "stageMs": [
+                12.686133999992308,
+                633.3848280000075,
+                0.7600030000003244
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10456499999963853,
+                "p95": 0.1582140000000436,
+                "p99": 0.20364100000006147
+              }
+            },
+            {
+              "seed": 319,
+              "digest": 749343,
+              "milliseconds": 613.5695470000001,
+              "stageMs": [
+                11.438678999976219,
+                601.2527900000241,
+                0.8780779999997321
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10345299999971758,
+                "p95": 0.14865000000008877,
+                "p99": 0.19854299999951763
+              }
+            },
+            {
+              "seed": 320,
+              "digest": 316377,
+              "milliseconds": 704.6094030000004,
+              "stageMs": [
+                15.459008000033464,
+                688.3792649999659,
+                0.7711300000009942
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11862499999915599,
+                "p95": 0.16871899999932793,
+                "p99": 0.2025389999998879
+              }
+            },
+            {
+              "seed": 321,
+              "digest": 883414,
+              "milliseconds": 675.7627200000006,
+              "stageMs": [
+                14.09976400000778,
+                660.9282599999915,
+                0.7346960000013496
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10946200000034878,
+                "p95": 0.16446299999915936,
+                "p99": 0.20861800000056974
+              }
+            },
+            {
+              "seed": 322,
+              "digest": 450448,
+              "milliseconds": 715.8811229999992,
+              "stageMs": [
+                15.406344999970315,
+                699.6132340000295,
+                0.8615439999994123
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.12100900000041293,
+                "p95": 0.17242500000065775,
+                "p99": 0.20741699999962293
+              }
+            },
+            {
+              "seed": 323,
+              "digest": 17482,
+              "milliseconds": 648.040223,
+              "stageMs": [
+                13.036809000066569,
+                634.1617399999323,
+                0.8416740000011487
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10418399999980466,
+                "p95": 0.16149899999982154,
+                "p99": 0.18511299999954645
+              }
+            },
+            {
+              "seed": 324,
+              "digest": 584519,
+              "milliseconds": 674.5204150000009,
+              "stageMs": [
+                14.166760000043723,
+                659.5786389999575,
+                0.7750159999995958
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10802999999941676,
+                "p95": 0.167237000001478,
+                "p99": 0.2008669999995618
+              }
+            }
+          ]
+        }
+      ],
+      "failure": null,
+      "memory": {
+        "size": 4096,
+        "seed": 277,
+        "rounds": 16,
+        "peakRssKiB": 99652
+      }
+    },
+    {
+      "id": "copeland-node",
+      "name": "Copeland TS → JS → Node",
+      "source": "workloads/services/catalog/Copeland.ts",
+      "sourceSha256": "2107c03e92547ea0e615cac1a445f496658ae68ebc98a4c0fb70be000429586e",
+      "inputSha256": "b6fe004ecce86a39f8b70081a003bfe178887571738981ed458c0670a9e4caec",
+      "companion": {
+        "source": "workloads/services/catalog/host.cjs",
+        "sha256": "14680afd6e5f8c8df590c6ce043d79b1e4f98f0bd7de93abe670ee69830e95ad"
+      },
+      "clock": "performance.now",
+      "build": {
+        "status": "built",
+        "launch": [
+          "/opt/hostedtoolcache/node/26.2.0/x64/bin/node",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-node/host.cjs",
+          "/opt/hostedtoolcache/node/26.2.0/x64/bin/node",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-node/server.cjs",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-node/benchmark.cjs"
+        ],
+        "buildMs": 313.14623100000017,
+        "commands": [
+          {
+            "command": [
+              "dotnet",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/upstream-copeland/src/Copeland/Copeland.Cli/bin/Release/net10.0/Copeland.Cli.dll",
+              "compile",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/workloads/services/catalog/Copeland.ts",
+              "--emit",
+              "javascript",
+              "--javascript-profile",
+              "production",
+              "--out",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-node/benchmark.cjs"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "wrote /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-node/benchmark.cjs\n",
+            "stderr": "",
+            "milliseconds": 313.14623100000017,
+            "firstResultMs": null
+          }
+        ],
+        "files": [
+          {
+            "name": "host.cjs",
+            "bytes": 4112
+          },
+          {
+            "name": "benchmark.cjs",
+            "bytes": 11033
+          },
+          {
+            "name": "server.cjs",
+            "bytes": 1900
+          }
+        ],
+        "appBytes": 17045
+      },
+      "status": "pass",
+      "firstLaunch": {
+        "size": 128,
+        "seed": 17,
+        "firstResultMs": 144.70937199999935,
+        "processMs": 152.64733199999955,
+        "batches": [
+          {
+            "seed": 17,
+            "digest": 348243,
+            "milliseconds": 89.51763299999999,
+            "stageMs": [
+              2.380446999999947,
+              86.82940100000005,
+              0.30778499999999553
+            ],
+            "requestLatency": {
+              "requests": 181,
+              "p50": 0.3900459999999981,
+              "p95": 0.7491469999999936,
+              "p99": 4.003366000000007
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "size": 8,
+          "seed": 17,
+          "firstResultMs": 83.11389099999997,
+          "processMs": 89.91535099999965,
+          "batches": [
+            {
+              "seed": 17,
+              "digest": 624451,
+              "milliseconds": 22.676529999999993,
+              "stageMs": [
+                0.4826530000000062,
+                22.067219999999992,
+                0.12665699999999447
+              ],
+              "requestLatency": {
+                "requests": 12,
+                "p50": 0.840282000000002,
+                "p95": 13.121139999999997,
+                "p99": 13.121139999999997
+              }
+            }
+          ]
+        },
+        {
+          "size": 32,
+          "seed": 43,
+          "firstResultMs": 99.9922719999995,
+          "processMs": 106.45890599999984,
+          "batches": [
+            {
+              "seed": 43,
+              "digest": 70344,
+              "milliseconds": 41.985330000000005,
+              "stageMs": [
+                0.8452880000000391,
+                40.90954199999996,
+                0.23050000000000637
+              ],
+              "requestLatency": {
+                "requests": 43,
+                "p50": 0.4792879999999968,
+                "p95": 1.3712240000000122,
+                "p99": 14.352742
+              }
+            }
+          ]
+        }
+      ],
+      "fresh": {
+        "128": [
+          {
+            "size": 128,
+            "seed": 101,
+            "firstResultMs": 152.93243599999914,
+            "processMs": 160.20392299999912,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 780064,
+                "milliseconds": 94.22233500000002,
+                "stageMs": [
+                  2.2441589999999536,
+                  91.77965300000004,
+                  0.19852300000002288
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.39961999999999875,
+                  "p95": 0.7774469999999951,
+                  "p99": 3.624690000000001
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 102,
+            "firstResultMs": 152.1012300000002,
+            "processMs": 158.59721700000046,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 416156,
+                "milliseconds": 93.713288,
+                "stageMs": [
+                  2.433375000000119,
+                  90.98236399999988,
+                  0.2975490000000036
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3885630000000049,
+                  "p95": 0.9105840000000001,
+                  "p99": 4.031110000000012
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 103,
+            "firstResultMs": 134.80162699999892,
+            "processMs": 141.13889999999992,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 52248,
+                "milliseconds": 78.329418,
+                "stageMs": [
+                  2.212895000000117,
+                  75.89083999999988,
+                  0.22568300000000363
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3382190000000094,
+                  "p95": 0.6682260000000042,
+                  "p99": 4.009968000000008
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 104,
+            "firstResultMs": 129.70406300000104,
+            "processMs": 136.63592400000016,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 688343,
+                "milliseconds": 76.346211,
+                "stageMs": [
+                  2.064582000000044,
+                  74.04501999999995,
+                  0.2366090000000014
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3223649999999907,
+                  "p95": 0.6731840000000062,
+                  "p99": 1.0497650000000007
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 105,
+            "firstResultMs": 134.57676399999946,
+            "processMs": 140.847264,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 324435,
+                "milliseconds": 80.06192,
+                "stageMs": [
+                  2.1672779999998966,
+                  77.6891790000001,
+                  0.20546300000000883
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3355150000000009,
+                  "p95": 0.6236150000000009,
+                  "p99": 4.091137999999987
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 106,
+            "firstResultMs": 133.92803699999968,
+            "processMs": 140.19400499999938,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 960530,
+                "milliseconds": 79.590319,
+                "stageMs": [
+                  2.1269049999998373,
+                  77.25896200000018,
+                  0.204451999999975
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.32184499999999616,
+                  "p95": 0.6486369999999937,
+                  "p99": 3.9147979999999976
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 107,
+            "firstResultMs": 134.24901599999976,
+            "processMs": 140.53664600000047,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 596622,
+                "milliseconds": 78.766177,
+                "stageMs": [
+                  2.1448149999998947,
+                  76.38702600000009,
+                  0.2343360000000132
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3332419999999985,
+                  "p95": 0.6808249999999987,
+                  "p99": 3.6231070000000045
+                }
+              }
+            ]
+          }
+        ],
+        "1024": [
+          {
+            "size": 1024,
+            "seed": 101,
+            "firstResultMs": 416.9363350000003,
+            "processMs": 425.7567429999999,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 174440,
+                "milliseconds": 361.936289,
+                "stageMs": [
+                  11.14624200000015,
+                  349.9351149999999,
+                  0.8549319999999625
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.20673499999998057,
+                  "p95": 0.379170000000002,
+                  "p99": 0.6290930000000117
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 102,
+            "firstResultMs": 385.3532180000002,
+            "processMs": 393.9797870000002,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 170041,
+                "milliseconds": 325.99013,
+                "stageMs": [
+                  9.807957000001352,
+                  315.58286599999866,
+                  0.5993070000000102
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.18804899999997815,
+                  "p95": 0.37246099999998705,
+                  "p99": 0.62534500000001
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 103,
+            "firstResultMs": 405.3292760000004,
+            "processMs": 414.050306000001,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 165642,
+                "milliseconds": 347.927964,
+                "stageMs": [
+                  10.761629000000184,
+                  336.4076319999998,
+                  0.7587029999999686
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.2025989999999922,
+                  "p95": 0.3771080000000069,
+                  "p99": 0.6929460000000063
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 104,
+            "firstResultMs": 410.0243069999997,
+            "processMs": 419.64766099999906,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 161243,
+                "milliseconds": 350.47004,
+                "stageMs": [
+                  10.311700000000478,
+                  339.53823499999953,
+                  0.6201049999999668
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.1993439999999964,
+                  "p95": 0.374282000000008,
+                  "p99": 0.6669040000000166
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 105,
+            "firstResultMs": 378.1452140000001,
+            "processMs": 386.3671289999984,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 156844,
+                "milliseconds": 322.653399,
+                "stageMs": [
+                  9.60048100000084,
+                  312.42509199999915,
+                  0.6278259999999705
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.17643099999997958,
+                  "p95": 0.3825439999999958,
+                  "p99": 0.6580319999999986
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 106,
+            "firstResultMs": 394.44998900000064,
+            "processMs": 402.41142000000036,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 152445,
+                "milliseconds": 337.802173,
+                "stageMs": [
+                  10.126821999999926,
+                  326.80417500000004,
+                  0.8711759999999913
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.1926339999999982,
+                  "p95": 0.3829759999999993,
+                  "p99": 0.6248329999999953
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 107,
+            "firstResultMs": 396.1993270000021,
+            "processMs": 404.9146150000015,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 148046,
+                "milliseconds": 339.470323,
+                "stageMs": [
+                  10.059641000000276,
+                  328.80046899999974,
+                  0.6102129999999875
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.19545000000005075,
+                  "p95": 0.3965249999999969,
+                  "p99": 0.6797030000000035
+                }
+              }
+            ]
+          }
+        ],
+        "4096": [
+          {
+            "size": 4096,
+            "seed": 101,
+            "firstResultMs": 971.7480609999984,
+            "processMs": 981.1026009999987,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 135646,
+                "milliseconds": 901.414391,
+                "stageMs": [
+                  26.513755000004572,
+                  872.9670219999954,
+                  1.9336140000000341
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.13966600000003382,
+                  "p95": 0.2932130000000086,
+                  "p99": 0.4104559999999964
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 102,
+            "firstResultMs": 1010.9033740000013,
+            "processMs": 1019.6731900000013,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 702683,
+                "milliseconds": 940.524726,
+                "stageMs": [
+                  27.966594000000356,
+                  910.7154319999996,
+                  1.8427000000000362
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.1504419999999982,
+                  "p95": 0.28599199999999314,
+                  "p99": 0.4188880000000097
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 103,
+            "firstResultMs": 1042.1675130000003,
+            "processMs": 1051.597396000001,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 269717,
+                "milliseconds": 975.9970989999999,
+                "stageMs": [
+                  29.140245000001528,
+                  944.0916669999984,
+                  2.765186999999969
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.16459400000007918,
+                  "p95": 0.3002749999999992,
+                  "p99": 0.43242100000000505
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 104,
+            "firstResultMs": 1062.2219879999975,
+            "processMs": 1071.9807409999994,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 836754,
+                "milliseconds": 986.0797769999999,
+                "stageMs": [
+                  28.94301300000808,
+                  954.923234999992,
+                  2.2135289999998804
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.16698699999994915,
+                  "p95": 0.28987800000001585,
+                  "p99": 0.4366850000000113
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 105,
+            "firstResultMs": 997.2861129999947,
+            "processMs": 1006.4474249999985,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 403788,
+                "milliseconds": 927.482152,
+                "stageMs": [
+                  27.502675999996256,
+                  898.0816730000038,
+                  1.8978030000000672
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.14578599999998687,
+                  "p95": 0.2846009999999808,
+                  "p99": 0.4297650000000033
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 106,
+            "firstResultMs": 1006.9546330000012,
+            "processMs": 1015.8051259999993,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 970825,
+                "milliseconds": 940.429375,
+                "stageMs": [
+                  27.56494100000129,
+                  910.7321249999986,
+                  2.1323090000000775
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.15803399999998646,
+                  "p95": 0.2947149999999965,
+                  "p99": 0.41756200000000376
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 107,
+            "firstResultMs": 1017.0408220000027,
+            "processMs": 1027.5993120000057,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 537859,
+                "milliseconds": 949.200659,
+                "stageMs": [
+                  27.48300899999623,
+                  919.8521340000038,
+                  1.8655159999999569
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.15620100000001003,
+                  "p95": 0.29061000000001513,
+                  "p99": 0.42792300000000694
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reused": [
+        {
+          "size": 4096,
+          "seed": 277,
+          "firstResultMs": 1043.520113999999,
+          "processMs": 11782.813959,
+          "batches": [
+            {
+              "seed": 277,
+              "digest": 933861,
+              "milliseconds": 974.386129,
+              "stageMs": [
+                29.564914000000478,
+                942.9130459999994,
+                1.9081690000000435
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.16784799999993538,
+                "p95": 0.28956700000000524,
+                "p99": 0.41571400000000835
+              }
+            },
+            {
+              "seed": 278,
+              "digest": 500895,
+              "milliseconds": 806.072516,
+              "stageMs": [
+                22.246570000002293,
+                783.0657029999977,
+                0.7602429999999458
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1510830000001988,
+                "p95": 0.18805799999995543,
+                "p99": 0.24161700000013298
+              }
+            },
+            {
+              "seed": 279,
+              "digest": 67929,
+              "milliseconds": 806.0209399999999,
+              "stageMs": [
+                22.876126999987946,
+                782.386783000012,
+                0.7580299999999625
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1573630000002595,
+                "p95": 0.1828899999998157,
+                "p99": 0.23304400000006353
+              }
+            },
+            {
+              "seed": 280,
+              "digest": 634966,
+              "milliseconds": 775.756304,
+              "stageMs": [
+                20.133112999989407,
+                754.8670530000109,
+                0.7561379999997371
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1479180000001179,
+                "p95": 0.1841629999998986,
+                "p99": 0.2590829999999187
+              }
+            },
+            {
+              "seed": 281,
+              "digest": 202000,
+              "milliseconds": 795.395415,
+              "stageMs": [
+                19.16734500001894,
+                773.8268009999811,
+                2.4012689999999566
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14899000000013984,
+                "p95": 0.174677999999858,
+                "p99": 0.23501800000030926
+              }
+            },
+            {
+              "seed": 282,
+              "digest": 769037,
+              "milliseconds": 769.7513410000001,
+              "stageMs": [
+                17.787748999985524,
+                750.8757350000142,
+                1.0878570000004402
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14789899999959744,
+                "p95": 0.187036000000262,
+                "p99": 0.2838000000001557
+              }
+            },
+            {
+              "seed": 283,
+              "digest": 336071,
+              "milliseconds": 684.1072960000001,
+              "stageMs": [
+                14.801439000023493,
+                668.3209419999766,
+                0.9849150000000009
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10998300000028394,
+                "p95": 0.1663060000000769,
+                "p99": 0.20377100000041537
+              }
+            },
+            {
+              "seed": 284,
+              "digest": 903108,
+              "milliseconds": 729.2572560000008,
+              "stageMs": [
+                16.77059900000313,
+                711.5257269999975,
+                0.9609300000001895
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1455050000004121,
+                "p95": 0.1693809999997029,
+                "p99": 0.2158690000005663
+              }
+            },
+            {
+              "seed": 285,
+              "digest": 470142,
+              "milliseconds": 674.4789719999999,
+              "stageMs": [
+                14.279650999968908,
+                659.2330430000311,
+                0.9662779999998747
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10837999999966996,
+                "p95": 0.16536400000040885,
+                "p99": 0.20133799999985058
+              }
+            },
+            {
+              "seed": 286,
+              "digest": 37176,
+              "milliseconds": 694.4269480000003,
+              "stageMs": [
+                14.78466400002253,
+                678.5966179999778,
+                1.0456659999999829
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11009300000023359,
+                "p95": 0.16726699999981065,
+                "p99": 0.22357100000044738
+              }
+            },
+            {
+              "seed": 287,
+              "digest": 604213,
+              "milliseconds": 629.798605,
+              "stageMs": [
+                12.640438000026734,
+                616.2758829999739,
+                0.8822839999993448
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10586599999987811,
+                "p95": 0.15220399999998335,
+                "p99": 0.20603400000072725
+              }
+            },
+            {
+              "seed": 288,
+              "digest": 171247,
+              "milliseconds": 702.2362170000015,
+              "stageMs": [
+                15.546113999957015,
+                685.9211070000438,
+                0.7689960000006977
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11640199999965262,
+                "p95": 0.16856899999947927,
+                "p99": 0.2023989999997866
+              }
+            },
+            {
+              "seed": 289,
+              "digest": 738284,
+              "milliseconds": 651.115221,
+              "stageMs": [
+                13.384088000069823,
+                636.9692769999292,
+                0.7618560000009893
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10643800000070769,
+                "p95": 0.15958499999942433,
+                "p99": 0.2081080000007205
+              }
+            },
+            {
+              "seed": 290,
+              "digest": 305318,
+              "milliseconds": 700.3269660000005,
+              "stageMs": [
+                14.862661000055596,
+                684.6624199999442,
+                0.801885000000766
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11710299999867857,
+                "p95": 0.1652140000005602,
+                "p99": 0.2083679999996093
+              }
+            },
+            {
+              "seed": 291,
+              "digest": 872355,
+              "milliseconds": 629.6183470000014,
+              "stageMs": [
+                12.464899999955378,
+                616.265586000045,
+                0.8878610000010667
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10589599999912025,
+                "p95": 0.14993200000026263,
+                "p99": 0.18563499999982014
+              }
+            },
+            {
+              "seed": 292,
+              "digest": 439389,
+              "milliseconds": 658.4945320000006,
+              "stageMs": [
+                13.704892000014297,
+                644.0357949999852,
+                0.7538450000010926
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10664799999904062,
+                "p95": 0.16217999999935273,
+                "p99": 0.19303600000057486
+              }
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 293,
+          "firstResultMs": 982.526045000006,
+          "processMs": 11414.075368999998,
+          "batches": [
+            {
+              "seed": 293,
+              "digest": 6423,
+              "milliseconds": 914.985219,
+              "stageMs": [
+                26.273289000001746,
+                886.8511399999982,
+                1.8607900000000654
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14434299999999212,
+                "p95": 0.29357400000000666,
+                "p99": 0.42225400000000946
+              }
+            },
+            {
+              "seed": 294,
+              "digest": 573460,
+              "milliseconds": 755.717003,
+              "stageMs": [
+                19.338771999993128,
+                735.6345020000068,
+                0.7437290000000303
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1230919999999287,
+                "p95": 0.1851040000001376,
+                "p99": 0.24147600000003422
+              }
+            },
+            {
+              "seed": 295,
+              "digest": 140494,
+              "milliseconds": 748.970215,
+              "stageMs": [
+                19.45093899998983,
+                728.7673640000105,
+                0.7519119999997201
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.12268200000016805,
+                "p95": 0.18043600000009974,
+                "p99": 0.2318529999997736
+              }
+            },
+            {
+              "seed": 296,
+              "digest": 707531,
+              "milliseconds": 703.63247,
+              "stageMs": [
+                16.20608700002549,
+                685.7366949999746,
+                1.6896879999999328
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10946199999989403,
+                "p95": 0.17870399999992514,
+                "p99": 0.2523830000000089
+              }
+            },
+            {
+              "seed": 297,
+              "digest": 274565,
+              "milliseconds": 749.587618,
+              "stageMs": [
+                17.36587500000951,
+                731.3091439999903,
+                0.9125990000002275
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.147298000000319,
+                "p95": 0.17292499999985012,
+                "p99": 0.21950500000002648
+              }
+            },
+            {
+              "seed": 298,
+              "digest": 841602,
+              "milliseconds": 654.7820510000001,
+              "stageMs": [
+                13.213653999999678,
+                639.9573660000001,
+                1.6110310000003665
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10576700000001438,
+                "p95": 0.16156899999987218,
+                "p99": 0.20319000000017695
+              }
+            },
+            {
+              "seed": 299,
+              "digest": 408636,
+              "milliseconds": 614.5582240000003,
+              "stageMs": [
+                11.798822000054315,
+                601.7686379999459,
+                0.9907640000001265
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10418399999980466,
+                "p95": 0.1479090000002543,
+                "p99": 0.20081699999991542
+              }
+            },
+            {
+              "seed": 300,
+              "digest": 975673,
+              "milliseconds": 750.2613590000001,
+              "stageMs": [
+                17.282102999991366,
+                731.9763140000086,
+                1.0029420000000755
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14674699999977747,
+                "p95": 0.1708520000001954,
+                "p99": 0.21242400000028283
+              }
+            },
+            {
+              "seed": 301,
+              "digest": 542707,
+              "milliseconds": 698.2083460000003,
+              "stageMs": [
+                15.31584799999473,
+                681.861354000006,
+                1.0311439999995855
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11593099999936385,
+                "p95": 0.16763800000080664,
+                "p99": 0.20835799999986193
+              }
+            },
+            {
+              "seed": 302,
+              "digest": 109741,
+              "milliseconds": 682.5490250000003,
+              "stageMs": [
+                14.380165000002307,
+                667.3016479999978,
+                0.8672120000001087
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10962199999994482,
+                "p95": 0.16644599999926868,
+                "p99": 0.2115720000001602
+              }
+            },
+            {
+              "seed": 303,
+              "digest": 676778,
+              "milliseconds": 632.5095679999995,
+              "stageMs": [
+                12.381237999939003,
+                619.3233200000604,
+                0.8050100000000384
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1047550000002957,
+                "p95": 0.15248499999961496,
+                "p99": 0.1922150000000329
+              }
+            },
+            {
+              "seed": 304,
+              "digest": 243812,
+              "milliseconds": 635.5924310000009,
+              "stageMs": [
+                12.640518000131124,
+                622.1756649998697,
+                0.7762480000001233
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10489500000039698,
+                "p95": 0.1535169999997379,
+                "p99": 0.19465700000000652
+              }
+            },
+            {
+              "seed": 305,
+              "digest": 810849,
+              "milliseconds": 735.0472200000004,
+              "stageMs": [
+                16.571779000027163,
+                717.461582999973,
+                1.0138580000002548
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1456850000013219,
+                "p95": 0.17019099999924947,
+                "p99": 0.1980619999994815
+              }
+            },
+            {
+              "seed": 306,
+              "digest": 377883,
+              "milliseconds": 696.1408749999991,
+              "stageMs": [
+                14.9129899999989,
+                680.3742530000018,
+                0.8536319999984698
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11567099999956554,
+                "p95": 0.16766800000004878,
+                "p99": 0.19497400000000198
+              }
+            },
+            {
+              "seed": 307,
+              "digest": 944920,
+              "milliseconds": 688.3985040000007,
+              "stageMs": [
+                14.835828999970545,
+                672.7640550000287,
+                0.7986200000013923
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11398899999949208,
+                "p95": 0.16631599999891478,
+                "p99": 0.20093699999961245
+              }
+            },
+            {
+              "seed": 308,
+              "digest": 511954,
+              "milliseconds": 653.7120569999988,
+              "stageMs": [
+                13.369736999999077,
+                639.5584010000002,
+                0.7839189999995142
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10538600000109,
+                "p95": 0.1624099999989994,
+                "p99": 0.19039100000009057
+              }
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 309,
+          "firstResultMs": 1028.8839870000083,
+          "processMs": 11485.03497400001,
+          "batches": [
+            {
+              "seed": 309,
+              "digest": 78988,
+              "milliseconds": 960.1679330000001,
+              "stageMs": [
+                28.36428699999854,
+                929.8451910000015,
+                1.9584550000000718
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1689890000000105,
+                "p95": 0.2807549999999992,
+                "p99": 0.40590600000000165
+              }
+            },
+            {
+              "seed": 310,
+              "digest": 646025,
+              "milliseconds": 801.952873,
+              "stageMs": [
+                21.84956900000202,
+                779.3645619999979,
+                0.738742000000002
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1410990000001675,
+                "p95": 0.19036099999993894,
+                "p99": 0.23912399999994705
+              }
+            },
+            {
+              "seed": 311,
+              "digest": 213059,
+              "milliseconds": 772.7288040000001,
+              "stageMs": [
+                20.535150000008798,
+                751.0332789999909,
+                1.1603750000003856
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13144499999998516,
+                "p95": 0.1810169999998834,
+                "p99": 0.23231299999997646
+              }
+            },
+            {
+              "seed": 312,
+              "digest": 780096,
+              "milliseconds": 709.573758,
+              "stageMs": [
+                16.958139999984724,
+                690.8019860000154,
+                1.8136319999998705
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11065400000006775,
+                "p95": 0.18426200000021709,
+                "p99": 0.2546660000002703
+              }
+            },
+            {
+              "seed": 313,
+              "digest": 347130,
+              "milliseconds": 681.988441,
+              "stageMs": [
+                14.211612999991303,
+                666.7417780000087,
+                1.0350499999999556
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11276699999962148,
+                "p95": 0.16581499999983862,
+                "p99": 0.21529899999995905
+              }
+            },
+            {
+              "seed": 314,
+              "digest": 914167,
+              "milliseconds": 703.0695610000002,
+              "stageMs": [
+                15.165767000007236,
+                686.8746319999923,
+                1.0291620000007242
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1153599999997823,
+                "p95": 0.16829899999993359,
+                "p99": 0.21275400000013178
+              }
+            },
+            {
+              "seed": 315,
+              "digest": 481201,
+              "milliseconds": 634.8874619999997,
+              "stageMs": [
+                12.416184000012436,
+                621.4812749999874,
+                0.9900029999998878
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10549600000013015,
+                "p95": 0.15365699999983917,
+                "p99": 0.20416199999999662
+              }
+            },
+            {
+              "seed": 316,
+              "digest": 48235,
+              "milliseconds": 689.1968459999998,
+              "stageMs": [
+                14.85482399999546,
+                673.3751420000044,
+                0.9668799999999464
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11215600000014092,
+                "p95": 0.16670699999940553,
+                "p99": 0.20120799999949668
+              }
+            },
+            {
+              "seed": 317,
+              "digest": 615272,
+              "milliseconds": 728.4468139999999,
+              "stageMs": [
+                16.505947000047854,
+                710.2458309999529,
+                1.6950359999991633
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14544500000010885,
+                "p95": 0.1699320000006992,
+                "p99": 0.20433199999934004
+              }
+            },
+            {
+              "seed": 318,
+              "digest": 182306,
+              "milliseconds": 668.1601069999997,
+              "stageMs": [
+                13.692628999996487,
+                653.7157860000034,
+                0.7516919999998208
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.106286999999611,
+                "p95": 0.16405200000008335,
+                "p99": 0.20359099999950558
+              }
+            },
+            {
+              "seed": 319,
+              "digest": 749343,
+              "milliseconds": 717.5232380000007,
+              "stageMs": [
+                15.843927999973857,
+                700.7829950000269,
+                0.8963149999999587
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.12776900000062597,
+                "p95": 0.1686490000001868,
+                "p99": 0.20168900000044232
+              }
+            },
+            {
+              "seed": 320,
+              "digest": 316377,
+              "milliseconds": 663.7922680000011,
+              "stageMs": [
+                13.582225999936782,
+                649.4595420000642,
+                0.7505000000001019
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10683799999969779,
+                "p95": 0.16344200000094133,
+                "p99": 0.20031600000038452
+              }
+            },
+            {
+              "seed": 321,
+              "digest": 883414,
+              "milliseconds": 690.1403609999998,
+              "stageMs": [
+                14.682452999997622,
+                674.6329280000027,
+                0.8249799999994138
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11062399999900663,
+                "p95": 0.1664760000003298,
+                "p99": 0.21120199999859324
+              }
+            },
+            {
+              "seed": 322,
+              "digest": 450448,
+              "milliseconds": 676.1910500000013,
+              "stageMs": [
+                13.786663000015324,
+                661.5531679999858,
+                0.8512190000001283
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11231599999882746,
+                "p95": 0.16671599999972386,
+                "p99": 0.19967499999984284
+              }
+            },
+            {
+              "seed": 323,
+              "digest": 17482,
+              "milliseconds": 600.637345000001,
+              "stageMs": [
+                10.956623000012769,
+                588.8257179999873,
+                0.8550040000009176
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.10429499999918335,
+                "p95": 0.1281490000001213,
+                "p99": 0.1841519999998127
+              }
+            },
+            {
+              "seed": 324,
+              "digest": 584519,
+              "milliseconds": 686.0573780000013,
+              "stageMs": [
+                14.56098900005054,
+                670.7348929999498,
+                0.7614960000009887
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.11084400000072492,
+                "p95": 0.16627599999992526,
+                "p99": 0.1913429999985965
+              }
+            }
+          ]
+        }
+      ],
+      "failure": null,
+      "memory": {
+        "size": 4096,
+        "seed": 277,
+        "rounds": 16,
+        "peakRssKiB": 99980
+      }
+    },
+    {
+      "id": "copeland-dotnet",
+      "name": "Copeland TS → ASP.NET Core → .NET 10 RyuJIT",
+      "source": "workloads/services/catalog/Copeland.ts",
+      "sourceSha256": "2107c03e92547ea0e615cac1a445f496658ae68ebc98a4c0fb70be000429586e",
+      "inputSha256": "181d5df42f9eae93824faf9dd4554461bb4e8bd2a03a90796a592a7dfe92edb9",
+      "companion": {
+        "source": "workloads/services/catalog/host.cjs",
+        "sha256": "14680afd6e5f8c8df590c6ce043d79b1e4f98f0bd7de93abe670ee69830e95ad"
+      },
+      "clock": "performance.now + Stopwatch",
+      "build": {
+        "status": "built",
+        "launch": [
+          "/opt/hostedtoolcache/node/26.2.0/x64/bin/node",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-dotnet/host.cjs",
+          "dotnet",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-dotnet/publish/Benchmark.dll",
+          ""
+        ],
+        "buildMs": 3378.217525,
+        "commands": [
+          {
+            "command": [
+              "dotnet",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/upstream-copeland/src/Copeland/Copeland.Cli/bin/Release/net10.0/Copeland.Cli.dll",
+              "compile",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/workloads/services/catalog/Copeland.ts",
+              "--emit",
+              "csharp",
+              "--out",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-dotnet/Benchmark.g.cs"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "wrote /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-dotnet/Benchmark.g.cs\n",
+            "stderr": "",
+            "milliseconds": 286.0233579999999,
+            "firstResultMs": null
+          },
+          {
+            "command": [
+              "dotnet",
+              "restore",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-dotnet/Benchmark.csproj",
+              "--nologo"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "  Determining projects to restore...\n  Restored /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-dotnet/Benchmark.csproj (in 54 ms).\n",
+            "stderr": "",
+            "milliseconds": 939.9202319999999,
+            "firstResultMs": null
+          },
+          {
+            "command": [
+              "dotnet",
+              "publish",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-dotnet/Benchmark.csproj",
+              "--no-restore",
+              "--configuration",
+              "Release",
+              "--output",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-dotnet/publish",
+              "--nologo"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "  Benchmark -> /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-dotnet/bin/Release/net10.0/Benchmark.dll\n  Benchmark -> /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-fcfb830a-b7de-4658-91d3-adb8b9540200/copeland-dotnet/publish/\n",
+            "stderr": "",
+            "milliseconds": 2152.273935,
+            "firstResultMs": null
+          }
+        ],
+        "files": [
+          {
+            "name": "host.cjs",
+            "bytes": 4112
+          },
+          {
+            "name": "Benchmark.deps.json",
+            "bytes": 399
+          },
+          {
+            "name": "Benchmark.dll",
+            "bytes": 16384
+          },
+          {
+            "name": "Benchmark.runtimeconfig.json",
+            "bytes": 472
+          },
+          {
+            "name": "Benchmark.staticwebassets.endpoints.json",
+            "bytes": 53
+          },
+          {
+            "name": "web.config",
+            "bytes": 485
+          }
+        ],
+        "appBytes": 21905
+      },
+      "status": "pass",
+      "firstLaunch": {
+        "size": 128,
+        "seed": 17,
+        "firstResultMs": 708.4984299999996,
+        "processMs": 732.5807670000004,
+        "batches": [
+          {
+            "seed": 17,
+            "digest": 348243,
+            "milliseconds": 153.70017700000005,
+            "stageMs": [
+              22.83319999999998,
+              130.620743,
+              0.24623400000007223
+            ],
+            "requestLatency": {
+              "requests": 181,
+              "p50": 0.3229880000000094,
+              "p95": 0.7001850000000331,
+              "p99": 2.0844700000000103
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "size": 8,
+          "seed": 17,
+          "firstResultMs": 265.3362649999999,
+          "processMs": 289.78798299999926,
+          "batches": [
+            {
+              "seed": 17,
+              "digest": 624451,
+              "milliseconds": 60.020793999999995,
+              "stageMs": [
+                16.803099999999993,
+                43.12039099999999,
+                0.0973030000000108
+              ],
+              "requestLatency": {
+                "requests": 12,
+                "p50": 0.6399459999999806,
+                "p95": 51.52404799999999,
+                "p99": 51.52404799999999
+              }
+            }
+          ]
+        },
+        {
+          "size": 32,
+          "seed": 43,
+          "firstResultMs": 283.5925299999999,
+          "processMs": 310.69281799999953,
+          "batches": [
+            {
+              "seed": 43,
+              "digest": 70344,
+              "milliseconds": 78.946969,
+              "stageMs": [
+                17.1267,
+                61.61775,
+                0.20251899999999523
+              ],
+              "requestLatency": {
+                "requests": 43,
+                "p50": 0.4142219999999952,
+                "p95": 0.782465000000002,
+                "p99": 57.93822699999998
+              }
+            }
+          ]
+        }
+      ],
+      "fresh": {
+        "128": [
+          {
+            "size": 128,
+            "seed": 101,
+            "firstResultMs": 326.61193399999866,
+            "processMs": 353.3888139999999,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 780064,
+                "milliseconds": 122.84624099999999,
+                "stageMs": [
+                  18.251999999999995,
+                  104.414126,
+                  0.1801150000000007
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3274430000000166,
+                  "p95": 0.690228999999988,
+                  "p99": 2.128181000000012
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 102,
+            "firstResultMs": 324.59275399999933,
+            "processMs": 350.8702369999992,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 416156,
+                "milliseconds": 114.56433799999999,
+                "stageMs": [
+                  18.03039999999997,
+                  96.29454500000001,
+                  0.23939300000000685
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.3027670000000171,
+                  "p95": 0.6856520000000046,
+                  "p99": 1.8241620000000012
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 103,
+            "firstResultMs": 310.201622999999,
+            "processMs": 334.18007299999954,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 52248,
+                "milliseconds": 106.094727,
+                "stageMs": [
+                  17.473600000000022,
+                  88.40958499999998,
+                  0.21154200000000856
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.27737899999999627,
+                  "p95": 0.5110939999999857,
+                  "p99": 1.5723610000000008
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 104,
+            "firstResultMs": 302.4634220000007,
+            "processMs": 332.65387100000044,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 688343,
+                "milliseconds": 108.57161299999999,
+                "stageMs": [
+                  17.564300000000006,
+                  90.78804,
+                  0.21927299999998695
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.2867530000000329,
+                  "p95": 0.459288000000015,
+                  "p99": 1.9648699999999906
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 105,
+            "firstResultMs": 298.07985700000063,
+            "processMs": 324.1612409999998,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 324435,
+                "milliseconds": 106.38800000000003,
+                "stageMs": [
+                  17.36110000000001,
+                  88.76398200000001,
+                  0.2629180000000133
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.2808340000000271,
+                  "p95": 0.5047650000000203,
+                  "p99": 1.8969590000000096
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 106,
+            "firstResultMs": 301.86369600000035,
+            "processMs": 331.62896700000056,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 960530,
+                "milliseconds": 110.71932799999999,
+                "stageMs": [
+                  17.673700000000007,
+                  92.84417099999997,
+                  0.20145700000000488
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.29333299999998985,
+                  "p95": 0.5044750000000136,
+                  "p99": 3.759048000000007
+                }
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 107,
+            "firstResultMs": 296.39743400000043,
+            "processMs": 321.0557229999995,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 596622,
+                "milliseconds": 106.878173,
+                "stageMs": [
+                  17.47469999999998,
+                  89.17837100000003,
+                  0.22510199999999259
+                ],
+                "requestLatency": {
+                  "requests": 181,
+                  "p50": 0.28266800000000103,
+                  "p95": 0.533867999999984,
+                  "p99": 1.709733
+                }
+              }
+            ]
+          }
+        ],
+        "1024": [
+          {
+            "size": 1024,
+            "seed": 101,
+            "firstResultMs": 597.3227349999997,
+            "processMs": 621.8683389999987,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 174440,
+                "milliseconds": 400.62993800000004,
+                "stageMs": [
+                  29.38229999999996,
+                  370.331492,
+                  0.9161460000000261
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.2131149999999593,
+                  "p95": 0.33864099999999553,
+                  "p99": 0.522010999999992
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 102,
+            "firstResultMs": 596.7990890000001,
+            "processMs": 624.8219489999992,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 170041,
+                "milliseconds": 405.311755,
+                "stageMs": [
+                  30.962399999999985,
+                  373.404156,
+                  0.9451990000000023
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.2225700000000188,
+                  "p95": 0.34038400000002866,
+                  "p99": 0.524156000000005
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 103,
+            "firstResultMs": 608.6037759999999,
+            "processMs": 637.7011129999992,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 165642,
+                "milliseconds": 415.270349,
+                "stageMs": [
+                  29.204599999999864,
+                  385.41899400000017,
+                  0.6467549999999846
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.22192699999999377,
+                  "p95": 0.34743300000002364,
+                  "p99": 0.6193139999999744
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 104,
+            "firstResultMs": 587.4468470000029,
+            "processMs": 613.7485280000001,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 161243,
+                "milliseconds": 394.844963,
+                "stageMs": [
+                  30.064800000000115,
+                  364.1531869999999,
+                  0.6269760000000133
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.20742599999994127,
+                  "p95": 0.34018199999997023,
+                  "p99": 0.5635219999999777
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 105,
+            "firstResultMs": 597.1896789999992,
+            "processMs": 625.1847190000008,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 156844,
+                "milliseconds": 403.476202,
+                "stageMs": [
+                  30.151499999999796,
+                  372.3779340000002,
+                  0.94676800000002
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.21396600000002763,
+                  "p95": 0.3417440000000056,
+                  "p99": 0.6858819999999923
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 106,
+            "firstResultMs": 589.062242,
+            "processMs": 615.1433570000008,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 152445,
+                "milliseconds": 399.63526799999994,
+                "stageMs": [
+                  26.650900000000007,
+                  372.26667899999995,
+                  0.7176889999999503
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.21212299999996276,
+                  "p95": 0.34638100000000804,
+                  "p99": 0.5674169999999776
+                }
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 107,
+            "firstResultMs": 604.2513729999991,
+            "processMs": 633.1106749999999,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 148046,
+                "milliseconds": 403.451064,
+                "stageMs": [
+                  29.52709999999998,
+                  373.27323099999995,
+                  0.6507330000000593
+                ],
+                "requestLatency": {
+                  "requests": 1463,
+                  "p50": 0.2212669999999548,
+                  "p95": 0.3448109999999929,
+                  "p99": 0.6245349999999803
+                }
+              }
+            ]
+          }
+        ],
+        "4096": [
+          {
+            "size": 4096,
+            "seed": 101,
+            "firstResultMs": 1348.958870999999,
+            "processMs": 1377.0156059999972,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 135646,
+                "milliseconds": 1147.05107,
+                "stageMs": [
+                  56.02140000000012,
+                  1089.116769,
+                  1.9129009999999198
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.18373200000007728,
+                  "p95": 0.2803149999999732,
+                  "p99": 0.3802220000000034
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 102,
+            "firstResultMs": 1380.4697399999968,
+            "processMs": 1408.5286839999972,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 702683,
+                "milliseconds": 1175.5783820000001,
+                "stageMs": [
+                  59.45270000000033,
+                  1113.823751,
+                  2.3019309999999678
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.1849730000000136,
+                  "p95": 0.29314399999998386,
+                  "p99": 0.4558230000000094
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 103,
+            "firstResultMs": 1392.8080359999985,
+            "processMs": 1421.7353089999997,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 269717,
+                "milliseconds": 1187.1747699999999,
+                "stageMs": [
+                  56.65150000000037,
+                  1128.3428299999996,
+                  2.1804399999998623
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.18975000000000364,
+                  "p95": 0.2848319999999944,
+                  "p99": 0.4103979999999865
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 104,
+            "firstResultMs": 1363.4954580000049,
+            "processMs": 1387.4773380000042,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 836754,
+                "milliseconds": 1162.696301,
+                "stageMs": [
+                  56.10200000000049,
+                  1104.6116929999994,
+                  1.9826080000000275
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.1832409999999527,
+                  "p95": 0.2774000000000001,
+                  "p99": 0.3893049999999789
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 105,
+            "firstResultMs": 1356.1636890000009,
+            "processMs": 1380.8156510000044,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 403788,
+                "milliseconds": 1159.97714,
+                "stageMs": [
+                  54.899100000000395,
+                  1103.2003869999996,
+                  1.8776530000000093
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.18472300000007635,
+                  "p95": 0.2850310000000036,
+                  "p99": 0.38177799999999706
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 106,
+            "firstResultMs": 1362.0997960000022,
+            "processMs": 1390.0459730000002,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 970825,
+                "milliseconds": 1155.8267150000001,
+                "stageMs": [
+                  54.702399999999955,
+                  1099.160514,
+                  1.9638010000001032
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.18391199999996388,
+                  "p95": 0.2779010000000426,
+                  "p99": 0.3954439999999977
+                }
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 107,
+            "firstResultMs": 1396.866197999996,
+            "processMs": 1425.6767609999952,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 537859,
+                "milliseconds": 1198.207872,
+                "stageMs": [
+                  64.58599999999983,
+                  1131.3040680000004,
+                  2.3178039999997964
+                ],
+                "requestLatency": {
+                  "requests": 5466,
+                  "p50": 0.19709100000000035,
+                  "p95": 0.2746759999999995,
+                  "p99": 0.3877230000000509
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reused": [
+        {
+          "size": 4096,
+          "seed": 277,
+          "firstResultMs": 1372.7249690000026,
+          "processMs": 13333.483483000004,
+          "batches": [
+            {
+              "seed": 277,
+              "digest": 933861,
+              "milliseconds": 1162.530372,
+              "stageMs": [
+                56.48490000000025,
+                1104.1196519999999,
+                1.9258199999999306
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.18270000000006803,
+                "p95": 0.2764799999999923,
+                "p99": 0.4044789999999807
+              }
+            },
+            {
+              "seed": 278,
+              "digest": 500895,
+              "milliseconds": 969.5377169999999,
+              "stageMs": [
+                33.3229,
+                935.4426849999999,
+                0.772132000000056
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1698820000001433,
+                "p95": 0.2186490000003687,
+                "p99": 0.2703799999999319
+              }
+            },
+            {
+              "seed": 279,
+              "digest": 67929,
+              "milliseconds": 835.7913720000001,
+              "stageMs": [
+                17.960600000000472,
+                817.0518409999994,
+                0.7789310000002843
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14644700000008015,
+                "p95": 0.19023199999992357,
+                "p99": 0.22625399999969886
+              }
+            },
+            {
+              "seed": 280,
+              "digest": 634966,
+              "milliseconds": 806.7372380000002,
+              "stageMs": [
+                9.53819999999986,
+                796.4223499999999,
+                0.7766880000003766
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13963700000022072,
+                "p95": 0.1701810000004116,
+                "p99": 0.24302899999975125
+              }
+            },
+            {
+              "seed": 281,
+              "digest": 202000,
+              "milliseconds": 785.2899110000003,
+              "stageMs": [
+                8.15819999999993,
+                775.3476850000001,
+                1.7840260000002672
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1387349999995422,
+                "p95": 0.16688100000010309,
+                "p99": 0.19353599999976723
+              }
+            },
+            {
+              "seed": 282,
+              "digest": 769037,
+              "milliseconds": 773.0871819999993,
+              "stageMs": [
+                8.595199999999888,
+                763.6188419999997,
+                0.8731399999996938
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1377039999997578,
+                "p95": 0.16317100000014761,
+                "p99": 0.1794239999999263
+              }
+            },
+            {
+              "seed": 283,
+              "digest": 336071,
+              "milliseconds": 770.5447949999998,
+              "stageMs": [
+                8.591699999999879,
+                760.9498530000002,
+                1.0032419999997728
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13714299999992363,
+                "p95": 0.16315099999974336,
+                "p99": 0.17617999999947642
+              }
+            },
+            {
+              "seed": 284,
+              "digest": 903108,
+              "milliseconds": 769.6941890000007,
+              "stageMs": [
+                8.411099999999903,
+                760.2905530000002,
+                0.9925360000006549
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1372830000000249,
+                "p95": 0.16288099999928818,
+                "p99": 0.1805160000003525
+              }
+            },
+            {
+              "seed": 285,
+              "digest": 470142,
+              "milliseconds": 771.4159129999998,
+              "stageMs": [
+                8.714699999999931,
+                761.6967369999999,
+                1.0044760000000679
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1373540000004141,
+                "p95": 0.16403300000001764,
+                "p99": 0.17895399999997608
+              }
+            },
+            {
+              "seed": 286,
+              "digest": 37176,
+              "milliseconds": 780.748587,
+              "stageMs": [
+                8.81759999999992,
+                770.9274420000005,
+                1.0035449999995762
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13836500000070373,
+                "p95": 0.16495399999985239,
+                "p99": 0.18242000000009284
+              }
+            },
+            {
+              "seed": 287,
+              "digest": 604213,
+              "milliseconds": 776.7137860000003,
+              "stageMs": [
+                8.395299999999928,
+                767.4588040000001,
+                0.8596820000002481
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13791400000081921,
+                "p95": 0.16582500000004075,
+                "p99": 0.18606999999974505
+              }
+            },
+            {
+              "seed": 288,
+              "digest": 171247,
+              "milliseconds": 776.7114079999992,
+              "stageMs": [
+                8.963199999999905,
+                766.9699359999997,
+                0.7782719999995606
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13809399999991,
+                "p95": 0.16454399999929592,
+                "p99": 0.18064699999922595
+              }
+            },
+            {
+              "seed": 289,
+              "digest": 738284,
+              "milliseconds": 774.9194820000012,
+              "stageMs": [
+                8.234099999999932,
+                765.8740720000003,
+                0.8113100000009581
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13803400000142574,
+                "p95": 0.1637719999998808,
+                "p99": 0.17866499999945518
+              }
+            },
+            {
+              "seed": 290,
+              "digest": 305318,
+              "milliseconds": 780.677619,
+              "stageMs": [
+                8.358499999999927,
+                771.476223,
+                0.8428960000001098
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13863499999933993,
+                "p95": 0.1678829999982554,
+                "p99": 0.18669600000066566
+              }
+            },
+            {
+              "seed": 291,
+              "digest": 872355,
+              "milliseconds": 769.5646359999992,
+              "stageMs": [
+                8.658499999999869,
+                760.0679779999988,
+                0.838158000000476
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13782300000093528,
+                "p95": 0.16358199999922363,
+                "p99": 0.17716199999995297
+              }
+            },
+            {
+              "seed": 292,
+              "digest": 439389,
+              "milliseconds": 767.8127069999991,
+              "stageMs": [
+                8.738999999999901,
+                758.2927329999999,
+                0.7809739999993326
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1374729999988631,
+                "p95": 0.1632019999997283,
+                "p99": 0.17720200000076147
+              }
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 293,
+          "firstResultMs": 1367.855979999993,
+          "processMs": 13338.488343999998,
+          "batches": [
+            {
+              "seed": 293,
+              "digest": 6423,
+              "milliseconds": 1164.318465,
+              "stageMs": [
+                54.75140000000006,
+                1107.660638,
+                1.9064269999998942
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.18557400000008784,
+                "p95": 0.2804350000000113,
+                "p99": 0.3901859999999715
+              }
+            },
+            {
+              "seed": 294,
+              "digest": 573460,
+              "milliseconds": 1003.477963,
+              "stageMs": [
+                31.33899999999995,
+                971.2674249999998,
+                0.8715380000003279
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.17401699999982156,
+                "p95": 0.21923400000014226,
+                "p99": 0.268547000000126
+              }
+            },
+            {
+              "seed": 295,
+              "digest": 140494,
+              "milliseconds": 833.9184099999998,
+              "stageMs": [
+                13.28469999999991,
+                819.86232,
+                0.771389999999883
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14534499999990658,
+                "p95": 0.190581000000293,
+                "p99": 0.2238600000000588
+              }
+            },
+            {
+              "seed": 296,
+              "digest": 707531,
+              "milliseconds": 807.261454,
+              "stageMs": [
+                10.092499999999935,
+                795.8165959999999,
+                1.3523580000000948
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1395860000002358,
+                "p95": 0.17196400000011636,
+                "p99": 0.23381499999959487
+              }
+            },
+            {
+              "seed": 297,
+              "digest": 274565,
+              "milliseconds": 772.0668010000004,
+              "stageMs": [
+                8.220699999999923,
+                762.8174910000001,
+                1.028610000000299
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1374839999998585,
+                "p95": 0.16502399999990303,
+                "p99": 0.18933000000015454
+              }
+            },
+            {
+              "seed": 298,
+              "digest": 841602,
+              "milliseconds": 765.0165019999995,
+              "stageMs": [
+                8.282999999999927,
+                755.7120120000004,
+                1.0214899999991758
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13721299999997427,
+                "p95": 0.16410300000006828,
+                "p99": 0.18271000000004278
+              }
+            },
+            {
+              "seed": 299,
+              "digest": 408636,
+              "milliseconds": 768.4662440000002,
+              "stageMs": [
+                8.063599999999898,
+                759.2712920000008,
+                1.1313519999994242
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13769299999967188,
+                "p95": 0.16343200000028446,
+                "p99": 0.18024599999989732
+              }
+            },
+            {
+              "seed": 300,
+              "digest": 975673,
+              "milliseconds": 771.5034740000001,
+              "stageMs": [
+                7.96779999999992,
+                762.5823340000002,
+                0.9533400000000256
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13768400000026304,
+                "p95": 0.163115000000289,
+                "p99": 0.17881500000021333
+              }
+            },
+            {
+              "seed": 301,
+              "digest": 542707,
+              "milliseconds": 773.0949360000004,
+              "stageMs": [
+                8.403199999999929,
+                763.663155,
+                1.0285810000004858
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13833400000021356,
+                "p95": 0.16320099999938975,
+                "p99": 0.17861900000025344
+              }
+            },
+            {
+              "seed": 302,
+              "digest": 109741,
+              "milliseconds": 786.291432,
+              "stageMs": [
+                8.176999999999936,
+                777.3351500000006,
+                0.7792819999995118
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13900499999999738,
+                "p95": 0.16460299999926065,
+                "p99": 0.1825699999999415
+              }
+            },
+            {
+              "seed": 303,
+              "digest": 676778,
+              "milliseconds": 775.2630009999993,
+              "stageMs": [
+                8.524899999999912,
+                765.8571290000004,
+                0.8809719999990193
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13857400000051712,
+                "p95": 0.16368099999999686,
+                "p99": 0.1787049999984447
+              }
+            },
+            {
+              "seed": 304,
+              "digest": 243812,
+              "milliseconds": 769.9875319999992,
+              "stageMs": [
+                8.357299999999935,
+                760.8346560000007,
+                0.7955759999986185
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13755399999899964,
+                "p95": 0.16321099999913713,
+                "p99": 0.1803220000001602
+              }
+            },
+            {
+              "seed": 305,
+              "digest": 810849,
+              "milliseconds": 772.6300390000015,
+              "stageMs": [
+                8.606299999999903,
+                763.2581470000018,
+                0.7655919999997423
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13789399999950547,
+                "p95": 0.16362200000003213,
+                "p99": 0.17823300000054587
+              }
+            },
+            {
+              "seed": 306,
+              "digest": 377883,
+              "milliseconds": 784.8604360000008,
+              "stageMs": [
+                8.166199999999941,
+                775.812162,
+                0.8820740000010119
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1394270000000688,
+                "p95": 0.1676980000011099,
+                "p99": 0.18951000000015483
+              }
+            },
+            {
+              "seed": 307,
+              "digest": 944920,
+              "milliseconds": 772.9461150000006,
+              "stageMs": [
+                8.967899999999895,
+                763.176591000001,
+                0.8016239999997197
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13791400000081921,
+                "p95": 0.16446300000097835,
+                "p99": 0.17821400000138965
+              }
+            },
+            {
+              "seed": 308,
+              "digest": 511954,
+              "milliseconds": 765.7513459999991,
+              "stageMs": [
+                8.276499999999906,
+                756.6553750000003,
+                0.8194709999988845
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1377230000016425,
+                "p95": 0.16239000000132364,
+                "p99": 0.1759199999996781
+              }
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 309,
+          "firstResultMs": 1381.081868999987,
+          "processMs": 13345.131563000003,
+          "batches": [
+            {
+              "seed": 309,
+              "digest": 78988,
+              "milliseconds": 1174.8003390000001,
+              "stageMs": [
+                55.61900000000028,
+                1117.2140409999997,
+                1.967298000000028
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.18420300000002499,
+                "p95": 0.28151600000001054,
+                "p99": 0.41383699999994406
+              }
+            },
+            {
+              "seed": 310,
+              "digest": 646025,
+              "milliseconds": 1006.9935209999999,
+              "stageMs": [
+                28.295099999999863,
+                977.4350830000003,
+                1.2633379999997487
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1744579999999587,
+                "p95": 0.21796200000017052,
+                "p99": 0.2752669999999853
+              }
+            },
+            {
+              "seed": 311,
+              "digest": 213059,
+              "milliseconds": 859.8078959999998,
+              "stageMs": [
+                17.99940000000063,
+                841.0370059999996,
+                0.7714899999996305
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.14861999999993714,
+                "p95": 0.19383700000025783,
+                "p99": 0.22682499999973516
+              }
+            },
+            {
+              "seed": 312,
+              "digest": 780096,
+              "milliseconds": 790.7789080000002,
+              "stageMs": [
+                10.693299999999866,
+                778.6814420000001,
+                1.4041660000002594
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13891499999999724,
+                "p95": 0.17213000000037937,
+                "p99": 0.2108610000000226
+              }
+            },
+            {
+              "seed": 313,
+              "digest": 347130,
+              "milliseconds": 781.5346159999995,
+              "stageMs": [
+                8.423899999999945,
+                772.0559559999996,
+                1.0547599999999875
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13820399999985966,
+                "p95": 0.16658600000027945,
+                "p99": 0.1912320000001273
+              }
+            },
+            {
+              "seed": 314,
+              "digest": 914167,
+              "milliseconds": 772.4628400000001,
+              "stageMs": [
+                8.661399999999887,
+                762.7906359999998,
+                1.010804000000462
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13710300000002462,
+                "p95": 0.16395200000079058,
+                "p99": 0.18032599999969534
+              }
+            },
+            {
+              "seed": 315,
+              "digest": 481201,
+              "milliseconds": 769.0631299999995,
+              "stageMs": [
+                8.639099999999937,
+                759.3763009999997,
+                1.0477289999998902
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13663200000064535,
+                "p95": 0.16270999999960623,
+                "p99": 0.17866400000002614
+              }
+            },
+            {
+              "seed": 316,
+              "digest": 48235,
+              "milliseconds": 770.7808100000002,
+              "stageMs": [
+                8.706599999999934,
+                761.0726400000008,
+                1.0015699999994467
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.136742000000595,
+                "p95": 0.16351699999995617,
+                "p99": 0.1816129999997429
+              }
+            },
+            {
+              "seed": 317,
+              "digest": 615272,
+              "milliseconds": 767.6400619999995,
+              "stageMs": [
+                8.683599999999922,
+                757.7774489999996,
+                1.1790129999999408
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13667200000054436,
+                "p95": 0.16303100000004633,
+                "p99": 0.18001600000025064
+              }
+            },
+            {
+              "seed": 318,
+              "digest": 182306,
+              "milliseconds": 773.726095,
+              "stageMs": [
+                8.225599999999918,
+                764.7144729999999,
+                0.78602200000023
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.1370120000001407,
+                "p95": 0.16360200000053737,
+                "p99": 0.18081700000038836
+              }
+            },
+            {
+              "seed": 319,
+              "digest": 749343,
+              "milliseconds": 766.7682730000015,
+              "stageMs": [
+                8.44149999999992,
+                757.4177590000008,
+                0.9090140000007523
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13692299999820534,
+                "p95": 0.1625399999993533,
+                "p99": 0.17765800000051968
+              }
+            },
+            {
+              "seed": 320,
+              "digest": 316377,
+              "milliseconds": 771.2490980000002,
+              "stageMs": [
+                8.848399999999913,
+                761.6360670000004,
+                0.7646310000000085
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13705300000037823,
+                "p95": 0.16402200000084122,
+                "p99": 0.18216899999970337
+              }
+            },
+            {
+              "seed": 321,
+              "digest": 883414,
+              "milliseconds": 767.1067579999999,
+              "stageMs": [
+                8.83059999999992,
+                757.5190090000009,
+                0.7571489999991172
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13666299999931653,
+                "p95": 0.1628259999997681,
+                "p99": 0.1789389999994455
+              }
+            },
+            {
+              "seed": 322,
+              "digest": 450448,
+              "milliseconds": 781.1952889999993,
+              "stageMs": [
+                8.509899999999934,
+                771.8459479999993,
+                0.8394410000000789
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13825399999950605,
+                "p95": 0.1673579999987851,
+                "p99": 0.18721700000060082
+              }
+            },
+            {
+              "seed": 323,
+              "digest": 17482,
+              "milliseconds": 766.5717819999991,
+              "stageMs": [
+                8.557499999999894,
+                757.0797410000005,
+                0.9345409999987169
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13696300000083284,
+                "p95": 0.16244499999993423,
+                "p99": 0.17541999999957625
+              }
+            },
+            {
+              "seed": 324,
+              "digest": 584519,
+              "milliseconds": 767.989207999999,
+              "stageMs": [
+                8.850099999999845,
+                758.3520249999999,
+                0.7870829999992566
+              ],
+              "requestLatency": {
+                "requests": 5466,
+                "p50": 0.13664199999948323,
+                "p95": 0.16260500000134925,
+                "p99": 0.18152899999950023
+              }
+            }
+          ]
+        }
+      ],
+      "failure": null,
+      "memory": {
+        "size": 4096,
+        "seed": 277,
+        "rounds": 16,
+        "peakRssKiB": 100636
+      }
+    }
+  ]
+}

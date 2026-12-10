@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suite 05 · Long-lived catalog service · TypeScriptBench</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body><main>
+<header>
+<p class="brand">TypeScriptBench</p>
+<h1>Suite 05 · Long-lived catalog service</h1>
+<p class="description">Measure the catalog over Node HTTP and replay the same development and held-out traces in-process across compilers.</p>
+<nav aria-label="Benchmark navigation"><a href="index.html">All suites</a><a href="suite-results.json">Comparison data</a><a href="https://github.com/yuechen-li-dev/TypeScriptBench/blob/73129ed5774c1423ece579a89ac1f6c5ea9e3459/README.md#measurement">Methodology</a><a href="https://github.com/yuechen-li-dev/TypeScriptBench/actions/runs/48452935483">CI run</a></nav>
+</header>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Workload comparison">
+<table class="suite-table">
+<caption>Late batches relative to Node on the same VM. Higher is faster.</caption>
+<thead><tr><th scope="col">Workload</th><th scope="col">TS 7 · Node</th><th scope="col">Copeland · Node</th><th scope="col">Copeland · RyuJIT</th><th scope="col">ScriptC</th><th scope="col">Perry</th><th scope="col">GEA</th></tr></thead>
+<tbody><tr><th scope="row"><a href="catalog-service.html">Catalog HTTP service · development trace</a></th><td title="VM 1 1.00× · VM 2 1.00×"><strong>1.00×</strong></td><td title="VM 1 0.98× · VM 2 1.01×"><strong>0.99×</strong></td><td title="VM 1 0.91× · VM 2 0.88×"><strong>0.90×</strong></td><td aria-label="Lane unavailable for this workload">—</td><td aria-label="Lane unavailable for this workload">—</td><td aria-label="Lane unavailable for this workload">—</td></tr><tr><th scope="row"><a href="catalog-service-heldout.html">Catalog HTTP service · held-out trace</a></th><td title="VM 1 1.00× · VM 2 1.00×"><strong>1.00×</strong></td><td title="VM 1 0.99× · VM 2 1.00×"><strong>0.99×</strong></td><td title="VM 1 0.94× · VM 2 1.00×"><strong>0.97×</strong></td><td aria-label="Lane unavailable for this workload">—</td><td aria-label="Lane unavailable for this workload">—</td><td aria-label="Lane unavailable for this workload">—</td></tr><tr><th scope="row"><a href="catalog-service-replay.html">Catalog in-process replay · development trace</a></th><td title="VM 1 1.00× · VM 2 1.00×"><strong>1.00×</strong></td><td title="VM 1 1.04× · VM 2 1.10×"><strong>1.07×</strong></td><td title="VM 1 1.59× · VM 2 1.69×"><strong>1.64×</strong></td><td title="VM 1 0.31× · VM 2 0.24×"><strong>0.27×</strong></td><td title="VM 1 0.20× · VM 2 0.18×"><strong>0.19×</strong></td><td title="VM 1 0.39× · VM 2 0.33×"><strong>0.36×</strong></td></tr><tr><th scope="row"><a href="catalog-service-heldout-replay.html">Catalog in-process replay · held-out trace</a></th><td title="VM 1 1.00× · VM 2 1.00×"><strong>1.00×</strong></td><td title="VM 1 1.03× · VM 2 1.01×"><strong>1.02×</strong></td><td title="VM 1 1.52× · VM 2 1.56×"><strong>1.54×</strong></td><td title="VM 1 0.41× · VM 2 0.35×"><strong>0.38×</strong></td><td title="VM 1 0.20× · VM 2 0.17×"><strong>0.18×</strong></td><td title="VM 1 0.39× · VM 2 0.28×"><strong>0.34×</strong></td></tr></tbody>
+</table>
+</div><p class="method-note">Each ratio is the median of two comparisons against Node on the same VM. A dash indicates an unmeasured variant, a result below the clock threshold, or a missing baseline. Select a workload to see exact timings, build outcomes, sources and raw samples.</p>
+</main></body>
+</html>

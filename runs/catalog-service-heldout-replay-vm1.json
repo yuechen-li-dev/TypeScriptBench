@@ -1,0 +1,5330 @@
+{
+  "schemaVersion": 2,
+  "workload": {
+    "id": "catalog-service-heldout-replay",
+    "suite": "05",
+    "name": "Catalog in-process replay · held-out trace",
+    "description": "Run the same catalog and request trace in-process, with the index resident across batches.",
+    "unit": "primary requests",
+    "stages": [
+      "Dispatch and digest replies"
+    ],
+    "replaysPerBatch": 64
+  },
+  "fixtures": [
+    {
+      "size": 128,
+      "bytes": 2294,
+      "sha256": "9868b3a3433d289e08416a48bf0d94fc19a2e0c27bb11c2c9fcf306d5afb85b1"
+    },
+    {
+      "size": 1024,
+      "bytes": 18560,
+      "sha256": "43e487ff3fe51bba958888f42489bebeecffa8f481f17ed96bcf66f49a2c5825"
+    },
+    {
+      "size": 4096,
+      "bytes": 59524,
+      "sha256": "442b7a4ea3d4bb7af9f4e98ec878b7fd11cbdd747fc56d0ba8bd81dd0d695949"
+    },
+    {
+      "size": 8,
+      "bytes": 144,
+      "sha256": "72d5f9138227415a9135f86f85e1c26bd87171eb276ca0f5c027220450f6882c"
+    },
+    {
+      "size": 32,
+      "bytes": 598,
+      "sha256": "9512d23ce5f95b08d9b8a2266177368cc3941582697ad7bc9dcd9256ca5463bd"
+    }
+  ],
+  "generatedAt": "2026-12-10T02:04:54.936Z",
+  "versions": {
+    "copeland": "ec68bb8771cde8987347e67e647613d2cde6de3c",
+    "tspack": "v0.1.15",
+    "node": "26.2.0",
+    "v8": "14.6.202.34-node.20",
+    "typescript": "Version 7.0.2",
+    "dotnetSdk": "10.0.404",
+    "dotnetRuntimes": "Microsoft.AspNetCore.App 8.0.6 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 8.0.22 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 8.0.34 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 9.0.6 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 9.0.23 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 10.0.8 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 10.0.11 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 10.0.15 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.AspNetCore.App 11.0.0 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]\nMicrosoft.NETCore.App 8.0.6 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 8.0.22 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 8.0.34 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 9.0.6 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 9.0.23 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 10.0.8 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 10.0.11 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 10.0.15 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.NETCore.App]\nMicrosoft.NETCore.App 11.0.0 [/usr/share/dotnet/shared/Microsoft.NETCore.App]",
+    "cxx": "Ubuntu clang version 18.1.3 (1ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/bin",
+    "peers": {
+      "@geastack/compiler": "1.0.87",
+      "@geastack/core": "0.1.78",
+      "@geastack/host": "0.1.34",
+      "@perryts/perry": "0.5.1665",
+      "scriptc": "0.5.2"
+    }
+  },
+  "machine": {
+    "platform": "linux",
+    "arch": "x64",
+    "osRelease": "7.0.0-1018-aws",
+    "cpu": "Intel(R) Xeon(R) 6975P-C",
+    "logicalCpus": 4,
+    "runnerImage": "ubuntu24",
+    "runnerImageVersion": "20261129.29.1",
+    "githubRun": "48452935483",
+    "commit": "73129ed5774c1423ece579a89ac1f6c5ea9e3459",
+    "dirty": false
+  },
+  "protocol": {
+    "smoke": false,
+    "sizes": [
+      128,
+      1024,
+      4096
+    ],
+    "freshTrials": 7,
+    "reusedTrials": 3,
+    "batches": 16,
+    "firstReportedTailBatch": 9,
+    "checks": [
+      {
+        "size": 8,
+        "seed": 17,
+        "digest": 205025
+      },
+      {
+        "size": 32,
+        "seed": 43,
+        "digest": 957458
+      }
+    ]
+  },
+  "replica": 1,
+  "results": [
+    {
+      "id": "ts7-node",
+      "name": "TypeScript 7 → Node",
+      "source": "workloads/services/catalog/TypeScript.ts",
+      "sourceSha256": "6bd85e51bed3214b27f0a44b0995d6e5410bdd3635745742d02f99be5a8c9709",
+      "inputSha256": "6e2f7bab8275846eabb08d230b5e26d8575de1a6e9ff3cf89dd8b0dbac5ccb7a",
+      "companion": {
+        "source": "workloads/services/catalog/TypeScriptReplay.ts",
+        "sha256": "0ef076a12281ccf683a259bc6d82980af021566f5c69a35a0c028fb09f1d5589"
+      },
+      "clock": "performance.now",
+      "build": {
+        "status": "built",
+        "launch": [
+          "/opt/hostedtoolcache/node/26.2.0/x64/bin/node",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/ts7-node/Benchmark.js"
+        ],
+        "buildMs": 209.40365100000008,
+        "commands": [
+          {
+            "command": [
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/node_modules/.tspack-instances/40b2b91bfd4116c8d5a1b44874f21d7a75f577594403f7f7e7749e428f0d89e3/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+              "-p",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/node/tsconfig.json",
+              "--outDir",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/ts7-node",
+              "--pretty",
+              "false"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "",
+            "stderr": "",
+            "milliseconds": 209.40365100000008,
+            "firstResultMs": null
+          }
+        ],
+        "files": [
+          {
+            "name": "Benchmark.js",
+            "bytes": 5279
+          }
+        ],
+        "appBytes": 5279
+      },
+      "status": "pass",
+      "firstLaunch": {
+        "size": 128,
+        "seed": 17,
+        "firstResultMs": 29.26018699999986,
+        "processMs": 31.227735000000393,
+        "batches": [
+          {
+            "seed": 17,
+            "digest": 243716,
+            "milliseconds": 5.327269999999999,
+            "stageMs": [
+              5.327269999999999
+            ]
+          }
+        ]
+      },
+      "checks": [
+        {
+          "size": 8,
+          "seed": 17,
+          "firstResultMs": 23.30586200000107,
+          "processMs": 25.024836999997206,
+          "batches": [
+            {
+              "seed": 17,
+              "digest": 205025,
+              "milliseconds": 0.25992100000000207,
+              "stageMs": [
+                0.25992100000000207
+              ]
+            }
+          ]
+        },
+        {
+          "size": 32,
+          "seed": 43,
+          "firstResultMs": 23.808148000003712,
+          "processMs": 28.990064000005077,
+          "batches": [
+            {
+              "seed": 43,
+              "digest": 957458,
+              "milliseconds": 0.8889660000000017,
+              "stageMs": [
+                0.8889660000000017
+              ]
+            }
+          ]
+        }
+      ],
+      "fresh": {
+        "128": [
+          {
+            "size": 128,
+            "seed": 101,
+            "firstResultMs": 29.370065000002796,
+            "processMs": 31.277937999999267,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 590669,
+                "milliseconds": 5.73451,
+                "stageMs": [
+                  5.73451
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 102,
+            "firstResultMs": 26.899548000001232,
+            "processMs": 28.930437999995775,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 559085,
+                "milliseconds": 5.333022999999999,
+                "stageMs": [
+                  5.333022999999999
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 103,
+            "firstResultMs": 25.395485000000917,
+            "processMs": 27.386932000001252,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 527501,
+                "milliseconds": 5.2261109999999995,
+                "stageMs": [
+                  5.2261109999999995
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 104,
+            "firstResultMs": 30.70071600000665,
+            "processMs": 33.11484800000471,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 495917,
+                "milliseconds": 5.616230999999999,
+                "stageMs": [
+                  5.616230999999999
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 105,
+            "firstResultMs": 28.501867000006314,
+            "processMs": 30.74854100000084,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 464333,
+                "milliseconds": 5.525987000000001,
+                "stageMs": [
+                  5.525987000000001
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 106,
+            "firstResultMs": 29.51042099999904,
+            "processMs": 31.67965700000059,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 432749,
+                "milliseconds": 5.392398,
+                "stageMs": [
+                  5.392398
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 107,
+            "firstResultMs": 27.382951999999932,
+            "processMs": 29.257449999997334,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 401165,
+                "milliseconds": 5.609624,
+                "stageMs": [
+                  5.609624
+                ]
+              }
+            ]
+          }
+        ],
+        "1024": [
+          {
+            "size": 1024,
+            "seed": 101,
+            "firstResultMs": 38.957619000000705,
+            "processMs": 41.02109200000268,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 850851,
+                "milliseconds": 13.545723000000002,
+                "stageMs": [
+                  13.545723000000002
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 102,
+            "firstResultMs": 42.25207700000465,
+            "processMs": 44.424847000002046,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 781622,
+                "milliseconds": 15.439507000000003,
+                "stageMs": [
+                  15.439507000000003
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 103,
+            "firstResultMs": 39.42950900000142,
+            "processMs": 42.12067299999762,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 712393,
+                "milliseconds": 16.506095000000002,
+                "stageMs": [
+                  16.506095000000002
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 104,
+            "firstResultMs": 42.95432900000014,
+            "processMs": 44.815277000001515,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 643164,
+                "milliseconds": 19.798500999999998,
+                "stageMs": [
+                  19.798500999999998
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 105,
+            "firstResultMs": 40.48659000000043,
+            "processMs": 42.462916999997105,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 573935,
+                "milliseconds": 13.753335,
+                "stageMs": [
+                  13.753335
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 106,
+            "firstResultMs": 39.716535999999905,
+            "processMs": 41.89654499999597,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 504706,
+                "milliseconds": 13.998859,
+                "stageMs": [
+                  13.998859
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 107,
+            "firstResultMs": 38.317785999999614,
+            "processMs": 40.21567099999811,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 435477,
+                "milliseconds": 14.110672000000005,
+                "stageMs": [
+                  14.110672000000005
+                ]
+              }
+            ]
+          }
+        ],
+        "4096": [
+          {
+            "size": 4096,
+            "seed": 101,
+            "firstResultMs": 64.5916040000011,
+            "processMs": 66.72612600000139,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 399773,
+                "milliseconds": 40.463289,
+                "stageMs": [
+                  40.463289
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 102,
+            "firstResultMs": 71.75470800000039,
+            "processMs": 74.0687670000043,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 104368,
+                "milliseconds": 42.62424,
+                "stageMs": [
+                  42.62424
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 103,
+            "firstResultMs": 72.35368500000186,
+            "processMs": 75.18625099999917,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 808966,
+                "milliseconds": 41.591640000000005,
+                "stageMs": [
+                  41.591640000000005
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 104,
+            "firstResultMs": 69.43040699999983,
+            "processMs": 71.52496000000247,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 513561,
+                "milliseconds": 40.518114,
+                "stageMs": [
+                  40.518114
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 105,
+            "firstResultMs": 72.14261600000464,
+            "processMs": 74.35305599999992,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 218156,
+                "milliseconds": 44.646792000000005,
+                "stageMs": [
+                  44.646792000000005
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 106,
+            "firstResultMs": 68.45691600000282,
+            "processMs": 71.04346900000382,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 922754,
+                "milliseconds": 44.177905,
+                "stageMs": [
+                  44.177905
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 107,
+            "firstResultMs": 71.04308299999684,
+            "processMs": 73.1179009999978,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 627349,
+                "milliseconds": 41.256502,
+                "stageMs": [
+                  41.256502
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reused": [
+        {
+          "size": 4096,
+          "seed": 277,
+          "firstResultMs": 69.4446470000039,
+          "processMs": 584.4853290000028,
+          "batches": [
+            {
+              "seed": 277,
+              "digest": 408649,
+              "milliseconds": 42.46800399999999,
+              "stageMs": [
+                42.46800399999999
+              ]
+            },
+            {
+              "seed": 278,
+              "digest": 113244,
+              "milliseconds": 34.402818999999994,
+              "stageMs": [
+                34.402818999999994
+              ]
+            },
+            {
+              "seed": 279,
+              "digest": 817842,
+              "milliseconds": 34.16316499999999,
+              "stageMs": [
+                34.16316499999999
+              ]
+            },
+            {
+              "seed": 280,
+              "digest": 522437,
+              "milliseconds": 34.07024200000001,
+              "stageMs": [
+                34.07024200000001
+              ]
+            },
+            {
+              "seed": 281,
+              "digest": 227032,
+              "milliseconds": 34.00398899999999,
+              "stageMs": [
+                34.00398899999999
+              ]
+            },
+            {
+              "seed": 282,
+              "digest": 931630,
+              "milliseconds": 34.262958,
+              "stageMs": [
+                34.262958
+              ]
+            },
+            {
+              "seed": 283,
+              "digest": 636225,
+              "milliseconds": 34.14557500000001,
+              "stageMs": [
+                34.14557500000001
+              ]
+            },
+            {
+              "seed": 284,
+              "digest": 340820,
+              "milliseconds": 33.92891700000001,
+              "stageMs": [
+                33.92891700000001
+              ]
+            },
+            {
+              "seed": 285,
+              "digest": 45415,
+              "milliseconds": 34.59920900000003,
+              "stageMs": [
+                34.59920900000003
+              ]
+            },
+            {
+              "seed": 286,
+              "digest": 750013,
+              "milliseconds": 34.07014700000002,
+              "stageMs": [
+                34.07014700000002
+              ]
+            },
+            {
+              "seed": 287,
+              "digest": 454608,
+              "milliseconds": 34.195156,
+              "stageMs": [
+                34.195156
+              ]
+            },
+            {
+              "seed": 288,
+              "digest": 159203,
+              "milliseconds": 33.96254399999998,
+              "stageMs": [
+                33.96254399999998
+              ]
+            },
+            {
+              "seed": 289,
+              "digest": 863801,
+              "milliseconds": 34.10806500000001,
+              "stageMs": [
+                34.10806500000001
+              ]
+            },
+            {
+              "seed": 290,
+              "digest": 568396,
+              "milliseconds": 34.00964400000004,
+              "stageMs": [
+                34.00964400000004
+              ]
+            },
+            {
+              "seed": 291,
+              "digest": 272991,
+              "milliseconds": 33.97562199999993,
+              "stageMs": [
+                33.97562199999993
+              ]
+            },
+            {
+              "seed": 292,
+              "digest": 977589,
+              "milliseconds": 33.90816899999993,
+              "stageMs": [
+                33.90816899999993
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 293,
+          "firstResultMs": 70.77297999999428,
+          "processMs": 581.6085949999979,
+          "batches": [
+            {
+              "seed": 293,
+              "digest": 682184,
+              "milliseconds": 40.569404,
+              "stageMs": [
+                40.569404
+              ]
+            },
+            {
+              "seed": 294,
+              "digest": 386779,
+              "milliseconds": 34.4456,
+              "stageMs": [
+                34.4456
+              ]
+            },
+            {
+              "seed": 295,
+              "digest": 91374,
+              "milliseconds": 33.70223,
+              "stageMs": [
+                33.70223
+              ]
+            },
+            {
+              "seed": 296,
+              "digest": 795972,
+              "milliseconds": 33.746527000000015,
+              "stageMs": [
+                33.746527000000015
+              ]
+            },
+            {
+              "seed": 297,
+              "digest": 500567,
+              "milliseconds": 33.80014,
+              "stageMs": [
+                33.80014
+              ]
+            },
+            {
+              "seed": 298,
+              "digest": 205162,
+              "milliseconds": 33.806088999999986,
+              "stageMs": [
+                33.806088999999986
+              ]
+            },
+            {
+              "seed": 299,
+              "digest": 909760,
+              "milliseconds": 33.78953800000002,
+              "stageMs": [
+                33.78953800000002
+              ]
+            },
+            {
+              "seed": 300,
+              "digest": 614355,
+              "milliseconds": 33.62507499999998,
+              "stageMs": [
+                33.62507499999998
+              ]
+            },
+            {
+              "seed": 301,
+              "digest": 318950,
+              "milliseconds": 33.81158599999998,
+              "stageMs": [
+                33.81158599999998
+              ]
+            },
+            {
+              "seed": 302,
+              "digest": 23545,
+              "milliseconds": 33.89718499999998,
+              "stageMs": [
+                33.89718499999998
+              ]
+            },
+            {
+              "seed": 303,
+              "digest": 728143,
+              "milliseconds": 33.76715999999999,
+              "stageMs": [
+                33.76715999999999
+              ]
+            },
+            {
+              "seed": 304,
+              "digest": 432738,
+              "milliseconds": 33.71715599999999,
+              "stageMs": [
+                33.71715599999999
+              ]
+            },
+            {
+              "seed": 305,
+              "digest": 137333,
+              "milliseconds": 33.67828499999996,
+              "stageMs": [
+                33.67828499999996
+              ]
+            },
+            {
+              "seed": 306,
+              "digest": 841931,
+              "milliseconds": 33.88324399999999,
+              "stageMs": [
+                33.88324399999999
+              ]
+            },
+            {
+              "seed": 307,
+              "digest": 546526,
+              "milliseconds": 33.69605800000005,
+              "stageMs": [
+                33.69605800000005
+              ]
+            },
+            {
+              "seed": 308,
+              "digest": 251121,
+              "milliseconds": 33.63930000000005,
+              "stageMs": [
+                33.63930000000005
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 309,
+          "firstResultMs": 67.6478039999929,
+          "processMs": 584.0599320000038,
+          "batches": [
+            {
+              "seed": 309,
+              "digest": 955719,
+              "milliseconds": 42.753412,
+              "stageMs": [
+                42.753412
+              ]
+            },
+            {
+              "seed": 310,
+              "digest": 660314,
+              "milliseconds": 34.331319,
+              "stageMs": [
+                34.331319
+              ]
+            },
+            {
+              "seed": 311,
+              "digest": 364909,
+              "milliseconds": 33.91289900000001,
+              "stageMs": [
+                33.91289900000001
+              ]
+            },
+            {
+              "seed": 312,
+              "digest": 69504,
+              "milliseconds": 34.00671199999999,
+              "stageMs": [
+                34.00671199999999
+              ]
+            },
+            {
+              "seed": 313,
+              "digest": 774102,
+              "milliseconds": 33.841128999999995,
+              "stageMs": [
+                33.841128999999995
+              ]
+            },
+            {
+              "seed": 314,
+              "digest": 478697,
+              "milliseconds": 33.933986000000004,
+              "stageMs": [
+                33.933986000000004
+              ]
+            },
+            {
+              "seed": 315,
+              "digest": 183292,
+              "milliseconds": 33.87882000000002,
+              "stageMs": [
+                33.87882000000002
+              ]
+            },
+            {
+              "seed": 316,
+              "digest": 887890,
+              "milliseconds": 33.80738199999996,
+              "stageMs": [
+                33.80738199999996
+              ]
+            },
+            {
+              "seed": 317,
+              "digest": 592485,
+              "milliseconds": 34.82037200000002,
+              "stageMs": [
+                34.82037200000002
+              ]
+            },
+            {
+              "seed": 318,
+              "digest": 297080,
+              "milliseconds": 34.15157300000004,
+              "stageMs": [
+                34.15157300000004
+              ]
+            },
+            {
+              "seed": 319,
+              "digest": 1675,
+              "milliseconds": 37.131884000000014,
+              "stageMs": [
+                37.131884000000014
+              ]
+            },
+            {
+              "seed": 320,
+              "digest": 706273,
+              "milliseconds": 33.77074900000002,
+              "stageMs": [
+                33.77074900000002
+              ]
+            },
+            {
+              "seed": 321,
+              "digest": 410868,
+              "milliseconds": 33.740230999999994,
+              "stageMs": [
+                33.740230999999994
+              ]
+            },
+            {
+              "seed": 322,
+              "digest": 115463,
+              "milliseconds": 34.17422899999997,
+              "stageMs": [
+                34.17422899999997
+              ]
+            },
+            {
+              "seed": 323,
+              "digest": 820061,
+              "milliseconds": 33.95043899999996,
+              "stageMs": [
+                33.95043899999996
+              ]
+            },
+            {
+              "seed": 324,
+              "digest": 524656,
+              "milliseconds": 34.01355899999999,
+              "stageMs": [
+                34.01355899999999
+              ]
+            }
+          ]
+        }
+      ],
+      "failure": null,
+      "memory": {
+        "size": 4096,
+        "seed": 277,
+        "rounds": 16,
+        "peakRssKiB": 61548
+      }
+    },
+    {
+      "id": "copeland-node",
+      "name": "Copeland TS → JS → Node",
+      "source": "workloads/services/catalog/Copeland.ts",
+      "sourceSha256": "2107c03e92547ea0e615cac1a445f496658ae68ebc98a4c0fb70be000429586e",
+      "inputSha256": "2eb447e4730dc4cd6567bd2c5e9f7344f33efe108b28da5f08925b65004808d1",
+      "companion": {
+        "source": "workloads/services/catalog/CopelandReplay.ts",
+        "sha256": "aef1056932959d40dc0b396d07d191dfdfdcc29a6c4deaad868bac0fd44e8817"
+      },
+      "clock": "performance.now",
+      "build": {
+        "status": "built",
+        "launch": [
+          "/opt/hostedtoolcache/node/26.2.0/x64/bin/node",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-node/host.cjs"
+        ],
+        "buildMs": 290.4470070000002,
+        "commands": [
+          {
+            "command": [
+              "dotnet",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/upstream-copeland/src/Copeland/Copeland.Cli/bin/Release/net10.0/Copeland.Cli.dll",
+              "compile",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland.ts",
+              "--emit",
+              "javascript",
+              "--javascript-profile",
+              "production",
+              "--out",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-node/benchmark.cjs"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "wrote /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-node/benchmark.cjs\n",
+            "stderr": "",
+            "milliseconds": 290.4470070000002,
+            "firstResultMs": null
+          }
+        ],
+        "files": [
+          {
+            "name": "benchmark.cjs",
+            "bytes": 21156
+          },
+          {
+            "name": "host.cjs",
+            "bytes": 606
+          }
+        ],
+        "appBytes": 21762
+      },
+      "status": "pass",
+      "firstLaunch": {
+        "size": 128,
+        "seed": 17,
+        "firstResultMs": 22.853301999995892,
+        "processMs": 25.008856000000378,
+        "batches": [
+          {
+            "seed": 17,
+            "digest": 243716,
+            "milliseconds": 2.024444000000001,
+            "stageMs": [
+              2.024444000000001
+            ]
+          }
+        ]
+      },
+      "checks": [
+        {
+          "size": 8,
+          "seed": 17,
+          "firstResultMs": 21.880709000004572,
+          "processMs": 23.494934000002104,
+          "batches": [
+            {
+              "seed": 17,
+              "digest": 205025,
+              "milliseconds": 0.43864199999999975,
+              "stageMs": [
+                0.43864199999999975
+              ]
+            }
+          ]
+        },
+        {
+          "size": 32,
+          "seed": 43,
+          "firstResultMs": 21.442190999994637,
+          "processMs": 23.070395999995526,
+          "batches": [
+            {
+              "seed": 43,
+              "digest": 957458,
+              "milliseconds": 1.2234239999999996,
+              "stageMs": [
+                1.2234239999999996
+              ]
+            }
+          ]
+        }
+      ],
+      "fresh": {
+        "128": [
+          {
+            "size": 128,
+            "seed": 101,
+            "firstResultMs": 24.987670000002254,
+            "processMs": 26.760129000002053,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 590669,
+                "milliseconds": 2.076070999999999,
+                "stageMs": [
+                  2.076070999999999
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 102,
+            "firstResultMs": 26.4039150000026,
+            "processMs": 28.326396999997087,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 559085,
+                "milliseconds": 2.0011750000000035,
+                "stageMs": [
+                  2.0011750000000035
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 103,
+            "firstResultMs": 22.63758200000302,
+            "processMs": 24.5031020000024,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 527501,
+                "milliseconds": 2.1777849999999983,
+                "stageMs": [
+                  2.1777849999999983
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 104,
+            "firstResultMs": 24.28782399999909,
+            "processMs": 26.40980199999467,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 495917,
+                "milliseconds": 2.1253839999999986,
+                "stageMs": [
+                  2.1253839999999986
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 105,
+            "firstResultMs": 24.05109700000321,
+            "processMs": 26.09891300000163,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 464333,
+                "milliseconds": 1.938734000000002,
+                "stageMs": [
+                  1.938734000000002
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 106,
+            "firstResultMs": 25.50108899999759,
+            "processMs": 27.651451999998244,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 432749,
+                "milliseconds": 2.2373600000000025,
+                "stageMs": [
+                  2.2373600000000025
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 107,
+            "firstResultMs": 25.241672000003746,
+            "processMs": 27.087690000000293,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 401165,
+                "milliseconds": 2.1783160000000024,
+                "stageMs": [
+                  2.1783160000000024
+                ]
+              }
+            ]
+          }
+        ],
+        "1024": [
+          {
+            "size": 1024,
+            "seed": 101,
+            "firstResultMs": 33.75688699999591,
+            "processMs": 35.817715999997745,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 850851,
+                "milliseconds": 11.337738000000002,
+                "stageMs": [
+                  11.337738000000002
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 102,
+            "firstResultMs": 33.87523299999884,
+            "processMs": 35.67597899999964,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 781622,
+                "milliseconds": 10.740839999999999,
+                "stageMs": [
+                  10.740839999999999
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 103,
+            "firstResultMs": 32.23930699999619,
+            "processMs": 34.20061299999361,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 712393,
+                "milliseconds": 10.864349999999998,
+                "stageMs": [
+                  10.864349999999998
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 104,
+            "firstResultMs": 32.853234000001976,
+            "processMs": 34.61358800000016,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 643164,
+                "milliseconds": 11.392053000000002,
+                "stageMs": [
+                  11.392053000000002
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 105,
+            "firstResultMs": 34.56264899999951,
+            "processMs": 36.30326100000093,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 573935,
+                "milliseconds": 10.712063,
+                "stageMs": [
+                  10.712063
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 106,
+            "firstResultMs": 33.083043000006,
+            "processMs": 34.80073400000401,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 504706,
+                "milliseconds": 11.144859999999998,
+                "stageMs": [
+                  11.144859999999998
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 107,
+            "firstResultMs": 37.158496999996714,
+            "processMs": 39.0253389999998,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 435477,
+                "milliseconds": 11.645418,
+                "stageMs": [
+                  11.645418
+                ]
+              }
+            ]
+          }
+        ],
+        "4096": [
+          {
+            "size": 4096,
+            "seed": 101,
+            "firstResultMs": 64.9507620000004,
+            "processMs": 66.87345400000049,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 399773,
+                "milliseconds": 38.130733000000006,
+                "stageMs": [
+                  38.130733000000006
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 102,
+            "firstResultMs": 63.82367299999896,
+            "processMs": 65.72566399999778,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 104368,
+                "milliseconds": 37.99869100000001,
+                "stageMs": [
+                  37.99869100000001
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 103,
+            "firstResultMs": 63.031889999998384,
+            "processMs": 65.16269900000043,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 808966,
+                "milliseconds": 37.733994,
+                "stageMs": [
+                  37.733994
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 104,
+            "firstResultMs": 63.95006999999896,
+            "processMs": 65.83809899999324,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 513561,
+                "milliseconds": 37.925383,
+                "stageMs": [
+                  37.925383
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 105,
+            "firstResultMs": 62.631937000005564,
+            "processMs": 64.76272600000084,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 218156,
+                "milliseconds": 37.876864,
+                "stageMs": [
+                  37.876864
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 106,
+            "firstResultMs": 62.73431900000287,
+            "processMs": 64.70828299999994,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 922754,
+                "milliseconds": 37.833531,
+                "stageMs": [
+                  37.833531
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 107,
+            "firstResultMs": 65.01904800000193,
+            "processMs": 66.45861300000252,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 627349,
+                "milliseconds": 37.818769,
+                "stageMs": [
+                  37.818769
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reused": [
+        {
+          "size": 4096,
+          "seed": 277,
+          "firstResultMs": 62.8784799999994,
+          "processMs": 560.1956229999996,
+          "batches": [
+            {
+              "seed": 277,
+              "digest": 408649,
+              "milliseconds": 37.632913,
+              "stageMs": [
+                37.632913
+              ]
+            },
+            {
+              "seed": 278,
+              "digest": 113244,
+              "milliseconds": 33.28138400000001,
+              "stageMs": [
+                33.28138400000001
+              ]
+            },
+            {
+              "seed": 279,
+              "digest": 817842,
+              "milliseconds": 33.102554,
+              "stageMs": [
+                33.102554
+              ]
+            },
+            {
+              "seed": 280,
+              "digest": 522437,
+              "milliseconds": 32.86074500000001,
+              "stageMs": [
+                32.86074500000001
+              ]
+            },
+            {
+              "seed": 281,
+              "digest": 227032,
+              "milliseconds": 33.040537,
+              "stageMs": [
+                33.040537
+              ]
+            },
+            {
+              "seed": 282,
+              "digest": 931630,
+              "milliseconds": 32.86308500000001,
+              "stageMs": [
+                32.86308500000001
+              ]
+            },
+            {
+              "seed": 283,
+              "digest": 636225,
+              "milliseconds": 32.77878700000002,
+              "stageMs": [
+                32.77878700000002
+              ]
+            },
+            {
+              "seed": 284,
+              "digest": 340820,
+              "milliseconds": 32.901073,
+              "stageMs": [
+                32.901073
+              ]
+            },
+            {
+              "seed": 285,
+              "digest": 45415,
+              "milliseconds": 32.85121200000003,
+              "stageMs": [
+                32.85121200000003
+              ]
+            },
+            {
+              "seed": 286,
+              "digest": 750013,
+              "milliseconds": 33.01479999999998,
+              "stageMs": [
+                33.01479999999998
+              ]
+            },
+            {
+              "seed": 287,
+              "digest": 454608,
+              "milliseconds": 33.06725499999999,
+              "stageMs": [
+                33.06725499999999
+              ]
+            },
+            {
+              "seed": 288,
+              "digest": 159203,
+              "milliseconds": 32.952541,
+              "stageMs": [
+                32.952541
+              ]
+            },
+            {
+              "seed": 289,
+              "digest": 863801,
+              "milliseconds": 32.948391000000015,
+              "stageMs": [
+                32.948391000000015
+              ]
+            },
+            {
+              "seed": 290,
+              "digest": 568396,
+              "milliseconds": 32.895478999999966,
+              "stageMs": [
+                32.895478999999966
+              ]
+            },
+            {
+              "seed": 291,
+              "digest": 272991,
+              "milliseconds": 32.84850000000006,
+              "stageMs": [
+                32.84850000000006
+              ]
+            },
+            {
+              "seed": 292,
+              "digest": 977589,
+              "milliseconds": 32.924143999999956,
+              "stageMs": [
+                32.924143999999956
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 293,
+          "firstResultMs": 64.58014600000752,
+          "processMs": 563.4035390000063,
+          "batches": [
+            {
+              "seed": 293,
+              "digest": 682184,
+              "milliseconds": 37.781968000000006,
+              "stageMs": [
+                37.781968000000006
+              ]
+            },
+            {
+              "seed": 294,
+              "digest": 386779,
+              "milliseconds": 33.245557,
+              "stageMs": [
+                33.245557
+              ]
+            },
+            {
+              "seed": 295,
+              "digest": 91374,
+              "milliseconds": 33.15523499999999,
+              "stageMs": [
+                33.15523499999999
+              ]
+            },
+            {
+              "seed": 296,
+              "digest": 795972,
+              "milliseconds": 32.95421800000001,
+              "stageMs": [
+                32.95421800000001
+              ]
+            },
+            {
+              "seed": 297,
+              "digest": 500567,
+              "milliseconds": 33.011437,
+              "stageMs": [
+                33.011437
+              ]
+            },
+            {
+              "seed": 298,
+              "digest": 205162,
+              "milliseconds": 32.967592000000025,
+              "stageMs": [
+                32.967592000000025
+              ]
+            },
+            {
+              "seed": 299,
+              "digest": 909760,
+              "milliseconds": 33.018778,
+              "stageMs": [
+                33.018778
+              ]
+            },
+            {
+              "seed": 300,
+              "digest": 614355,
+              "milliseconds": 33.33033799999998,
+              "stageMs": [
+                33.33033799999998
+              ]
+            },
+            {
+              "seed": 301,
+              "digest": 318950,
+              "milliseconds": 33.00399199999998,
+              "stageMs": [
+                33.00399199999998
+              ]
+            },
+            {
+              "seed": 302,
+              "digest": 23545,
+              "milliseconds": 33.04546800000003,
+              "stageMs": [
+                33.04546800000003
+              ]
+            },
+            {
+              "seed": 303,
+              "digest": 728143,
+              "milliseconds": 32.95892700000002,
+              "stageMs": [
+                32.95892700000002
+              ]
+            },
+            {
+              "seed": 304,
+              "digest": 432738,
+              "milliseconds": 32.93763899999999,
+              "stageMs": [
+                32.93763899999999
+              ]
+            },
+            {
+              "seed": 305,
+              "digest": 137333,
+              "milliseconds": 32.933925000000045,
+              "stageMs": [
+                32.933925000000045
+              ]
+            },
+            {
+              "seed": 306,
+              "digest": 841931,
+              "milliseconds": 33.030688999999995,
+              "stageMs": [
+                33.030688999999995
+              ]
+            },
+            {
+              "seed": 307,
+              "digest": 546526,
+              "milliseconds": 32.93458800000002,
+              "stageMs": [
+                32.93458800000002
+              ]
+            },
+            {
+              "seed": 308,
+              "digest": 251121,
+              "milliseconds": 33.00486599999999,
+              "stageMs": [
+                33.00486599999999
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 309,
+          "firstResultMs": 63.03316399999312,
+          "processMs": 558.2590389999968,
+          "batches": [
+            {
+              "seed": 309,
+              "digest": 955719,
+              "milliseconds": 37.671005,
+              "stageMs": [
+                37.671005
+              ]
+            },
+            {
+              "seed": 310,
+              "digest": 660314,
+              "milliseconds": 33.093588000000004,
+              "stageMs": [
+                33.093588000000004
+              ]
+            },
+            {
+              "seed": 311,
+              "digest": 364909,
+              "milliseconds": 32.930459,
+              "stageMs": [
+                32.930459
+              ]
+            },
+            {
+              "seed": 312,
+              "digest": 69504,
+              "milliseconds": 32.81833599999999,
+              "stageMs": [
+                32.81833599999999
+              ]
+            },
+            {
+              "seed": 313,
+              "digest": 774102,
+              "milliseconds": 32.84659099999999,
+              "stageMs": [
+                32.84659099999999
+              ]
+            },
+            {
+              "seed": 314,
+              "digest": 478697,
+              "milliseconds": 32.86460199999999,
+              "stageMs": [
+                32.86460199999999
+              ]
+            },
+            {
+              "seed": 315,
+              "digest": 183292,
+              "milliseconds": 32.78479800000002,
+              "stageMs": [
+                32.78479800000002
+              ]
+            },
+            {
+              "seed": 316,
+              "digest": 887890,
+              "milliseconds": 32.879526,
+              "stageMs": [
+                32.879526
+              ]
+            },
+            {
+              "seed": 317,
+              "digest": 592485,
+              "milliseconds": 32.79960399999999,
+              "stageMs": [
+                32.79960399999999
+              ]
+            },
+            {
+              "seed": 318,
+              "digest": 297080,
+              "milliseconds": 32.752027,
+              "stageMs": [
+                32.752027
+              ]
+            },
+            {
+              "seed": 319,
+              "digest": 1675,
+              "milliseconds": 32.831763999999964,
+              "stageMs": [
+                32.831763999999964
+              ]
+            },
+            {
+              "seed": 320,
+              "digest": 706273,
+              "milliseconds": 32.861039000000005,
+              "stageMs": [
+                32.861039000000005
+              ]
+            },
+            {
+              "seed": 321,
+              "digest": 410868,
+              "milliseconds": 32.83643599999999,
+              "stageMs": [
+                32.83643599999999
+              ]
+            },
+            {
+              "seed": 322,
+              "digest": 115463,
+              "milliseconds": 32.820070000000044,
+              "stageMs": [
+                32.820070000000044
+              ]
+            },
+            {
+              "seed": 323,
+              "digest": 820061,
+              "milliseconds": 32.80176299999994,
+              "stageMs": [
+                32.80176299999994
+              ]
+            },
+            {
+              "seed": 324,
+              "digest": 524656,
+              "milliseconds": 32.783570000000054,
+              "stageMs": [
+                32.783570000000054
+              ]
+            }
+          ]
+        }
+      ],
+      "failure": null,
+      "memory": {
+        "size": 4096,
+        "seed": 277,
+        "rounds": 16,
+        "peakRssKiB": 59592
+      }
+    },
+    {
+      "id": "copeland-dotnet",
+      "name": "Copeland TS → C# → .NET 10 RyuJIT",
+      "source": "workloads/services/catalog/Copeland.ts",
+      "sourceSha256": "2107c03e92547ea0e615cac1a445f496658ae68ebc98a4c0fb70be000429586e",
+      "inputSha256": "2eb447e4730dc4cd6567bd2c5e9f7344f33efe108b28da5f08925b65004808d1",
+      "companion": {
+        "source": "workloads/services/catalog/CopelandReplay.ts",
+        "sha256": "aef1056932959d40dc0b396d07d191dfdfdcc29a6c4deaad868bac0fd44e8817"
+      },
+      "clock": "Stopwatch",
+      "build": {
+        "status": "built",
+        "launch": [
+          "dotnet",
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-dotnet/publish/Benchmark.dll"
+        ],
+        "buildMs": 1483.7620079999997,
+        "commands": [
+          {
+            "command": [
+              "dotnet",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/upstream-copeland/src/Copeland/Copeland.Cli/bin/Release/net10.0/Copeland.Cli.dll",
+              "compile",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland.ts",
+              "--emit",
+              "csharp",
+              "--out",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-dotnet/Benchmark.g.cs"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "wrote /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-dotnet/Benchmark.g.cs\n",
+            "stderr": "",
+            "milliseconds": 246.93207400000028,
+            "firstResultMs": null
+          },
+          {
+            "command": [
+              "dotnet",
+              "restore",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-dotnet/Benchmark.csproj",
+              "--nologo"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "  Determining projects to restore...\n  Restored /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-dotnet/Benchmark.csproj (in 45 ms).\n",
+            "stderr": "",
+            "milliseconds": 626.7169139999996,
+            "firstResultMs": null
+          },
+          {
+            "command": [
+              "dotnet",
+              "publish",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-dotnet/Benchmark.csproj",
+              "--no-restore",
+              "--configuration",
+              "Release",
+              "--output",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-dotnet/publish",
+              "--nologo",
+              "-p:DefineConstants=BENCH_BINARY"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "  Benchmark -> /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-dotnet/bin/Release/net10.0/Benchmark.dll\n  Benchmark -> /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/copeland-dotnet/publish/\n",
+            "stderr": "",
+            "milliseconds": 610.1130199999998,
+            "firstResultMs": null
+          }
+        ],
+        "files": [
+          {
+            "name": "Benchmark.deps.json",
+            "bytes": 399
+          },
+          {
+            "name": "Benchmark.dll",
+            "bytes": 11776
+          },
+          {
+            "name": "Benchmark.runtimeconfig.json",
+            "bytes": 330
+          }
+        ],
+        "appBytes": 12505
+      },
+      "status": "pass",
+      "firstLaunch": {
+        "size": 128,
+        "seed": 17,
+        "firstResultMs": 26.010212000001047,
+        "processMs": 26.705775000002177,
+        "batches": [
+          {
+            "seed": 17,
+            "digest": 243716,
+            "milliseconds": 2.4742,
+            "stageMs": [
+              2.4742
+            ]
+          }
+        ]
+      },
+      "checks": [
+        {
+          "size": 8,
+          "seed": 17,
+          "firstResultMs": 22.666949999998906,
+          "processMs": 23.892139000003226,
+          "batches": [
+            {
+              "seed": 17,
+              "digest": 205025,
+              "milliseconds": 0.7876,
+              "stageMs": [
+                0.7876
+              ]
+            }
+          ]
+        },
+        {
+          "size": 32,
+          "seed": 43,
+          "firstResultMs": 22.86945299999934,
+          "processMs": 23.831420999995316,
+          "batches": [
+            {
+              "seed": 43,
+              "digest": 957458,
+              "milliseconds": 0.9032,
+              "stageMs": [
+                0.9032
+              ]
+            }
+          ]
+        }
+      ],
+      "fresh": {
+        "128": [
+          {
+            "size": 128,
+            "seed": 101,
+            "firstResultMs": 25.087812999998278,
+            "processMs": 26.299466999997094,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 590669,
+                "milliseconds": 2.4958,
+                "stageMs": [
+                  2.4958
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 102,
+            "firstResultMs": 24.832753000002413,
+            "processMs": 26.719708000004175,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 559085,
+                "milliseconds": 2.4632,
+                "stageMs": [
+                  2.4632
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 103,
+            "firstResultMs": 31.797702999996545,
+            "processMs": 34.01427500000136,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 527501,
+                "milliseconds": 3.2883,
+                "stageMs": [
+                  3.2883
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 104,
+            "firstResultMs": 27.073992999998154,
+            "processMs": 29.36117699999886,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 495917,
+                "milliseconds": 2.4897,
+                "stageMs": [
+                  2.4897
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 105,
+            "firstResultMs": 31.754776000001584,
+            "processMs": 32.774123000002874,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 464333,
+                "milliseconds": 2.5026,
+                "stageMs": [
+                  2.5026
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 106,
+            "firstResultMs": 26.670298999997613,
+            "processMs": 27.948466999994707,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 432749,
+                "milliseconds": 2.5528,
+                "stageMs": [
+                  2.5528
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 107,
+            "firstResultMs": 32.26386199999979,
+            "processMs": 32.992913999994926,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 401165,
+                "milliseconds": 3.3458,
+                "stageMs": [
+                  3.3458
+                ]
+              }
+            ]
+          }
+        ],
+        "1024": [
+          {
+            "size": 1024,
+            "seed": 101,
+            "firstResultMs": 40.52886800000124,
+            "processMs": 41.80810100000235,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 850851,
+                "milliseconds": 16.1875,
+                "stageMs": [
+                  16.1875
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 102,
+            "firstResultMs": 41.3723239999963,
+            "processMs": 42.66512299999886,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 781622,
+                "milliseconds": 16.227,
+                "stageMs": [
+                  16.227
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 103,
+            "firstResultMs": 48.660635000000184,
+            "processMs": 49.78671000000031,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 712393,
+                "milliseconds": 18.5122,
+                "stageMs": [
+                  18.5122
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 104,
+            "firstResultMs": 50.433238000005076,
+            "processMs": 51.9735140000048,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 643164,
+                "milliseconds": 19.9136,
+                "stageMs": [
+                  19.9136
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 105,
+            "firstResultMs": 47.8895909999992,
+            "processMs": 49.19862300000386,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 573935,
+                "milliseconds": 17.6252,
+                "stageMs": [
+                  17.6252
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 106,
+            "firstResultMs": 39.7850580000013,
+            "processMs": 40.81908899999689,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 504706,
+                "milliseconds": 16.602,
+                "stageMs": [
+                  16.602
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 107,
+            "firstResultMs": 41.06073900000047,
+            "processMs": 42.342256000003545,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 435477,
+                "milliseconds": 17.0626,
+                "stageMs": [
+                  17.0626
+                ]
+              }
+            ]
+          }
+        ],
+        "4096": [
+          {
+            "size": 4096,
+            "seed": 101,
+            "firstResultMs": 113.10033000000112,
+            "processMs": 114.32240599999932,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 399773,
+                "milliseconds": 81.3571,
+                "stageMs": [
+                  81.3571
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 102,
+            "firstResultMs": 109.32773299999826,
+            "processMs": 110.61821000000054,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 104368,
+                "milliseconds": 81.1333,
+                "stageMs": [
+                  81.1333
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 103,
+            "firstResultMs": 119.16813799999363,
+            "processMs": 120.88155899999401,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 808966,
+                "milliseconds": 84.7055,
+                "stageMs": [
+                  84.7055
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 104,
+            "firstResultMs": 103.7140170000057,
+            "processMs": 105.1300940000001,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 513561,
+                "milliseconds": 76.9817,
+                "stageMs": [
+                  76.9817
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 105,
+            "firstResultMs": 114.8306900000025,
+            "processMs": 116.18562699999893,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 218156,
+                "milliseconds": 81.4342,
+                "stageMs": [
+                  81.4342
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 106,
+            "firstResultMs": 116.4257329999964,
+            "processMs": 117.68890100000135,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 922754,
+                "milliseconds": 81.0776,
+                "stageMs": [
+                  81.0776
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 107,
+            "firstResultMs": 104.89226900000358,
+            "processMs": 106.45011599999998,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 627349,
+                "milliseconds": 76.2473,
+                "stageMs": [
+                  76.2473
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reused": [
+        {
+          "size": 4096,
+          "seed": 277,
+          "firstResultMs": 118.26394000000437,
+          "processMs": 594.771765000005,
+          "batches": [
+            {
+              "seed": 277,
+              "digest": 408649,
+              "milliseconds": 82.7501,
+              "stageMs": [
+                82.7501
+              ]
+            },
+            {
+              "seed": 278,
+              "digest": 113244,
+              "milliseconds": 77.6461,
+              "stageMs": [
+                77.6461
+              ]
+            },
+            {
+              "seed": 279,
+              "digest": 817842,
+              "milliseconds": 79.1615,
+              "stageMs": [
+                79.1615
+              ]
+            },
+            {
+              "seed": 280,
+              "digest": 522437,
+              "milliseconds": 51.3592,
+              "stageMs": [
+                51.3592
+              ]
+            },
+            {
+              "seed": 281,
+              "digest": 227032,
+              "milliseconds": 21.9599,
+              "stageMs": [
+                21.9599
+              ]
+            },
+            {
+              "seed": 282,
+              "digest": 931630,
+              "milliseconds": 21.7414,
+              "stageMs": [
+                21.7414
+              ]
+            },
+            {
+              "seed": 283,
+              "digest": 636225,
+              "milliseconds": 22.1921,
+              "stageMs": [
+                22.1921
+              ]
+            },
+            {
+              "seed": 284,
+              "digest": 340820,
+              "milliseconds": 21.9817,
+              "stageMs": [
+                21.9817
+              ]
+            },
+            {
+              "seed": 285,
+              "digest": 45415,
+              "milliseconds": 22.2186,
+              "stageMs": [
+                22.2186
+              ]
+            },
+            {
+              "seed": 286,
+              "digest": 750013,
+              "milliseconds": 22.1013,
+              "stageMs": [
+                22.1013
+              ]
+            },
+            {
+              "seed": 287,
+              "digest": 454608,
+              "milliseconds": 21.889,
+              "stageMs": [
+                21.889
+              ]
+            },
+            {
+              "seed": 288,
+              "digest": 159203,
+              "milliseconds": 22.2267,
+              "stageMs": [
+                22.2267
+              ]
+            },
+            {
+              "seed": 289,
+              "digest": 863801,
+              "milliseconds": 22.096,
+              "stageMs": [
+                22.096
+              ]
+            },
+            {
+              "seed": 290,
+              "digest": 568396,
+              "milliseconds": 23.7597,
+              "stageMs": [
+                23.7597
+              ]
+            },
+            {
+              "seed": 291,
+              "digest": 272991,
+              "milliseconds": 22.1323,
+              "stageMs": [
+                22.1323
+              ]
+            },
+            {
+              "seed": 292,
+              "digest": 977589,
+              "milliseconds": 22.3028,
+              "stageMs": [
+                22.3028
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 293,
+          "firstResultMs": 104.80146400000376,
+          "processMs": 522.065299000009,
+          "batches": [
+            {
+              "seed": 293,
+              "digest": 682184,
+              "milliseconds": 75.8161,
+              "stageMs": [
+                75.8161
+              ]
+            },
+            {
+              "seed": 294,
+              "digest": 386779,
+              "milliseconds": 72.5931,
+              "stageMs": [
+                72.5931
+              ]
+            },
+            {
+              "seed": 295,
+              "digest": 91374,
+              "milliseconds": 49.3497,
+              "stageMs": [
+                49.3497
+              ]
+            },
+            {
+              "seed": 296,
+              "digest": 795972,
+              "milliseconds": 22.4182,
+              "stageMs": [
+                22.4182
+              ]
+            },
+            {
+              "seed": 297,
+              "digest": 500567,
+              "milliseconds": 22.3045,
+              "stageMs": [
+                22.3045
+              ]
+            },
+            {
+              "seed": 298,
+              "digest": 205162,
+              "milliseconds": 22.8199,
+              "stageMs": [
+                22.8199
+              ]
+            },
+            {
+              "seed": 299,
+              "digest": 909760,
+              "milliseconds": 22.291,
+              "stageMs": [
+                22.291
+              ]
+            },
+            {
+              "seed": 300,
+              "digest": 614355,
+              "milliseconds": 22.5736,
+              "stageMs": [
+                22.5736
+              ]
+            },
+            {
+              "seed": 301,
+              "digest": 318950,
+              "milliseconds": 22.4115,
+              "stageMs": [
+                22.4115
+              ]
+            },
+            {
+              "seed": 302,
+              "digest": 23545,
+              "milliseconds": 22.2326,
+              "stageMs": [
+                22.2326
+              ]
+            },
+            {
+              "seed": 303,
+              "digest": 728143,
+              "milliseconds": 22.7287,
+              "stageMs": [
+                22.7287
+              ]
+            },
+            {
+              "seed": 304,
+              "digest": 432738,
+              "milliseconds": 22.1753,
+              "stageMs": [
+                22.1753
+              ]
+            },
+            {
+              "seed": 305,
+              "digest": 137333,
+              "milliseconds": 24.0106,
+              "stageMs": [
+                24.0106
+              ]
+            },
+            {
+              "seed": 306,
+              "digest": 841931,
+              "milliseconds": 22.3821,
+              "stageMs": [
+                22.3821
+              ]
+            },
+            {
+              "seed": 307,
+              "digest": 546526,
+              "milliseconds": 22.2915,
+              "stageMs": [
+                22.2915
+              ]
+            },
+            {
+              "seed": 308,
+              "digest": 251121,
+              "milliseconds": 22.3754,
+              "stageMs": [
+                22.3754
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 309,
+          "firstResultMs": 103.68349799999851,
+          "processMs": 520.6706430000049,
+          "batches": [
+            {
+              "seed": 309,
+              "digest": 955719,
+              "milliseconds": 75.5431,
+              "stageMs": [
+                75.5431
+              ]
+            },
+            {
+              "seed": 310,
+              "digest": 660314,
+              "milliseconds": 72.1896,
+              "stageMs": [
+                72.1896
+              ]
+            },
+            {
+              "seed": 311,
+              "digest": 364909,
+              "milliseconds": 50.1787,
+              "stageMs": [
+                50.1787
+              ]
+            },
+            {
+              "seed": 312,
+              "digest": 69504,
+              "milliseconds": 23.7431,
+              "stageMs": [
+                23.7431
+              ]
+            },
+            {
+              "seed": 313,
+              "digest": 774102,
+              "milliseconds": 22.7198,
+              "stageMs": [
+                22.7198
+              ]
+            },
+            {
+              "seed": 314,
+              "digest": 478697,
+              "milliseconds": 22.4443,
+              "stageMs": [
+                22.4443
+              ]
+            },
+            {
+              "seed": 315,
+              "digest": 183292,
+              "milliseconds": 22.5235,
+              "stageMs": [
+                22.5235
+              ]
+            },
+            {
+              "seed": 316,
+              "digest": 887890,
+              "milliseconds": 22.5973,
+              "stageMs": [
+                22.5973
+              ]
+            },
+            {
+              "seed": 317,
+              "digest": 592485,
+              "milliseconds": 22.2021,
+              "stageMs": [
+                22.2021
+              ]
+            },
+            {
+              "seed": 318,
+              "digest": 297080,
+              "milliseconds": 22.4633,
+              "stageMs": [
+                22.4633
+              ]
+            },
+            {
+              "seed": 319,
+              "digest": 1675,
+              "milliseconds": 22.6746,
+              "stageMs": [
+                22.6746
+              ]
+            },
+            {
+              "seed": 320,
+              "digest": 706273,
+              "milliseconds": 22.061,
+              "stageMs": [
+                22.061
+              ]
+            },
+            {
+              "seed": 321,
+              "digest": 410868,
+              "milliseconds": 22.3755,
+              "stageMs": [
+                22.3755
+              ]
+            },
+            {
+              "seed": 322,
+              "digest": 115463,
+              "milliseconds": 22.5248,
+              "stageMs": [
+                22.5248
+              ]
+            },
+            {
+              "seed": 323,
+              "digest": 820061,
+              "milliseconds": 22.2996,
+              "stageMs": [
+                22.2996
+              ]
+            },
+            {
+              "seed": 324,
+              "digest": 524656,
+              "milliseconds": 22.135,
+              "stageMs": [
+                22.135
+              ]
+            }
+          ]
+        }
+      ],
+      "failure": null,
+      "memory": {
+        "size": 4096,
+        "seed": 277,
+        "rounds": 16,
+        "peakRssKiB": 34736
+      }
+    },
+    {
+      "id": "scriptc",
+      "name": "ScriptC → LLVM",
+      "source": "workloads/services/catalog/TypeScript.ts",
+      "sourceSha256": "6bd85e51bed3214b27f0a44b0995d6e5410bdd3635745742d02f99be5a8c9709",
+      "inputSha256": "746ee164c73b3fa7e1a43e843a17522852002c653bc0527a4b8cded1f5525565",
+      "companion": {
+        "source": "workloads/services/catalog/TypeScriptReplay.ts",
+        "sha256": "0ef076a12281ccf683a259bc6d82980af021566f5c69a35a0c028fb09f1d5589"
+      },
+      "clock": "Date.now (1 ms)",
+      "build": {
+        "status": "built",
+        "launch": [
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/scriptc/benchmark"
+        ],
+        "buildMs": 4800.933961000001,
+        "commands": [
+          {
+            "command": [
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/tools/peers/node_modules/scriptc/bin/scriptc.exe",
+              "build",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/Benchmark.ts",
+              "--backend",
+              "llvm",
+              "-o",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/scriptc/benchmark"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {},
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/scriptc/benchmark\n",
+            "stderr": "warning SC6101: 1 function that likely runs often uses untyped values, which runs slower than typed code.\n  hint: add types to compile these statically; see scriptc coverage --explain-dynamic\n\nThe program compiled. Adding types to these functions lets scriptc compile them to faster code.\n",
+            "milliseconds": 4800.933961000001,
+            "firstResultMs": null
+          }
+        ],
+        "files": [
+          {
+            "name": "benchmark",
+            "bytes": 852464
+          }
+        ],
+        "appBytes": 852464
+      },
+      "status": "pass",
+      "firstLaunch": {
+        "size": 128,
+        "seed": 17,
+        "firstResultMs": 4.842033000000811,
+        "processMs": 4.976505999999063,
+        "batches": [
+          {
+            "seed": 17,
+            "digest": 243716,
+            "milliseconds": 1,
+            "stageMs": [
+              1
+            ]
+          }
+        ]
+      },
+      "checks": [
+        {
+          "size": 8,
+          "seed": 17,
+          "firstResultMs": 2.701597999999649,
+          "processMs": 2.8225020000027143,
+          "batches": [
+            {
+              "seed": 17,
+              "digest": 205025,
+              "milliseconds": 0,
+              "stageMs": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "size": 32,
+          "seed": 43,
+          "firstResultMs": 3.2316349999964586,
+          "processMs": 3.35520600000018,
+          "batches": [
+            {
+              "seed": 43,
+              "digest": 957458,
+              "milliseconds": 0,
+              "stageMs": [
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "fresh": {
+        "128": [
+          {
+            "size": 128,
+            "seed": 101,
+            "firstResultMs": 4.438249999999243,
+            "processMs": 4.523002000001725,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 590669,
+                "milliseconds": 1,
+                "stageMs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 102,
+            "firstResultMs": 4.146700999997847,
+            "processMs": 4.2586129999981495,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 559085,
+                "milliseconds": 2,
+                "stageMs": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 103,
+            "firstResultMs": 4.535986000002595,
+            "processMs": 4.6790840000030585,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 527501,
+                "milliseconds": 1,
+                "stageMs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 104,
+            "firstResultMs": 4.559312999997928,
+            "processMs": 4.687935000001744,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 495917,
+                "milliseconds": 2,
+                "stageMs": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 105,
+            "firstResultMs": 4.877973000002385,
+            "processMs": 5.031692000004114,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 464333,
+                "milliseconds": 1,
+                "stageMs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 106,
+            "firstResultMs": 4.4797770000004675,
+            "processMs": 4.6600280000056955,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 432749,
+                "milliseconds": 1,
+                "stageMs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 107,
+            "firstResultMs": 4.633688000001712,
+            "processMs": 4.794744999999239,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 401165,
+                "milliseconds": 2,
+                "stageMs": [
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "1024": [
+          {
+            "size": 1024,
+            "seed": 101,
+            "firstResultMs": 28.977341000005254,
+            "processMs": 29.25760000000446,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 850851,
+                "milliseconds": 24,
+                "stageMs": [
+                  24
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 102,
+            "firstResultMs": 22.378581000004488,
+            "processMs": 22.602190000005066,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 781622,
+                "milliseconds": 17,
+                "stageMs": [
+                  17
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 103,
+            "firstResultMs": 28.567004999997152,
+            "processMs": 28.83321199999773,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 712393,
+                "milliseconds": 23,
+                "stageMs": [
+                  23
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 104,
+            "firstResultMs": 28.33856999999989,
+            "processMs": 28.577281999998377,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 643164,
+                "milliseconds": 22,
+                "stageMs": [
+                  22
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 105,
+            "firstResultMs": 28.948121000001265,
+            "processMs": 29.05754000000161,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 573935,
+                "milliseconds": 23,
+                "stageMs": [
+                  23
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 106,
+            "firstResultMs": 22.609925000004296,
+            "processMs": 22.9030980000025,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 504706,
+                "milliseconds": 18,
+                "stageMs": [
+                  18
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 107,
+            "firstResultMs": 22.367944999998144,
+            "processMs": 22.645175999998173,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 435477,
+                "milliseconds": 17,
+                "stageMs": [
+                  17
+                ]
+              }
+            ]
+          }
+        ],
+        "4096": [
+          {
+            "size": 4096,
+            "seed": 101,
+            "firstResultMs": 95.27775200000178,
+            "processMs": 95.47942200000398,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 399773,
+                "milliseconds": 85,
+                "stageMs": [
+                  85
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 102,
+            "firstResultMs": 101.64512500000274,
+            "processMs": 101.87235299999884,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 104368,
+                "milliseconds": 90,
+                "stageMs": [
+                  90
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 103,
+            "firstResultMs": 95.12373700000171,
+            "processMs": 95.54068800000096,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 808966,
+                "milliseconds": 85,
+                "stageMs": [
+                  85
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 104,
+            "firstResultMs": 101.47552900000301,
+            "processMs": 101.95888299999933,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 513561,
+                "milliseconds": 90,
+                "stageMs": [
+                  90
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 105,
+            "firstResultMs": 96.64542900000379,
+            "processMs": 96.99390300000232,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 218156,
+                "milliseconds": 85,
+                "stageMs": [
+                  85
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 106,
+            "firstResultMs": 96.11154700000043,
+            "processMs": 96.55203100000654,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 922754,
+                "milliseconds": 85,
+                "stageMs": [
+                  85
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 107,
+            "firstResultMs": 95.60944800000289,
+            "processMs": 95.80393300000287,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 627349,
+                "milliseconds": 84,
+                "stageMs": [
+                  84
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reused": [
+        {
+          "size": 4096,
+          "seed": 277,
+          "firstResultMs": 95.54225999999471,
+          "processMs": 1331.5607329999912,
+          "batches": [
+            {
+              "seed": 277,
+              "digest": 408649,
+              "milliseconds": 85,
+              "stageMs": [
+                85
+              ]
+            },
+            {
+              "seed": 278,
+              "digest": 113244,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 279,
+              "digest": 817842,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 280,
+              "digest": 522437,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 281,
+              "digest": 227032,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 282,
+              "digest": 931630,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 283,
+              "digest": 636225,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 284,
+              "digest": 340820,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 285,
+              "digest": 45415,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 286,
+              "digest": 750013,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 287,
+              "digest": 454608,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 288,
+              "digest": 159203,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 289,
+              "digest": 863801,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 290,
+              "digest": 568396,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 291,
+              "digest": 272991,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 292,
+              "digest": 977589,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 293,
+          "firstResultMs": 96.64229099999648,
+          "processMs": 1335.490049,
+          "batches": [
+            {
+              "seed": 293,
+              "digest": 682184,
+              "milliseconds": 85,
+              "stageMs": [
+                85
+              ]
+            },
+            {
+              "seed": 294,
+              "digest": 386779,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 295,
+              "digest": 91374,
+              "milliseconds": 84,
+              "stageMs": [
+                84
+              ]
+            },
+            {
+              "seed": 296,
+              "digest": 795972,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 297,
+              "digest": 500567,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 298,
+              "digest": 205162,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 299,
+              "digest": 909760,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 300,
+              "digest": 614355,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 301,
+              "digest": 318950,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 302,
+              "digest": 23545,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 303,
+              "digest": 728143,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 304,
+              "digest": 432738,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 305,
+              "digest": 137333,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 306,
+              "digest": 841931,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 307,
+              "digest": 546526,
+              "milliseconds": 84,
+              "stageMs": [
+                84
+              ]
+            },
+            {
+              "seed": 308,
+              "digest": 251121,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 309,
+          "firstResultMs": 95.33482300001197,
+          "processMs": 1333.2806560000026,
+          "batches": [
+            {
+              "seed": 309,
+              "digest": 955719,
+              "milliseconds": 84,
+              "stageMs": [
+                84
+              ]
+            },
+            {
+              "seed": 310,
+              "digest": 660314,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 311,
+              "digest": 364909,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 312,
+              "digest": 69504,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 313,
+              "digest": 774102,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 314,
+              "digest": 478697,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 315,
+              "digest": 183292,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 316,
+              "digest": 887890,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 317,
+              "digest": 592485,
+              "milliseconds": 84,
+              "stageMs": [
+                84
+              ]
+            },
+            {
+              "seed": 318,
+              "digest": 297080,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 319,
+              "digest": 1675,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 320,
+              "digest": 706273,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 321,
+              "digest": 410868,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 322,
+              "digest": 115463,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            },
+            {
+              "seed": 323,
+              "digest": 820061,
+              "milliseconds": 83,
+              "stageMs": [
+                83
+              ]
+            },
+            {
+              "seed": 324,
+              "digest": 524656,
+              "milliseconds": 82,
+              "stageMs": [
+                82
+              ]
+            }
+          ]
+        }
+      ],
+      "failure": null,
+      "memory": {
+        "size": 4096,
+        "seed": 277,
+        "rounds": 16,
+        "peakRssKiB": 3604
+      }
+    },
+    {
+      "id": "perry",
+      "name": "Perry → LLVM",
+      "source": "workloads/services/catalog/TypeScript.ts",
+      "sourceSha256": "6bd85e51bed3214b27f0a44b0995d6e5410bdd3635745742d02f99be5a8c9709",
+      "inputSha256": "746ee164c73b3fa7e1a43e843a17522852002c653bc0527a4b8cded1f5525565",
+      "companion": {
+        "source": "workloads/services/catalog/TypeScriptReplay.ts",
+        "sha256": "0ef076a12281ccf683a259bc6d82980af021566f5c69a35a0c028fb09f1d5589"
+      },
+      "clock": "Date.now (1 ms)",
+      "build": {
+        "status": "built",
+        "launch": [
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/perry/benchmark"
+        ],
+        "buildMs": 9358.703610999999,
+        "commands": [
+          {
+            "command": [
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/tools/peers/node_modules/@perryts/perry-linux-x64/bin/perry",
+              "compile",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/Benchmark.ts",
+              "--no-cache",
+              "-o",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/perry/benchmark"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {
+              "PERRY_RUNTIME_DIR": "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/perry/perry-lib"
+            },
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "Collecting modules...\n  Compile package wildcard: expanded to 25 installed package(s)\nFound 1 module(s): 1 native, 0 JavaScript, 0 pruned as unreferenced side-effect-free re-exports\nGenerating code...\nAsset manifest: /home/runner/work/TypeScriptBench/TypeScriptBench/node_modules/.cache/perry/assets.json\nLinking (runtime-only)...\nWrote executable: /home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/perry/benchmark\nBinary size: 7.7MB\n",
+            "stderr": "[perry] codegen: births pre-pass (resident 64 MiB)\n[perry] codegen: births pre-pass done in 0.0s (resident 68 MiB)\n[perry] codegen: whole-program facts (resident 68 MiB)\n[perry] codegen: whole-program facts done in 0.0s (resident 72 MiB)\n[perry] codegen: module options (resident 72 MiB)\n[perry] codegen: module options done in 0.0s (resident 72 MiB)\nperry: in-process LLVM backend active (LLVM 22.1.8)\n[perry] codegen: modules finished 1/1 (100%; 0.0 min elapsed; ETA ~0.0 min)\n",
+            "milliseconds": 9358.703610999999,
+            "firstResultMs": null
+          }
+        ],
+        "files": [
+          {
+            "name": "benchmark",
+            "bytes": 8101048
+          }
+        ],
+        "appBytes": 8101048
+      },
+      "status": "pass",
+      "firstLaunch": {
+        "size": 128,
+        "seed": 17,
+        "firstResultMs": 6.044503999997687,
+        "processMs": 6.450430999997479,
+        "batches": [
+          {
+            "seed": 17,
+            "digest": 243716,
+            "milliseconds": 1,
+            "stageMs": [
+              1
+            ]
+          }
+        ]
+      },
+      "checks": [
+        {
+          "size": 8,
+          "seed": 17,
+          "firstResultMs": 3.685725999996066,
+          "processMs": 4.068438999995124,
+          "batches": [
+            {
+              "seed": 17,
+              "digest": 205025,
+              "milliseconds": 0,
+              "stageMs": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "size": 32,
+          "seed": 43,
+          "firstResultMs": 3.8026869999957853,
+          "processMs": 4.2015469999969355,
+          "batches": [
+            {
+              "seed": 43,
+              "digest": 957458,
+              "milliseconds": 0,
+              "stageMs": [
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "fresh": {
+        "128": [
+          {
+            "size": 128,
+            "seed": 101,
+            "firstResultMs": 5.444120000000112,
+            "processMs": 5.914642000003369,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 590669,
+                "milliseconds": 2,
+                "stageMs": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 102,
+            "firstResultMs": 7.149078000002191,
+            "processMs": 7.2669759999989765,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 559085,
+                "milliseconds": 3,
+                "stageMs": [
+                  3
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 103,
+            "firstResultMs": 5.944352999998955,
+            "processMs": 6.889836999995168,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 527501,
+                "milliseconds": 2,
+                "stageMs": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 104,
+            "firstResultMs": 5.912098000000697,
+            "processMs": 6.321455000004789,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 495917,
+                "milliseconds": 2,
+                "stageMs": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 105,
+            "firstResultMs": 7.76048499999888,
+            "processMs": 8.341511999999057,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 464333,
+                "milliseconds": 2,
+                "stageMs": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 106,
+            "firstResultMs": 7.545371000000159,
+            "processMs": 8.128256999996665,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 432749,
+                "milliseconds": 2,
+                "stageMs": [
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 107,
+            "firstResultMs": 6.389692999997351,
+            "processMs": 7.0134939999989,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 401165,
+                "milliseconds": 2,
+                "stageMs": [
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "1024": [
+          {
+            "size": 1024,
+            "seed": 101,
+            "firstResultMs": 43.95388600000297,
+            "processMs": 44.617245000001276,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 850851,
+                "milliseconds": 35,
+                "stageMs": [
+                  35
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 102,
+            "firstResultMs": 53.593494000000646,
+            "processMs": 54.458449999998265,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 781622,
+                "milliseconds": 44,
+                "stageMs": [
+                  44
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 103,
+            "firstResultMs": 42.68610500000068,
+            "processMs": 43.337798000000475,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 712393,
+                "milliseconds": 33,
+                "stageMs": [
+                  33
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 104,
+            "firstResultMs": 41.75852799999848,
+            "processMs": 42.407563000000664,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 643164,
+                "milliseconds": 34,
+                "stageMs": [
+                  34
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 105,
+            "firstResultMs": 42.5750210000042,
+            "processMs": 43.268496000004234,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 573935,
+                "milliseconds": 35,
+                "stageMs": [
+                  35
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 106,
+            "firstResultMs": 48.31767100000434,
+            "processMs": 48.87882900000113,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 504706,
+                "milliseconds": 39,
+                "stageMs": [
+                  39
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 107,
+            "firstResultMs": 43.44079900000361,
+            "processMs": 43.86795300000085,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 435477,
+                "milliseconds": 34,
+                "stageMs": [
+                  34
+                ]
+              }
+            ]
+          }
+        ],
+        "4096": [
+          {
+            "size": 4096,
+            "seed": 101,
+            "firstResultMs": 187.18650699999853,
+            "processMs": 187.5278330000001,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 399773,
+                "milliseconds": 170,
+                "stageMs": [
+                  170
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 102,
+            "firstResultMs": 187.94195899999613,
+            "processMs": 188.95147399999405,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 104368,
+                "milliseconds": 171,
+                "stageMs": [
+                  171
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 103,
+            "firstResultMs": 187.06194600000163,
+            "processMs": 187.8347980000035,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 808966,
+                "milliseconds": 170,
+                "stageMs": [
+                  170
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 104,
+            "firstResultMs": 191.66831499999535,
+            "processMs": 192.29188799999974,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 513561,
+                "milliseconds": 174,
+                "stageMs": [
+                  174
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 105,
+            "firstResultMs": 186.115718999994,
+            "processMs": 186.99595599999884,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 218156,
+                "milliseconds": 170,
+                "stageMs": [
+                  170
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 106,
+            "firstResultMs": 187.10103600000002,
+            "processMs": 187.72094099999958,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 922754,
+                "milliseconds": 170,
+                "stageMs": [
+                  170
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 107,
+            "firstResultMs": 185.55985099999816,
+            "processMs": 186.24343899999803,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 627349,
+                "milliseconds": 169,
+                "stageMs": [
+                  169
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reused": [
+        {
+          "size": 4096,
+          "seed": 277,
+          "firstResultMs": 200.69359599999734,
+          "processMs": 2713.3024469999946,
+          "batches": [
+            {
+              "seed": 277,
+              "digest": 408649,
+              "milliseconds": 175,
+              "stageMs": [
+                175
+              ]
+            },
+            {
+              "seed": 278,
+              "digest": 113244,
+              "milliseconds": 173,
+              "stageMs": [
+                173
+              ]
+            },
+            {
+              "seed": 279,
+              "digest": 817842,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 280,
+              "digest": 522437,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 281,
+              "digest": 227032,
+              "milliseconds": 168,
+              "stageMs": [
+                168
+              ]
+            },
+            {
+              "seed": 282,
+              "digest": 931630,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 283,
+              "digest": 636225,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 284,
+              "digest": 340820,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 285,
+              "digest": 45415,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 286,
+              "digest": 750013,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 287,
+              "digest": 454608,
+              "milliseconds": 168,
+              "stageMs": [
+                168
+              ]
+            },
+            {
+              "seed": 288,
+              "digest": 159203,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 289,
+              "digest": 863801,
+              "milliseconds": 166,
+              "stageMs": [
+                166
+              ]
+            },
+            {
+              "seed": 290,
+              "digest": 568396,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 291,
+              "digest": 272991,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 292,
+              "digest": 977589,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 293,
+          "firstResultMs": 192.9307839999965,
+          "processMs": 2698.8279949999996,
+          "batches": [
+            {
+              "seed": 293,
+              "digest": 682184,
+              "milliseconds": 169,
+              "stageMs": [
+                169
+              ]
+            },
+            {
+              "seed": 294,
+              "digest": 386779,
+              "milliseconds": 166,
+              "stageMs": [
+                166
+              ]
+            },
+            {
+              "seed": 295,
+              "digest": 91374,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 296,
+              "digest": 795972,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 297,
+              "digest": 500567,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 298,
+              "digest": 205162,
+              "milliseconds": 168,
+              "stageMs": [
+                168
+              ]
+            },
+            {
+              "seed": 299,
+              "digest": 909760,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 300,
+              "digest": 614355,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 301,
+              "digest": 318950,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 302,
+              "digest": 23545,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 303,
+              "digest": 728143,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 304,
+              "digest": 432738,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 305,
+              "digest": 137333,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 306,
+              "digest": 841931,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 307,
+              "digest": 546526,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 308,
+              "digest": 251121,
+              "milliseconds": 166,
+              "stageMs": [
+                166
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 309,
+          "firstResultMs": 185.91364300000714,
+          "processMs": 2686.070583000008,
+          "batches": [
+            {
+              "seed": 309,
+              "digest": 955719,
+              "milliseconds": 169,
+              "stageMs": [
+                169
+              ]
+            },
+            {
+              "seed": 310,
+              "digest": 660314,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 311,
+              "digest": 364909,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 312,
+              "digest": 69504,
+              "milliseconds": 166,
+              "stageMs": [
+                166
+              ]
+            },
+            {
+              "seed": 313,
+              "digest": 774102,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 314,
+              "digest": 478697,
+              "milliseconds": 166,
+              "stageMs": [
+                166
+              ]
+            },
+            {
+              "seed": 315,
+              "digest": 183292,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 316,
+              "digest": 887890,
+              "milliseconds": 166,
+              "stageMs": [
+                166
+              ]
+            },
+            {
+              "seed": 317,
+              "digest": 592485,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 318,
+              "digest": 297080,
+              "milliseconds": 166,
+              "stageMs": [
+                166
+              ]
+            },
+            {
+              "seed": 319,
+              "digest": 1675,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 320,
+              "digest": 706273,
+              "milliseconds": 166,
+              "stageMs": [
+                166
+              ]
+            },
+            {
+              "seed": 321,
+              "digest": 410868,
+              "milliseconds": 166,
+              "stageMs": [
+                166
+              ]
+            },
+            {
+              "seed": 322,
+              "digest": 115463,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 323,
+              "digest": 820061,
+              "milliseconds": 167,
+              "stageMs": [
+                167
+              ]
+            },
+            {
+              "seed": 324,
+              "digest": 524656,
+              "milliseconds": 166,
+              "stageMs": [
+                166
+              ]
+            }
+          ]
+        }
+      ],
+      "failure": null,
+      "memory": {
+        "size": 4096,
+        "seed": 277,
+        "rounds": 16,
+        "peakRssKiB": 24256
+      }
+    },
+    {
+      "id": "gea",
+      "name": "GEA → C++ → Clang/LLVM",
+      "source": "workloads/services/catalog/TypeScript.ts",
+      "sourceSha256": "6bd85e51bed3214b27f0a44b0995d6e5410bdd3635745742d02f99be5a8c9709",
+      "inputSha256": "1564818b7715326d067737fe56c76b88e6d9ad2e897de48f8e9d33cd025994dd",
+      "companion": {
+        "source": "workloads/services/catalog/TypeScriptReplay.ts",
+        "sha256": "0ef076a12281ccf683a259bc6d82980af021566f5c69a35a0c028fb09f1d5589"
+      },
+      "clock": "Date.now (1 ms)",
+      "build": {
+        "status": "built",
+        "launch": [
+          "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/gea/benchmark"
+        ],
+        "buildMs": 34524.960374,
+        "commands": [
+          {
+            "command": [
+              "/opt/hostedtoolcache/node/26.2.0/x64/bin/node",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/tools/peers/node_modules/@geastack/node-compat/scripts/build.mjs",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/CatalogGea.ts",
+              "--globals",
+              "--out",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/gea/cpp",
+              "--exe",
+              "/home/runner/work/TypeScriptBench/TypeScriptBench/dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/gea/benchmark"
+            ],
+            "cwd": "/home/runner/work/TypeScriptBench/TypeScriptBench/",
+            "env": {
+              "CXX": "clang++",
+              "GEA_CXX_EXTRA": "-ffp-contract=off"
+            },
+            "exitCode": 0,
+            "signal": null,
+            "error": null,
+            "timedOut": false,
+            "stdout": "",
+            "stderr": "[geatsc] Fetching machinalayout@0.7.0 source (0e142a193533)\n[geatsc] machinalayout@0.7.0: source unavailable (git failed (128): fatal: could not read Username for 'https://github.com': terminal prompts disabled); using installed JavaScript\n[build] compiling dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/CatalogGea.ts -> dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/gea/cpp\n[build] emitted dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/gea/cpp/benchmark.cpp (10663 lines)\n[build] built dist/run-0e67e1af-e608-4793-88c1-e78b94316d9e/gea/benchmark\n",
+            "milliseconds": 34524.960374,
+            "firstResultMs": null
+          }
+        ],
+        "files": [
+          {
+            "name": "benchmark",
+            "bytes": 930600
+          }
+        ],
+        "appBytes": 930600
+      },
+      "status": "pass",
+      "firstLaunch": {
+        "size": 128,
+        "seed": 17,
+        "firstResultMs": 5.506975000003877,
+        "processMs": 5.940832000000228,
+        "batches": [
+          {
+            "seed": 17,
+            "digest": 243716,
+            "milliseconds": 1,
+            "stageMs": [
+              1
+            ]
+          }
+        ]
+      },
+      "checks": [
+        {
+          "size": 8,
+          "seed": 17,
+          "firstResultMs": 3.340392999998585,
+          "processMs": 3.6164799999969546,
+          "batches": [
+            {
+              "seed": 17,
+              "digest": 205025,
+              "milliseconds": 0,
+              "stageMs": [
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "size": 32,
+          "seed": 43,
+          "firstResultMs": 3.3187269999980344,
+          "processMs": 3.494615999996313,
+          "batches": [
+            {
+              "seed": 43,
+              "digest": 957458,
+              "milliseconds": 0,
+              "stageMs": [
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "fresh": {
+        "128": [
+          {
+            "size": 128,
+            "seed": 101,
+            "firstResultMs": 3.880399000001489,
+            "processMs": 4.067487000000256,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 590669,
+                "milliseconds": 1,
+                "stageMs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 102,
+            "firstResultMs": 4.379527999997663,
+            "processMs": 4.546920000000682,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 559085,
+                "milliseconds": 1,
+                "stageMs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 103,
+            "firstResultMs": 4.797933000001649,
+            "processMs": 4.992809000003035,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 527501,
+                "milliseconds": 1,
+                "stageMs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 104,
+            "firstResultMs": 4.489997999997286,
+            "processMs": 4.8133230000021285,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 495917,
+                "milliseconds": 1,
+                "stageMs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 105,
+            "firstResultMs": 4.48257900000317,
+            "processMs": 4.7566660000011325,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 464333,
+                "milliseconds": 1,
+                "stageMs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 106,
+            "firstResultMs": 4.8244429999977,
+            "processMs": 5.1565669999981765,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 432749,
+                "milliseconds": 1,
+                "stageMs": [
+                  1
+                ]
+              }
+            ]
+          },
+          {
+            "size": 128,
+            "seed": 107,
+            "firstResultMs": 4.626938000001246,
+            "processMs": 4.918910000000324,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 401165,
+                "milliseconds": 2,
+                "stageMs": [
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "1024": [
+          {
+            "size": 1024,
+            "seed": 101,
+            "firstResultMs": 23.74577600000339,
+            "processMs": 23.952046999998856,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 850851,
+                "milliseconds": 19,
+                "stageMs": [
+                  19
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 102,
+            "firstResultMs": 22.8104319999984,
+            "processMs": 23.036220000001776,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 781622,
+                "milliseconds": 19,
+                "stageMs": [
+                  19
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 103,
+            "firstResultMs": 23.061600000000908,
+            "processMs": 23.274210000003222,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 712393,
+                "milliseconds": 19,
+                "stageMs": [
+                  19
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 104,
+            "firstResultMs": 22.917829999998503,
+            "processMs": 23.13221799999883,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 643164,
+                "milliseconds": 19,
+                "stageMs": [
+                  19
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 105,
+            "firstResultMs": 24.614862000002177,
+            "processMs": 24.86772000000201,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 573935,
+                "milliseconds": 21,
+                "stageMs": [
+                  21
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 106,
+            "firstResultMs": 23.502293999998074,
+            "processMs": 23.70837400000164,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 504706,
+                "milliseconds": 20,
+                "stageMs": [
+                  20
+                ]
+              }
+            ]
+          },
+          {
+            "size": 1024,
+            "seed": 107,
+            "firstResultMs": 23.692748000001302,
+            "processMs": 23.89231899999868,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 435477,
+                "milliseconds": 20,
+                "stageMs": [
+                  20
+                ]
+              }
+            ]
+          }
+        ],
+        "4096": [
+          {
+            "size": 4096,
+            "seed": 101,
+            "firstResultMs": 92.5763239999942,
+            "processMs": 92.8313049999997,
+            "batches": [
+              {
+                "seed": 101,
+                "digest": 399773,
+                "milliseconds": 87,
+                "stageMs": [
+                  87
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 102,
+            "firstResultMs": 92.60846799999854,
+            "processMs": 92.77728200000274,
+            "batches": [
+              {
+                "seed": 102,
+                "digest": 104368,
+                "milliseconds": 87,
+                "stageMs": [
+                  87
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 103,
+            "firstResultMs": 92.68816700000025,
+            "processMs": 93.00659399999859,
+            "batches": [
+              {
+                "seed": 103,
+                "digest": 808966,
+                "milliseconds": 87,
+                "stageMs": [
+                  87
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 104,
+            "firstResultMs": 92.83761199999572,
+            "processMs": 92.97462999999698,
+            "batches": [
+              {
+                "seed": 104,
+                "digest": 513561,
+                "milliseconds": 88,
+                "stageMs": [
+                  88
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 105,
+            "firstResultMs": 92.52168199999869,
+            "processMs": 92.75402300000133,
+            "batches": [
+              {
+                "seed": 105,
+                "digest": 218156,
+                "milliseconds": 87,
+                "stageMs": [
+                  87
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 106,
+            "firstResultMs": 92.84183800000028,
+            "processMs": 92.9509029999972,
+            "batches": [
+              {
+                "seed": 106,
+                "digest": 922754,
+                "milliseconds": 88,
+                "stageMs": [
+                  88
+                ]
+              }
+            ]
+          },
+          {
+            "size": 4096,
+            "seed": 107,
+            "firstResultMs": 92.69836999999825,
+            "processMs": 92.80391199999576,
+            "batches": [
+              {
+                "seed": 107,
+                "digest": 627349,
+                "milliseconds": 87,
+                "stageMs": [
+                  87
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reused": [
+        {
+          "size": 4096,
+          "seed": 277,
+          "firstResultMs": 92.7647239999933,
+          "processMs": 1393.2451089999959,
+          "batches": [
+            {
+              "seed": 277,
+              "digest": 408649,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 278,
+              "digest": 113244,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 279,
+              "digest": 817842,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 280,
+              "digest": 522437,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 281,
+              "digest": 227032,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 282,
+              "digest": 931630,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 283,
+              "digest": 636225,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 284,
+              "digest": 340820,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 285,
+              "digest": 45415,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 286,
+              "digest": 750013,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 287,
+              "digest": 454608,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 288,
+              "digest": 159203,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 289,
+              "digest": 863801,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 290,
+              "digest": 568396,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 291,
+              "digest": 272991,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 292,
+              "digest": 977589,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 293,
+          "firstResultMs": 93.11583500000415,
+          "processMs": 1393.7446860000055,
+          "batches": [
+            {
+              "seed": 293,
+              "digest": 682184,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 294,
+              "digest": 386779,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 295,
+              "digest": 91374,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 296,
+              "digest": 795972,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 297,
+              "digest": 500567,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 298,
+              "digest": 205162,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 299,
+              "digest": 909760,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 300,
+              "digest": 614355,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 301,
+              "digest": 318950,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 302,
+              "digest": 23545,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 303,
+              "digest": 728143,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 304,
+              "digest": 432738,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 305,
+              "digest": 137333,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 306,
+              "digest": 841931,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 307,
+              "digest": 546526,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 308,
+              "digest": 251121,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            }
+          ]
+        },
+        {
+          "size": 4096,
+          "seed": 309,
+          "firstResultMs": 92.41628600000695,
+          "processMs": 1389.9190780000063,
+          "batches": [
+            {
+              "seed": 309,
+              "digest": 955719,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 310,
+              "digest": 660314,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 311,
+              "digest": 364909,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 312,
+              "digest": 69504,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 313,
+              "digest": 774102,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 314,
+              "digest": 478697,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 315,
+              "digest": 183292,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 316,
+              "digest": 887890,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 317,
+              "digest": 592485,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 318,
+              "digest": 297080,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 319,
+              "digest": 1675,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 320,
+              "digest": 706273,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 321,
+              "digest": 410868,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            },
+            {
+              "seed": 322,
+              "digest": 115463,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 323,
+              "digest": 820061,
+              "milliseconds": 86,
+              "stageMs": [
+                86
+              ]
+            },
+            {
+              "seed": 324,
+              "digest": 524656,
+              "milliseconds": 87,
+              "stageMs": [
+                87
+              ]
+            }
+          ]
+        }
+      ],
+      "failure": null,
+      "memory": {
+        "size": 4096,
+        "seed": 277,
+        "rounds": 16,
+        "peakRssKiB": 7064
+      }
+    }
+  ]
+}
