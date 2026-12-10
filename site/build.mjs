@@ -76,8 +76,16 @@ function pipelineMetrics(report, result) {
     const duration = milliseconds === 0 ? "&lt;1" : format(milliseconds);
     return `<tr><th scope="row">${escape(name)}</th><td>${duration}</td></tr>`;
   }).join("");
+  const latency = batches[0]?.requestLatency
+    ? `<table><caption>Median request latency across late batches (ms)</caption><tbody>${
+      ["p50", "p95", "p99"].map(percentile => {
+        const duration = median(batches.map(batch => batch.requestLatency[percentile]));
+        return `<tr><th scope="row">${percentile}</th><td>${format(duration)}</td></tr>`;
+      }).join("")
+    }</tbody></table><p>${formatSize(batches[0].requestLatency.requests)} HTTP requests per batch</p>`
+    : "";
   const memory = result.memory ? `<p>Peak process RSS ${format(result.memory.peakRssKiB / 1024)} MiB</p>` : "";
-  return `<table><caption>Late-batch stages (ms)</caption><tbody>${stages}</tbody></table>${memory}`;
+  return `<table><caption>Late-batch stages (ms)</caption><tbody>${stages}</tbody></table>${latency}${memory}`;
 }
 
 function resultCard(report, result, summary, maxima) {
@@ -184,9 +192,9 @@ function compare(workload, reports) {
   };
 }
 
-function renderComparison(comparison, tunedSummary) {
+function renderComparison(comparison, laneIds, tunedSummary) {
   const summary = tunedSummary ?? comparison.summary;
-  const cells = adapters.map(({ id }) => {
+  const cells = laneIds.map(id => {
     if (tunedSummary && !tunedSummary.lanes[id]) {
       return '<td aria-label="No separate variant measured">—</td>';
     }
@@ -261,8 +269,10 @@ async function renderHostedDashboard(directory) {
       Page(escape(`Suite ${workload.suite} · ${workload.name}`), escape(workload.description), links, sections));
   }
 
-  const shortNames = ["TS 7 · Node", "Copeland · Node", "Copeland · RyuJIT", "ScriptC", "Perry", "GEA"];
-  const columns = shortNames.map((name) => `<th scope="col">${escape(name)}</th>`).join("");
+  const shortNames = {
+    "ts7-node": "TS 7 · Node", "copeland-node": "Copeland · Node", "copeland-dotnet": "Copeland · RyuJIT",
+    scriptc: "ScriptC", perry: "Perry", gea: "GEA",
+  };
   const runLinks = [
     link("suite-results.json", "Comparison data"),
     methodology,
@@ -270,12 +280,15 @@ async function renderHostedDashboard(directory) {
   ].join("");
   const note = '<p class="method-note">Each ratio is the median of two comparisons against Node on the same VM. A dash indicates an unmeasured variant, a result below the clock threshold, or a missing baseline. Select a workload to see exact timings, build outcomes, sources and raw samples.</p>';
   for (const suite of suites) {
+    const suiteLanes = new Set(suite.workloads.flatMap(workload => adaptersFor(workload).map(({ id }) => id)));
+    const laneIds = adapters.map(({ id }) => id).filter(id => suiteLanes.has(id));
+    const columns = laneIds.map(id => `<th scope="col">${escape(shortNames[id])}</th>`).join("");
     const rows = suite.workloads.map(({ id }) => {
       const comparison = comparisons.get(id);
       const variants = comparison.tunedSummary
         ? [comparison.tunedSummary, ...comparison.extraSummaries]
         : comparison.extraSummaries;
-      return renderComparison(comparison) + variants.map(summary => renderComparison(comparison, summary)).join("");
+      return renderComparison(comparison, laneIds) + variants.map(summary => renderComparison(comparison, laneIds, summary)).join("");
     }).join("");
     await writeFile(resolve(output, suiteHref(suite.id)),
       Page(escape(`Suite ${suite.id} · ${suite.name}`), escape(suite.description), allSuites + runLinks,

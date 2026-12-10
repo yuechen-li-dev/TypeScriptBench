@@ -28,6 +28,12 @@ const tensorAdapters = [
 ];
 
 export function adaptersFor(workload) {
+  if (workload.serviceHost) {
+    return [
+      { ...adapters[0], inputDialect: "ordinary", build: buildTs7Service },
+      { ...adapters[1], build: buildCopelandService },
+    ];
+  }
   const paired = workload.pairedSummary;
   const pairedAdapters = paired ? [
     { id: paired.lanes["ts7-node"], name: `TS7 ${paired.runtimeLabel} → Node`, dialect: "ordinaryPaired", clock: "performance.now", build: buildTs7 },
@@ -59,6 +65,8 @@ const deusAdapter = {
 export const clang = process.env.CXX || "clang++";
 
 export async function stageWorkload(workload, directory) {
+  if (workload.serviceHost) return stageService(workload, directory);
+
   const ordinary = resolve(directory, "Benchmark.ts");
   const kernel = await readFile(workload.ordinary, "utf8");
   const pipeline = Boolean(workload.pipeline);
@@ -135,6 +143,26 @@ export async function stageWorkload(workload, directory) {
   return { ordinary, ordinaryNode: node.source, ordinaryPaired, ...copelandSources, deusMachina, pipeline, binary, inputSha256, companions };
 }
 
+async function stageService(workload, directory) {
+  const ordinary = resolve(directory, "Benchmark.ts");
+  const serviceHost = workload.serviceHost;
+  const hostBytes = await readFile(serviceHost);
+  const sha256 = createHash("sha256").update(hostBytes).digest("hex");
+  const companion = { path: serviceHost, sha256 };
+  const inputSha256 = {};
+  for (const dialect of ["ordinary", "copeland"]) {
+    const kernel = await readFile(workload[dialect]);
+    inputSha256[dialect] = createHash("sha256").update(kernel).update("\n").update(hostBytes).digest("hex");
+  }
+  await copyFile(workload.ordinary, ordinary);
+  await copyFile(resolve(hosts, "runtime.d.ts"), resolve(directory, "runtime.d.ts"));
+  await copyFile(resolve(hosts, "tsconfig.json"), resolve(directory, "tsconfig.json"));
+  return {
+    ordinary, copeland: workload.copeland, serviceHost, inputSha256,
+    companions: { ordinary: companion, copeland: companion },
+  };
+}
+
 export async function buildAdapter(adapter, runDirectory, input) {
   const output = resolve(runDirectory, adapter.id);
   await mkdir(output);
@@ -148,7 +176,10 @@ export async function buildAdapter(adapter, runDirectory, input) {
   };
 
   try {
-    const artifact = await adapter.build(output, build, input[adapter.inputDialect ?? adapter.dialect], input.pipeline, input.binary);
+    const source = input[adapter.inputDialect ?? adapter.dialect];
+    const artifact = input.serviceHost
+      ? await adapter.build(output, build, source, input.serviceHost)
+      : await adapter.build(output, build, source, input.pipeline, input.binary);
     const files = await Promise.all(artifact.files.map(async (file) => ({
       name: basename(file),
       bytes: (await stat(file)).size,
@@ -185,14 +216,33 @@ async function buildTs7Entry(output, build, source, entry) {
   return { launch: [process.execPath, js], files: [js] };
 }
 
+async function launchService(output, serviceHost, js) {
+  const host = resolve(output, "host.cjs");
+  await copyFile(serviceHost, host);
+  return { launch: [process.execPath, host, js], files: [js, host] };
+}
+
+async function buildTs7Service(output, build, source, serviceHost) {
+  const { files: [js] } = await buildTs7(output, build, source);
+  return launchService(output, serviceHost, js);
+}
+
+async function buildCopelandService(output, build, source, serviceHost) {
+  const js = resolve(output, "benchmark.cjs");
+  await emitCopelandJs(build, source, js, "Create, Dispatch, Upsert");
+  return launchService(output, serviceHost, js);
+}
+
+async function emitCopelandJs(build, source, js, exports) {
+  await build(copeland("compile", source, "--emit", "javascript", "--javascript-profile", "production", "--out", js));
+  // Single-file CLI emission places the exported functions in script scope.
+  await appendFile(js, `\nmodule.exports = { ${exports} };\n`);
+}
+
 async function buildCopelandJs(output, build, copelandSource, pipeline) {
   const js = resolve(output, "benchmark.cjs");
   const host = resolve(output, "host.cjs");
-  await build(copeland("compile", copelandSource, "--emit", "javascript", "--javascript-profile", "production", "--out", js));
-  // Single-file CLI emission places the exported function in script scope.
-  await appendFile(js, pipeline
-    ? "\nmodule.exports = { Parse, Rollup, Rank };\n"
-    : "\nmodule.exports = { Run };\n");
+  await emitCopelandJs(build, copelandSource, js, pipeline ? "Parse, Rollup, Rank" : "Run");
   await copyFile(resolve(hosts, pipeline ? "pipeline-host.cjs" : "host.cjs"), host);
   return { launch: [process.execPath, host], files: [js, host] };
 }

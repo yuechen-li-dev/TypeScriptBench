@@ -13,6 +13,7 @@ import * as npcStateMachine from "../workloads/games/npc-state-machine/fixtures.
 import * as sparse from "../workloads/numerics/csr-matvec/fixtures.mjs";
 import * as fft from "../workloads/numerics/fft/fixtures.mjs";
 import * as newton from "../workloads/numerics/newton/fixtures.mjs";
+import * as service from "../workloads/services/catalog/fixtures.mjs";
 
 export const telemetry = {
   id: "telemetry",
@@ -333,6 +334,32 @@ const numericWorkloads = [
   }),
 ];
 
+function catalogCase(id, name, description, profile, checks) {
+  const directory = resolve(root, "workloads", "services", "catalog");
+  return {
+    id, suite: "05", name, description, checks,
+    unit: "primary requests",
+    sizes: service.sizes,
+    ordinary: resolve(directory, "TypeScript.ts"),
+    copeland: resolve(directory, "Copeland.ts"),
+    serviceHost: resolve(directory, "host.cjs"),
+    expected: (size, seed) => service.expected(size, seed, profile),
+    pipeline: {
+      stages: ["Handle requests", "HTTP transport and client", "Validate and digest"],
+      fixture: size => service.fixture(size, profile),
+    },
+  };
+}
+
+const serviceWorkloads = [
+  catalogCase("catalog-service", "Catalog service · development trace",
+    "Update an in-memory catalog and query its category index over HTTP. The development trace spreads traffic across the catalog.",
+    service.profiles.development, [[8, 17, 624451], [32, 43, 70344]]),
+  catalogCase("catalog-service-heldout", "Catalog service · held-out trace",
+    "Replay the same service with a more concentrated item distribution, fewer updates, and more category queries.",
+    service.profiles.heldOut, [[8, 17, 625151], [32, 43, 622331]]),
+];
+
 export const suites = [
   {
     id: "00",
@@ -363,6 +390,12 @@ export const suites = [
     name: "Numerical algorithms",
     description: "Measure irregular sparse gathers, regular FFT butterflies, and iterative optimization in double precision.",
     workloads: numericWorkloads,
+  },
+  {
+    id: "05",
+    name: "Long-lived Node service",
+    description: "Measure a stateful HTTP catalog across a development trace and a frozen held-out trace.",
+    workloads: serviceWorkloads,
   },
 ];
 

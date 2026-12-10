@@ -12,6 +12,8 @@ declared work sizes and verifies the results before reporting timings.
 
 [**Suite 04**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-04.html) measures sparse matrix–vector multiplication, FFT, and numerical optimization.
 
+**Suite 05** measures a long-lived Node HTTP service on development and held-out request traces.
+
 | Suite 01 workload | Main operation |
 | --- | --- |
 | Integer mix | Bounded recurrence and integer remainder |
@@ -25,7 +27,7 @@ declared work sizes and verifies the results before reporting timings.
 | Record allocation | Object lifetime and property reads over a fixed-size ring |
 | Binary search | Branches and indexed reads during lower-bound searches |
 
-All four ordinary TypeScript lanes compile the same kernel and shared host.
+All four ordinary TypeScript lanes compile the same kernel and equivalent hosts.
 Copeland uses a matching implementation in its own dialect, marked with
 `export type CopelandProfile = "Copeland"`. Both Copeland backends compile
 that same file. Sizes, known-answer cases, and oracle assignments are declared
@@ -114,6 +116,28 @@ separate npm lock. The root npm lock describes the corresponding package
 request for separate install experiments. TypeScript 7's platform-specific optional packages can produce
 different materialized trees between package managers; file and byte counts
 matter in any install comparison.
+
+## Suite 05 · Long-lived Node service
+
+Both lanes use the same Node HTTP server and sequential keep-alive client
+over loopback. The kernels maintain the same in-memory category index for
+catalog updates, removals, lookups, and filtered category pages. A replay ends
+with ordinary requests that restore the initial catalog. The server, socket,
+and index stay live across all 16 batches of a reused trial.
+
+The declared sizes count primary requests. The reported HTTP request count
+also includes reconciliation. Fresh-process time includes catalog bootstrap
+and opening the server. Batch time covers the HTTP replay and verification
+of the response digest. The handler stage covers request JSON decoding,
+validation, dispatch, and response encoding. Per-request latency covers the
+client round trip through receipt of the full response. The detail page shows
+the median of the per-batch p50, p95, and p99 across the late batches.
+
+The independent oracle uses a map and sorts category results on demand.
+The development and held-out generators were committed before writing the
+timed kernels. The held-out trace has a different operation mix and hotter
+item IDs. The two traces are reported separately with their fixture hashes
+and raw timings.
 
 ## Suite 02 · JSONL event rollup
 

@@ -109,7 +109,8 @@ for (const adapter of selected) {
 
 const timing = "(\\d+(?:\\.\\d+)?(?:[Ee][+-]?\\d+)?)";
 const expectedTimings = 1 + (workload.pipeline?.stages.length ?? 0);
-const resultLine = new RegExp(`^RESULT (\\d+)${` ${timing}`.repeat(expectedTimings)}$`);
+const latencyFields = workload.serviceHost ? ` (\\d+)${` ${timing}`.repeat(3)}` : "";
+const resultLine = new RegExp(`^RESULT (\\d+)${` ${timing}`.repeat(expectedTimings)}${latencyFields}$`);
 
 async function sample(result, { size, seed, rounds }, measureMemory = false) {
   const command = [...result.build.launch, ...[size, seed, rounds].map(String)];
@@ -134,7 +135,7 @@ async function sample(result, { size, seed, rounds }, measureMemory = false) {
   }
 
   const values = [];
-  for (const [index, [, digest, elapsed, ...stages]] of batches.entries()) {
+  for (const [index, [, digest, elapsed, ...fields]] of batches.entries()) {
     const batchSeed = seed + index;
     const key = `${size}/${batchSeed}`;
     if (Number(digest) !== expected.get(key)) {
@@ -143,7 +144,7 @@ async function sample(result, { size, seed, rounds }, measureMemory = false) {
       return null;
     }
     const milliseconds = Number(elapsed);
-    const stageMs = stages.map(Number);
+    const stageMs = fields.slice(0, expectedTimings - 1).map(Number);
     const stageTotal = stageMs.reduce((sum, value) => sum + value, 0);
     if (!Number.isFinite(milliseconds) || stageMs.some(value => !Number.isFinite(value))
       || stageMs.length > 0 && Math.abs(milliseconds - stageTotal) > 0.001) {
@@ -151,7 +152,18 @@ async function sample(result, { size, seed, rounds }, measureMemory = false) {
       result.failure = invocation;
       return null;
     }
-    values.push({ seed: batchSeed, digest: Number(digest), milliseconds, ...(stageMs.length ? { stageMs } : {}) });
+    const value = { seed: batchSeed, digest: Number(digest), milliseconds, ...(stageMs.length ? { stageMs } : {}) };
+    if (workload.serviceHost) {
+      const [requests, p50, p95, p99] = fields.slice(expectedTimings - 1).map(Number);
+      if (!Number.isSafeInteger(requests) || requests < size || !Number.isFinite(p99)
+        || p50 <= 0 || p50 > p95 || p95 > p99 || p99 > milliseconds) {
+        result.status = "protocol_error";
+        result.failure = invocation;
+        return null;
+      }
+      value.requestLatency = { requests, p50, p95, p99 };
+    }
+    values.push(value);
   }
   if (measureMemory) {
     const memory = execution.stderr.match(/^BENCH_RSS_KIB (\d+)\r?$/m);
