@@ -116,6 +116,7 @@ async function sample(result, { size, seed, rounds }, measureMemory = false) {
   const command = [...result.build.launch, ...[size, seed, rounds].map(String)];
   const fixture = fixturePaths.get(size);
   if (fixture) command.push(fixture);
+  if (workload.pipeline?.catalogReplays) command.push(String(workload.pipeline.catalogReplays));
   const launch = measureMemory ? ["/usr/bin/time", "-f", "BENCH_RSS_KIB %M", ...command] : command;
   const execution = await execute(launch, { timeout: workload.sampleTimeoutMs ?? 30_000 });
   const invocation = { size, seed, rounds, ...execution };
@@ -243,6 +244,7 @@ await writeFile(output, JSON.stringify({
   workload: {
     id: workload.id, suite: workload.suite, name: workload.name, description: workload.description,
     unit: workload.unit, ...(workload.pipeline ? { stages: workload.pipeline.stages } : {}),
+    ...(workload.pipeline?.catalogReplays ? { replaysPerBatch: workload.pipeline.catalogReplays } : {}),
   },
   ...(fixtures.length ? { fixtures } : {}),
   generatedAt: new Date().toISOString(),

@@ -84,7 +84,7 @@ function pipelineMetrics(report, result) {
       }).join("")
     }</tbody></table><p>${formatSize(batches[0].requestLatency.requests)} HTTP requests per batch</p>`
     : "";
-  const memory = result.memory ? `<p>Peak process RSS ${format(result.memory.peakRssKiB / 1024)} MiB</p>` : "";
+  const memory = result.memory ? `<p>Peak RSS ${format(result.memory.peakRssKiB / 1024)} MiB</p>` : "";
   return `<table><caption>Late-batch stages (ms)</caption><tbody>${stages}</tbody></table>${latency}${memory}`;
 }
 
@@ -146,7 +146,8 @@ function renderReport(report, title) {
     Math.max(...[...summaries.values()].map((row) => row[index].value))) ?? [];
   const cards = report.results.map((row) => resultCard(report, row, summaries.get(row.id), maxima)).join("");
   const sizeLabel = `Sizes (${report.workload.unit}) ${formatSize(firstSize)} fresh · ${formatSize(largest)} late`;
-  return Section(escape(title), escape(`${provenance(report)} · ${sizeLabel}`), cards);
+  const replayLabel = report.workload.replaysPerBatch ? ` · ${report.workload.replaysPerBatch} replays per batch` : "";
+  return Section(escape(title), escape(`${provenance(report)} · ${sizeLabel}${replayLabel}`), cards);
 }
 
 function validateReport(report, path) {
@@ -201,7 +202,8 @@ function renderComparison(comparison, laneIds, tunedSummary) {
     const lane = summary?.lanes[id] ?? id;
     const result = comparison.comparisons.find((item) => item.id === lane);
     if (!result) {
-      throw new Error(`Missing summary lane ${lane} for ${comparison.id}.`);
+      if (summary?.lanes[id]) throw new Error(`Missing summary lane ${lane} for ${comparison.id}.`);
+      return '<td aria-label="Lane unavailable for this workload">—</td>';
     }
     const { observations, speedup } = result;
     if (speedup !== null) {
@@ -249,6 +251,7 @@ async function renderHostedDashboard(directory) {
       }
       if (workload.pipeline) {
         if (JSON.stringify(report.workload.stages) !== JSON.stringify(workload.pipeline.stages)
+          || report.workload.replaysPerBatch !== workload.pipeline.catalogReplays
           || !report.fixtures?.length || JSON.stringify(report.fixtures) !== JSON.stringify(replicas[0].fixtures)
           || report.results.some(row => row.status === "pass" && !(row.memory?.peakRssKiB > 0))) {
           throw new Error(`Missing or inconsistent pipeline evidence for ${workload.id}, replica ${report.replica}.`);

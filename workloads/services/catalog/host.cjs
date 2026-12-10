@@ -1,23 +1,25 @@
+const { spawn } = require("node:child_process");
 const { readFileSync } = require("node:fs");
-const { Agent, createServer, request } = require("node:http");
-const { once } = require("node:events");
+const { Agent, request } = require("node:http");
+const { createInterface } = require("node:readline");
 
-function isBetween(value, min, max) {
-  return Number.isInteger(value) && value >= min && value <= max;
-}
-
-function valid(command, slots, groups) {
-  if (!Array.isArray(command) || command.length !== 5 || !command.every(Number.isInteger)) return false;
-  const [op, a, b, c, d] = command;
-  if (op === 3) {
-    return isBetween(a, 0, groups - 1) && isBetween(b, 0, slots - 1)
-      && isBetween(c, 0, 31) && isBetween(d, 1, 12);
-  }
-  if (!isBetween(a, 0, slots - 1)) return false;
-  if (op === 0) {
-    return isBetween(b, 0, groups - 1) && isBetween(c, 0, 31) && isBetween(d, 1, 1000);
-  }
-  return op === 1 || op === 2;
+function ready(server) {
+  const lines = createInterface({ input: server.stdout });
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Catalog server did not announce its port")), 10_000);
+    server.once("error", reject);
+    server.once("close", (code, signal) => {
+      clearTimeout(timer);
+      reject(new Error(`Catalog server stopped (exit ${code}, signal ${signal})`));
+    });
+    lines.on("line", line => {
+      const match = /^PORT (\d+)$/.exec(line);
+      if (match) {
+        clearTimeout(timer);
+        resolve(Number(match[1]));
+      }
+    });
+  });
 }
 
 function post(port, agent, command) {
@@ -36,11 +38,20 @@ function post(port, agent, command) {
       let body = "";
       incoming.on("data", chunk => { body += chunk; });
       incoming.on("end", () => {
-        if (incoming.statusCode === 200) resolve(body);
-        else reject(new Error(`HTTP ${incoming.statusCode}: ${body}`));
+        if (incoming.statusCode !== 200) {
+          reject(new Error(`HTTP ${incoming.statusCode}: ${body}`));
+          return;
+        }
+        const handlerMs = Number(incoming.headers["x-bench-handler-ms"]);
+        if (!Number.isFinite(handlerMs) || handlerMs < 0) {
+          reject(new Error("Invalid server timing header"));
+          return;
+        }
+        resolve({ body, handlerMs });
       });
     });
     outgoing.on("error", reject);
+    outgoing.setTimeout(5_000, () => outgoing.destroy(new Error("Catalog request timed out")));
     outgoing.end(input);
   });
 }
@@ -59,49 +70,27 @@ function digestReplies(replies, seed) {
 }
 
 async function main() {
-  const [modulePath, size, seed, rounds, fixture] = process.argv.slice(2);
-  const { Create, Dispatch, Upsert } = require(modulePath);
-  const { slots, groups, initial, requests } = JSON.parse(readFileSync(fixture, "utf8"));
+  const [runtime, entry, kernel, size, seed, rounds, fixture] = process.argv.slice(2);
+  const { requests } = JSON.parse(readFileSync(fixture, "utf8"));
   if (requests.length < Number(size)) throw new Error("Incomplete trace");
-  const catalog = Create(slots, groups);
-  for (const item of initial) Upsert(catalog, ...item);
 
-  let handlerMs = 0;
-  const server = createServer(async (incoming, response) => {
-    if (incoming.method !== "POST" || incoming.url !== "/catalog") {
-      response.writeHead(404).end();
-      return;
-    }
-    try {
-      const chunks = [];
-      for await (const chunk of incoming) chunks.push(chunk);
-      const start = performance.now();
-      const command = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-      if (!valid(command, slots, groups)) {
-        response.writeHead(400).end();
-        return;
-      }
-      const body = JSON.stringify(Dispatch(catalog, ...command));
-      handlerMs += performance.now() - start;
-      response.writeHead(200, { "content-type": "application/json" }).end(body);
-    } catch (error) {
-      response.writeHead(error instanceof SyntaxError ? 400 : 500).end(error.message);
-    }
-  });
+  const args = kernel ? [entry, fixture, kernel] : [entry, fixture];
+  const server = spawn(runtime, args, { stdio: ["ignore", "pipe", "inherit"], windowsHide: true });
+  const closed = new Promise(resolve => server.once("close", resolve));
   const agent = new Agent({ keepAlive: true, maxSockets: 1 });
   try {
-    server.listen(0, "127.0.0.1");
-    await once(server, "listening");
-    const { port } = server.address();
+    const port = await ready(server);
     for (let round = 0; round < Number(rounds); round += 1) {
-      handlerMs = 0;
+      let handlerMs = 0;
       const replies = [];
       const latency = [];
       const start = performance.now();
       for (const command of requests) {
         const sent = performance.now();
-        replies.push(await post(port, agent, command));
+        const reply = await post(port, agent, command);
         latency.push(performance.now() - sent);
+        handlerMs += reply.handlerMs;
+        replies.push(reply.body);
       }
       const replayEnd = performance.now();
       const digest = digestReplies(replies, Number(seed) + round);
@@ -116,7 +105,8 @@ async function main() {
     }
   } finally {
     agent.destroy();
-    server.close();
+    server.kill();
+    await closed;
   }
 }
 

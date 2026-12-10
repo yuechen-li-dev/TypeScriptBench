@@ -12,7 +12,7 @@ declared work sizes and verifies the results before reporting timings.
 
 [**Suite 04**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-04.html) measures sparse matrix–vector multiplication, FFT, and numerical optimization.
 
-**Suite 05** measures a long-lived Node HTTP service on development and held-out request traces.
+**Suite 05** measures a long-lived catalog service over HTTP and in-process on development and held-out request traces.
 
 | Suite 01 workload | Main operation |
 | --- | --- |
@@ -117,21 +117,33 @@ request for separate install experiments. TypeScript 7's platform-specific optio
 different materialized trees between package managers; file and byte counts
 matter in any install comparison.
 
-## Suite 05 · Long-lived Node service
+## Suite 05 · Long-lived catalog service
 
-Both lanes use the same Node HTTP server and sequential keep-alive client
-over loopback. The kernels maintain the same in-memory category index for
-catalog updates, removals, lookups, and filtered category pages. A replay ends
-with ordinary requests that restore the initial catalog. The server, socket,
-and index stay live across all 16 batches of a reused trial.
+The kernels maintain the same in-memory category index for catalog updates,
+removals, lookups, and filtered category pages. Each trace ends with ordinary
+requests that restore the initial catalog. The index stays live across all 16
+batches of a reused trial.
 
-The declared sizes count primary requests. The reported HTTP request count
-also includes reconciliation. Fresh-process time includes catalog bootstrap
-and opening the server. Batch time covers the HTTP replay and verification
-of the response digest. The handler stage covers request JSON decoding,
-validation, dispatch, and response encoding. Per-request latency covers the
-client round trip through receipt of the full response. The detail page shows
-the median of the per-batch p50, p95, and p99 across the late batches.
+The HTTP workloads use one sequential keep-alive client over loopback. It
+launches a separate server process for every lane. Both JavaScript lanes use
+the same [Node host](workloads/services/catalog/server.cjs). The generated
+C# kernel runs in an [ASP.NET Core host](workloads/services/catalog/Server.cs).
+Fresh-process time includes client and server startup and catalog bootstrap.
+Batch time covers the HTTP replay and response verification. The handler
+stage covers request JSON decoding, validation, dispatch, and response
+encoding. Request latency covers the round trip through receipt of the full
+response. The detail page shows the median of the per-batch p50, p95, and p99
+across the late batches. Peak RSS is the maximum for a single process.
+
+The in-process workloads give all six lanes the same catalog kernel contract.
+Each batch replays the trace 64 times, including digesting the replies on
+every replay. This keeps the batch above the resolution of the native clocks
+and leaves the catalog resident. The binary encoding contains the same
+bootstrap and commands as the HTTP fixture. File loading and catalog bootstrap
+are included in first-result time. In-process batch timing starts at dispatch.
+Declared sizes count primary requests per trace. Both forms also execute the
+reconciliation requests. The GEA host loads the binary with the compatibility
+runtime's asynchronous file API and enters the same timed TypeScript replay.
 
 The independent oracle uses a map and sorts category results on demand.
 The development and held-out generators were committed before writing the

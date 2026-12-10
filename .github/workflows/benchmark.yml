@@ -51,9 +51,9 @@ jobs:
           - group: newton
             cases: newton
           - group: service
-            cases: catalog-service
+            cases: catalog-service catalog-service-replay
           - group: service-heldout
-            cases: catalog-service-heldout
+            cases: catalog-service-heldout catalog-service-heldout-replay
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
@@ -62,7 +62,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-benchmark
       - name: Prepare native toolchains
-        if: ${{ matrix.group != 'service' && matrix.group != 'service-heldout' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang lld libuv1-dev libssl-dev zlib1g-dev pkg-config time

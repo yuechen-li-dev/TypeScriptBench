@@ -32,6 +32,8 @@ export function adaptersFor(workload) {
     return [
       { ...adapters[0], inputDialect: "ordinary", build: buildTs7Service },
       { ...adapters[1], build: buildCopelandService },
+      { ...adapters[2], name: "Copeland TS → ASP.NET Core → .NET 10 RyuJIT",
+        inputDialect: "copelandHttpClr", clock: "performance.now + Stopwatch", build: buildCopelandHttpClr },
     ];
   }
   const paired = workload.pairedSummary;
@@ -46,7 +48,9 @@ export function adaptersFor(workload) {
     { id: tuned.lanes["copeland-dotnet"], name: `Copeland ${tuned.runtimeLabel} → C# → .NET 10 RyuJIT`, dialect: "copelandTuned", clock: "Stopwatch", build: buildCopelandClr },
   ] : [];
   return [
-    ...adapters,
+    ...adapters.map(adapter => workload.pipeline?.catalogReplays && adapter.id === "gea"
+      ? { ...adapter, inputDialect: "ordinaryGea" }
+      : adapter),
     ...(workload.deusMachina ? [deusAdapter] : []),
     ...(workload.copelandTensor ? tensorAdapters : []),
     ...tunedAdapters,
@@ -68,11 +72,24 @@ export async function stageWorkload(workload, directory) {
   if (workload.serviceHost) return stageService(workload, directory);
 
   const ordinary = resolve(directory, "Benchmark.ts");
-  const kernel = await readFile(workload.ordinary, "utf8");
+  let kernel = await readFile(workload.ordinary, "utf8");
   const pipeline = Boolean(workload.pipeline);
   const binary = workload.pipeline?.binary === true;
-  const host = await readFile(resolve(hosts, pipeline ? "pipeline-ordinary.ts" : "ordinary.ts"), "utf8");
-  const loader = pipeline ? await readFile(resolve(hosts, binary ? "pipeline-read-binary.ts" : "pipeline-read-text.ts"), "utf8") : "";
+  const catalogReplay = Boolean(workload.pipeline?.catalogReplays);
+  const defaultHost = pipeline ? "pipeline-ordinary.ts" : "ordinary.ts";
+  const hostName = catalogReplay ? "catalog-replay-ordinary.ts" : defaultHost;
+  const host = await readFile(resolve(hosts, hostName), "utf8");
+  let loader = pipeline ? await readFile(resolve(hosts, binary ? "pipeline-read-binary.ts" : "pipeline-read-text.ts"), "utf8") : "";
+  if (catalogReplay) loader += "\nReplayCatalogBatches(ReadBenchmarkInput(process.argv[5]));\n";
+  const companions = {};
+  if (workload.ordinaryCompanion) {
+    const bytes = await readFile(workload.ordinaryCompanion);
+    kernel += "\n" + bytes.toString("utf8");
+    companions.ordinary = {
+      path: workload.ordinaryCompanion,
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+    };
+  }
   const input = kernel + "\n" + host + (pipeline ? "\n" + loader : "");
   await writeFile(ordinary, input);
   await copyFile(resolve(hosts, pipeline ? "pipeline-runtime.d.ts" : "runtime.d.ts"), resolve(directory, "runtime.d.ts"));
@@ -84,7 +101,14 @@ export async function stageWorkload(workload, directory) {
     copelandPaired: workload.copelandPaired,
   };
   const inputSha256 = { ordinary: createHash("sha256").update(input).digest("hex") };
-  const companions = {};
+  let ordinaryGea;
+  if (catalogReplay) {
+    ordinaryGea = resolve(directory, "CatalogGea.ts");
+    const geaLoader = await readFile(resolve(hosts, "catalog-replay-gea.ts"), "utf8");
+    const geaSource = kernel + "\n" + host + "\n" + geaLoader;
+    await writeFile(ordinaryGea, geaSource);
+    inputSha256.ordinaryGea = createHash("sha256").update(geaSource).digest("hex");
+  }
   const companionFiles = new Map();
   for (const [dialect, source] of Object.entries(copelandSources)) {
     if (!source) continue;
@@ -140,7 +164,10 @@ export async function stageWorkload(workload, directory) {
     }));
     inputSha256.deusMachina = createHash("sha256").update(combined).digest("hex");
   }
-  return { ordinary, ordinaryNode: node.source, ordinaryPaired, ...copelandSources, deusMachina, pipeline, binary, inputSha256, companions };
+  return {
+    ordinary, ordinaryNode: node.source, ordinaryPaired, ordinaryGea, ...copelandSources, deusMachina,
+    pipeline, binary, catalogReplay, inputSha256, companions,
+  };
 }
 
 async function stageService(workload, directory) {
@@ -149,16 +176,23 @@ async function stageService(workload, directory) {
   const hostBytes = await readFile(serviceHost);
   const sha256 = createHash("sha256").update(hostBytes).digest("hex");
   const companion = { path: serviceHost, sha256 };
+  const nodeServer = await readFile(resolve(dirname(serviceHost), "server.cjs"));
+  const aspnetServer = await readFile(resolve(dirname(serviceHost), "Server.cs"));
+  const aspnetProject = await readFile(resolve(dirname(serviceHost), "Server.csproj"));
   const inputSha256 = {};
   for (const dialect of ["ordinary", "copeland"]) {
     const kernel = await readFile(workload[dialect]);
-    inputSha256[dialect] = createHash("sha256").update(kernel).update("\n").update(hostBytes).digest("hex");
+    const hash = createHash("sha256").update(kernel).update("\n").update(hostBytes).update("\n");
+    inputSha256[dialect] = hash.copy().update(nodeServer).digest("hex");
+    if (dialect === "copeland") {
+      inputSha256.copelandHttpClr = hash.update(aspnetServer).update("\n").update(aspnetProject).digest("hex");
+    }
   }
   await copyFile(workload.ordinary, ordinary);
   await copyFile(resolve(hosts, "runtime.d.ts"), resolve(directory, "runtime.d.ts"));
   await copyFile(resolve(hosts, "tsconfig.json"), resolve(directory, "tsconfig.json"));
   return {
-    ordinary, copeland: workload.copeland, serviceHost, inputSha256,
+    ordinary, copeland: workload.copeland, copelandHttpClr: workload.copeland, serviceHost, inputSha256,
     companions: { ordinary: companion, copeland: companion },
   };
 }
@@ -177,9 +211,7 @@ export async function buildAdapter(adapter, runDirectory, input) {
 
   try {
     const source = input[adapter.inputDialect ?? adapter.dialect];
-    const artifact = input.serviceHost
-      ? await adapter.build(output, build, source, input.serviceHost)
-      : await adapter.build(output, build, source, input.pipeline, input.binary);
+    const artifact = await adapter.build(output, build, source, input);
     const files = await Promise.all(artifact.files.map(async (file) => ({
       name: basename(file),
       bytes: (await stat(file)).size,
@@ -216,21 +248,35 @@ async function buildTs7Entry(output, build, source, entry) {
   return { launch: [process.execPath, js], files: [js] };
 }
 
-async function launchService(output, serviceHost, js) {
+async function launchService(output, serviceHost, serverCommand, files) {
   const host = resolve(output, "host.cjs");
   await copyFile(serviceHost, host);
-  return { launch: [process.execPath, host, js], files: [js, host] };
+  return { launch: [process.execPath, host, ...serverCommand], files: [host, ...files] };
 }
 
-async function buildTs7Service(output, build, source, serviceHost) {
+async function launchNodeService(output, serviceHost, js) {
+  const server = resolve(output, "server.cjs");
+  await copyFile(resolve(dirname(serviceHost), "server.cjs"), server);
+  return launchService(output, serviceHost, [process.execPath, server, js], [js, server]);
+}
+
+async function buildTs7Service(output, build, source, { serviceHost }) {
   const { files: [js] } = await buildTs7(output, build, source);
-  return launchService(output, serviceHost, js);
+  return launchNodeService(output, serviceHost, js);
 }
 
-async function buildCopelandService(output, build, source, serviceHost) {
+async function buildCopelandService(output, build, source, { serviceHost }) {
   const js = resolve(output, "benchmark.cjs");
   await emitCopelandJs(build, source, js, "Create, Dispatch, Upsert");
-  return launchService(output, serviceHost, js);
+  return launchNodeService(output, serviceHost, js);
+}
+
+async function buildCopelandHttpClr(output, build, source, { serviceHost }) {
+  const directory = dirname(serviceHost);
+  const { launch, files } = await publishCopelandClr(
+    output, build, source, resolve(directory, "Server.csproj"), resolve(directory, "Server.cs"),
+  );
+  return launchService(output, serviceHost, [...launch, ""], files);
 }
 
 async function emitCopelandJs(build, source, js, exports) {
@@ -239,23 +285,34 @@ async function emitCopelandJs(build, source, js, exports) {
   await appendFile(js, `\nmodule.exports = { ${exports} };\n`);
 }
 
-async function buildCopelandJs(output, build, copelandSource, pipeline) {
+async function buildCopelandJs(output, build, copelandSource, { pipeline, catalogReplay }) {
   const js = resolve(output, "benchmark.cjs");
   const host = resolve(output, "host.cjs");
-  await emitCopelandJs(build, copelandSource, js, pipeline ? "Parse, Rollup, Rank" : "Run");
-  await copyFile(resolve(hosts, pipeline ? "pipeline-host.cjs" : "host.cjs"), host);
+  const defaultExports = pipeline ? "Parse, Rollup, Rank" : "Run";
+  const defaultHost = pipeline ? "pipeline-host.cjs" : "host.cjs";
+  const exports = catalogReplay ? "LoadCatalogReplay, RunCatalogReplay" : defaultExports;
+  const hostName = catalogReplay ? "catalog-replay.cjs" : defaultHost;
+  await emitCopelandJs(build, copelandSource, js, exports);
+  await copyFile(resolve(hosts, hostName), host);
   return { launch: [process.execPath, host], files: [js, host] };
 }
 
-async function buildCopelandClr(output, build, copelandSource, pipeline, binary) {
+async function buildCopelandClr(output, build, copelandSource, { pipeline, binary, catalogReplay }) {
+  const defaultHost = pipeline ? "Pipeline.cs" : "Program.cs";
+  const hostName = catalogReplay ? "CatalogReplay.cs" : defaultHost;
+  const publishFlags = binary ? ["-p:DefineConstants=BENCH_BINARY"] : [];
+  return publishCopelandClr(output, build, copelandSource,
+    resolve(hosts, "Benchmark.csproj"), resolve(hosts, hostName), publishFlags);
+}
+
+async function publishCopelandClr(output, build, source, projectTemplate, host, publishFlags = []) {
   const project = resolve(output, "Benchmark.csproj");
   const generated = resolve(output, "Benchmark.g.cs");
   const published = resolve(output, "publish");
-  await copyFile(resolve(hosts, "Benchmark.csproj"), project);
-  await copyFile(resolve(hosts, pipeline ? "Pipeline.cs" : "Program.cs"), resolve(output, "Program.cs"));
-  await build(copeland("compile", copelandSource, "--emit", "csharp", "--out", generated));
+  await copyFile(projectTemplate, project);
+  await copyFile(host, resolve(output, "Program.cs"));
+  await build(copeland("compile", source, "--emit", "csharp", "--out", generated));
   await build(["dotnet", "restore", project, "--nologo"]);
-  const publishFlags = binary ? ["-p:DefineConstants=BENCH_BINARY"] : [];
   await build(["dotnet", "publish", project, "--no-restore", "--configuration", "Release", "--output", published, "--nologo", ...publishFlags]);
   const files = (await readdir(published))
     .filter((name) => !name.endsWith(".pdb"))

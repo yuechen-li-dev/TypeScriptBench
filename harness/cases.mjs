@@ -351,13 +351,43 @@ function catalogCase(id, name, description, profile, checks) {
   };
 }
 
+function catalogReplayCase(http, profile) {
+  const directory = resolve(root, "workloads", "services", "catalog");
+  const catalogReplays = 64;
+  return {
+    id: http.id + "-replay",
+    suite: http.suite,
+    name: http.name.replace("HTTP service", "in-process replay"),
+    description: "Run the same catalog and request trace in-process, with the index resident across batches.",
+    checks: http.checks.map(([size, seed, digest]) => [size, seed, service.repeatedDigest(digest, catalogReplays)]),
+    unit: http.unit,
+    sizes: http.sizes,
+    ordinary: http.ordinary,
+    copeland: http.copeland,
+    ordinaryCompanion: resolve(directory, "TypeScriptReplay.ts"),
+    copelandCompanion: resolve(directory, "CopelandReplay.ts"),
+    expected: (size, seed) => service.repeatedDigest(http.expected(size, seed), catalogReplays),
+    pipeline: {
+      stages: ["Dispatch and digest replies"],
+      binary: true,
+      catalogReplays,
+      fixture: size => service.replayFixture(size, profile),
+    },
+  };
+}
+
 const serviceWorkloads = [
-  catalogCase("catalog-service", "Catalog service · development trace",
+  catalogCase("catalog-service", "Catalog HTTP service · development trace",
     "Update an in-memory catalog and query its category index over HTTP. The development trace spreads traffic across the catalog.",
     service.profiles.development, [[8, 17, 624451], [32, 43, 70344]]),
-  catalogCase("catalog-service-heldout", "Catalog service · held-out trace",
+  catalogCase("catalog-service-heldout", "Catalog HTTP service · held-out trace",
     "Replay the same service with a more concentrated item distribution, fewer updates, and more category queries.",
     service.profiles.heldOut, [[8, 17, 625151], [32, 43, 622331]]),
+];
+
+const catalogReplays = [
+  catalogReplayCase(serviceWorkloads[0], service.profiles.development),
+  catalogReplayCase(serviceWorkloads[1], service.profiles.heldOut),
 ];
 
 export const suites = [
@@ -393,9 +423,9 @@ export const suites = [
   },
   {
     id: "05",
-    name: "Long-lived Node service",
-    description: "Measure a stateful HTTP catalog across a development trace and a frozen held-out trace.",
-    workloads: serviceWorkloads,
+    name: "Long-lived catalog service",
+    description: "Measure the catalog over Node HTTP and replay the same development and held-out traces in-process across compilers.",
+    workloads: [...serviceWorkloads, ...catalogReplays],
   },
 ];
 

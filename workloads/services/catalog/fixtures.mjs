@@ -51,6 +51,25 @@ export function fixture(size, profile) {
   return JSON.stringify(makeTrace(size, profile));
 }
 
+export function replayFixture(size, profile) {
+  const { slots, groups, initial, requests } = makeTrace(size, profile);
+  // Each field is an unsigned little-endian 16-bit value.
+  const words = [slots, groups, initial.length, ...initial.flat(), ...requests.flat()];
+  const bytes = Buffer.alloc(words.length * 2);
+  for (let index = 0; index < words.length; index += 1) {
+    bytes.writeUInt16LE(words[index], index * 2);
+  }
+  return bytes;
+}
+
+export function repeatedDigest(digest, repeats) {
+  let witness = 0;
+  for (let cycle = 0; cycle < repeats; cycle += 1) {
+    witness = (witness * 131 + digest) % 1_000_003;
+  }
+  return witness;
+}
+
 export function expected(size, seed, profile) {
   const { initial, requests } = makeTrace(size, profile);
   const catalog = new Map(initial.map(item => [item[0], item]));
