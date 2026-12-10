@@ -1,102 +1,31 @@
-name: TypeScriptBench
+name: CSR multiply experiment
 
 on:
-  pull_request:
   push:
-    branches: [main, 'codex/**']
-  workflow_dispatch:
+    branches: [codex/csr-multiply-probes]
 
 permissions:
   contents: read
 
 jobs:
   measure:
-    name: VM ${{ matrix.replica }} · ${{ matrix.group }}
+    name: CSR multiply · VM ${{ matrix.replica }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        replica: [1, 2]
-        group: [startup, numeric, allocation, lookup, pipelines, binary, graph, index, ray, tessellation, msdf, npc, sparse, fft, newton]
-        include:
-          - group: startup
-            cases: telemetry integer-mix fibonacci
-          - group: numeric
-            cases: sieve mandelbrot matrix-multiply
-          - group: allocation
-            cases: insertion-sort string-build closure-call
-          - group: lookup
-            cases: record-allocation binary-search
-          - group: pipelines
-            cases: jsonl-rollup
-          - group: binary
-            cases: binary-telemetry
-          - group: graph
-            cases: dependency-graph
-          - group: index
-            cases: text-index
-          - group: ray
-            cases: ray-query
-          - group: tessellation
-            cases: tessellation
-          - group: msdf
-            cases: msdf
-          - group: npc
-            cases: npc-state-machine
-          - group: sparse
-            cases: csr-matvec
-          - group: fft
-            cases: fft
-          - group: newton
-            cases: newton
+        replica: [1, 2, 3, 4, 5, 6]
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
-      BENCH_REPLICA: ${{ matrix.replica }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-benchmark
-      - name: Prepare native toolchains
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang lld libuv1-dev libssl-dev zlib1g-dev pkg-config time
-          npm ci --prefix tools/peers --ignore-scripts --no-audit --no-fund
-          npm rebuild --prefix tools/peers scriptc
-      - name: Measure workloads sequentially
-        env:
-          CASES: ${{ matrix.cases }}
-        run: |
-          status=0
-          for id in $CASES; do
-            BENCH_CASE="$id" BENCH_OUTPUT="dist/reports/$id.json" tspack run benchmark || status=1
-          done
-          exit "$status"
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
-        with:
-          name: results-${{ matrix.group }}-vm-${{ matrix.replica }}
-          path: dist/reports/
-          if-no-files-found: error
-
-  dashboard:
-    runs-on: ubuntu-24.04
-    needs: measure
-    if: ${{ !cancelled() }}
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-benchmark
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: results-*
-          path: dist/hosted
-      - name: Render the complete series
-        env:
-          BENCH_REPORTS: dist/hosted
-        run: tspack run dashboard
+      - name: Compare scalar loops and authored tiles
+        run: node tools/csr-multiply/run.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: typescriptbench-linux-x64
-          path: dist/site/
+          name: csr-multiply-vm-${{ matrix.replica }}
+          path: dist/csr-multiply/
           if-no-files-found: error
