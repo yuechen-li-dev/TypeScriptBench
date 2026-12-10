@@ -14,7 +14,7 @@ const peerRoot = resolve(root, "tools", "peers");
 const executable = process.platform === "win32" ? "benchmark.exe" : "benchmark";
 
 export const adapters = [
-  { id: "ts7-node", name: "TypeScript 7 → Node", dialect: "ordinary", clock: "Date.now (1 ms)", build: buildTs7 },
+  { id: "ts7-node", name: "TypeScript 7 → Node", dialect: "ordinary", inputDialect: "ordinaryNode", clock: "performance.now", build: buildTs7 },
   { id: "copeland-node", name: "Copeland TS → JS → Node", dialect: "copeland", clock: "performance.now", build: buildCopelandJs },
   { id: "copeland-dotnet", name: "Copeland TS → C# → .NET 10 RyuJIT", dialect: "copeland", clock: "Stopwatch", build: buildCopelandClr },
   { id: "scriptc", name: "ScriptC → LLVM", dialect: "ordinary", clock: "Date.now (1 ms)", build: buildScriptc },
@@ -30,7 +30,7 @@ const tensorAdapters = [
 export function adaptersFor(workload) {
   const paired = workload.pairedSummary;
   const pairedAdapters = paired ? [
-    { id: paired.lanes["ts7-node"], name: `TS7 ${paired.runtimeLabel} → Node`, dialect: "ordinaryPaired", clock: "Date.now (1 ms)", build: buildTs7 },
+    { id: paired.lanes["ts7-node"], name: `TS7 ${paired.runtimeLabel} → Node`, dialect: "ordinaryPaired", clock: "performance.now", build: buildTs7 },
     { id: paired.lanes["copeland-node"], name: `Copeland ${paired.runtimeLabel} → JS → Node`, dialect: "copelandPaired", clock: "performance.now", build: buildCopelandJs },
     { id: paired.lanes["copeland-dotnet"], name: `Copeland ${paired.runtimeLabel} → C# → .NET 10 RyuJIT`, dialect: "copelandPaired", clock: "Stopwatch", build: buildCopelandClr },
   ] : [];
@@ -52,7 +52,7 @@ const deusAdapter = {
   id: "deusmachina-node",
   name: "TypeScript 7 + DeusMachina → Node",
   dialect: "deusMachina",
-  clock: "Date.now (1 ms)",
+  clock: "performance.now",
   build: (output, build, source) => buildTs7Entry(output, build, source, "Benchmark.mjs"),
 };
 
@@ -96,17 +96,24 @@ export async function stageWorkload(workload, directory) {
     inputSha256[dialect] = createHash("sha256").update(combined).digest("hex");
     companions[dialect] = { path, sha256 };
   }
-  let ordinaryPaired;
-  if (workload.ordinaryPaired) {
-    const moduleDirectory = resolve(directory, "paired");
+  const nodeHost = host.replaceAll("Date.now()", "performance.now()");
+  async function stageNode(directoryName, kernelSource) {
+    const moduleDirectory = resolve(directory, directoryName);
     await mkdir(moduleDirectory);
-    ordinaryPaired = resolve(moduleDirectory, "Benchmark.ts");
-    const pairedKernel = await readFile(workload.ordinaryPaired, "utf8");
-    const pairedInput = pairedKernel + "\n" + host + (pipeline ? "\n" + loader : "");
-    await writeFile(ordinaryPaired, pairedInput);
+    const source = resolve(moduleDirectory, "Benchmark.ts");
+    const combined = kernelSource + "\n" + nodeHost + (pipeline ? "\n" + loader : "");
+    await writeFile(source, combined);
     await copyFile(resolve(directory, "runtime.d.ts"), resolve(moduleDirectory, "runtime.d.ts"));
     await copyFile(resolve(directory, "tsconfig.json"), resolve(moduleDirectory, "tsconfig.json"));
-    inputSha256.ordinaryPaired = createHash("sha256").update(pairedInput).digest("hex");
+    return { source, sha256: createHash("sha256").update(combined).digest("hex") };
+  }
+  const node = await stageNode("node", kernel);
+  inputSha256.ordinaryNode = node.sha256;
+  let ordinaryPaired;
+  if (workload.ordinaryPaired) {
+    const paired = await stageNode("paired", await readFile(workload.ordinaryPaired, "utf8"));
+    ordinaryPaired = paired.source;
+    inputSha256.ordinaryPaired = paired.sha256;
   }
   let deusMachina;
   if (workload.deusMachina) {
@@ -115,7 +122,7 @@ export async function stageWorkload(workload, directory) {
     deusMachina = resolve(moduleDirectory, "Benchmark.mts");
     const source = await readFile(workload.deusMachina, "utf8");
     const nodeLoader = await readFile(resolve(hosts, "pipeline-read-binary-node.mts"), "utf8");
-    const combined = source + "\n" + host + "\n" + nodeLoader;
+    const combined = source + "\n" + nodeHost + "\n" + nodeLoader;
     await writeFile(deusMachina, combined);
     await copyFile(resolve(hosts, "node-fs-runtime.d.ts"), resolve(moduleDirectory, "node-fs-runtime.d.ts"));
     await writeFile(resolve(moduleDirectory, "tsconfig.json"), JSON.stringify({
@@ -125,7 +132,7 @@ export async function stageWorkload(workload, directory) {
     }));
     inputSha256.deusMachina = createHash("sha256").update(combined).digest("hex");
   }
-  return { ordinary, ordinaryPaired, ...copelandSources, deusMachina, pipeline, binary, inputSha256, companions };
+  return { ordinary, ordinaryNode: node.source, ordinaryPaired, ...copelandSources, deusMachina, pipeline, binary, inputSha256, companions };
 }
 
 export async function buildAdapter(adapter, runDirectory, input) {
@@ -141,7 +148,7 @@ export async function buildAdapter(adapter, runDirectory, input) {
   };
 
   try {
-    const artifact = await adapter.build(output, build, input[adapter.dialect], input.pipeline, input.binary);
+    const artifact = await adapter.build(output, build, input[adapter.inputDialect ?? adapter.dialect], input.pipeline, input.binary);
     const files = await Promise.all(artifact.files.map(async (file) => ({
       name: basename(file),
       bytes: (await stat(file)).size,

@@ -88,7 +88,7 @@ for (const adapter of selected) {
     name: adapter.name,
     source: relative(root, source).replaceAll("\\", "/"),
     sourceSha256,
-    inputSha256: input.inputSha256[adapter.dialect] ?? sourceSha256,
+    inputSha256: input.inputSha256[adapter.inputDialect ?? adapter.dialect] ?? sourceSha256,
     ...(companion ? {
       companion: {
         source: relative(root, companion.path).replaceAll("\\", "/"),

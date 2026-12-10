@@ -94,10 +94,10 @@ workload. To rebuild that dashboard, collect the
   dashboard shows the first process's full trace.
 - **VM replication.** Run all contenders for a workload sequentially on one
   VM and rotate their order. Repeat on a fresh VM. The suite table shows the
-  median of the two ratios to Node measured on those VMs. Ordinary
-  TypeScript uses the shared millisecond `Date.now()` clock; a ratio is
-  withheld when either millisecond-clock median is below 2 ms.
-  Copeland uses each runtime's monotonic high-resolution timer.
+  median of the two ratios to Node measured on those VMs. All Node lanes
+  use `performance.now()` for stages and batches. Native peer hosts use
+  `Date.now()` and ratios are withheld below 2 ms with that clock.
+  Copeland on .NET uses the monotonic Stopwatch timer.
 - **Build and size.** Time the actual Go `tsc` process, Copeland emission,
   and the necessary native link or framework-dependent Release publish.
   The .NET build pipeline includes restore. Toolchain installation and
