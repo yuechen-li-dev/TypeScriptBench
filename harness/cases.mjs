@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { root } from "./paths.mjs";
 import { expectedDigest } from "./oracle.mjs";
@@ -334,6 +335,14 @@ const catalogReplays = [
 // workloads have no Copeland implementation yet (ordinaryOnly).
 function idiomatic(id, name, description, unit, sizes, checks, expected) {
   const directory = resolve(root, "workloads", "idiomatic", id);
+  const copeland = resolve(directory, "Copeland.ts");
+  if (existsSync(copeland)) {
+    return {
+      id, suite: "06", name, description, unit, sizes, checks, expected,
+      ordinary: resolve(directory, "TypeScript.ts"),
+      copeland,
+    };
+  }
   return {
     id, suite: "06", name, description, unit, sizes, checks, expected,
     ordinary: resolve(directory, "TypeScript.ts"),

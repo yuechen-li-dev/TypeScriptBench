@@ -43,7 +43,7 @@ declared work sizes and verifies the results before reporting timings.
 
 **Suite 05** measures a long-lived catalog service over HTTP and in-process on development and held-out request traces.
 
-[**Suite 06**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-06.html) measures idiomatic TypeScript: virtual dispatch, allocation churn, closures and array methods, Map and Set, regular expressions, and JSON. It runs TypeScript 7 and the three native compilers only; see [Suite 06](#suite-06--idiomatic-typescript).
+[**Suite 06**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-06.html) measures idiomatic TypeScript: virtual dispatch, allocation churn, closures and array methods, Map and Set, regular expressions, and JSON. It runs TypeScript 7, the three native compilers, and Copeland where Copeland can express the workload; see [Suite 06](#suite-06--idiomatic-typescript).
 
 | Suite 01 workload | Main operation |
 | --- | --- |
@@ -345,9 +345,22 @@ replace ahead of time.
 | JSON orders | `JSON.stringify` and `JSON.parse` of nested records, `filter`/`forEach`/`reduce`, a `Map` rollup |
 | Higher-order pipeline | Closures returning closures, `reduce`-composed functions, `Array.from`, `map`/`filter`/`flatMap`/`sort` |
 
-Only TypeScript 7, ScriptC, Perry and GEA run this suite. There is no Copeland
-lane yet, and its results are summarized separately from the headline
-findings. The [idiomatic oracle](workloads/idiomatic/oracle.mjs) computes every
+TypeScript 7, ScriptC, Perry and GEA run every workload. Copeland runs only
+the workloads it can express so far, and these are adapted ports rather than
+mechanical ones, so [check-ports.mjs](tools/check-ports.mjs) does not cover
+them:
+
+- **AST interpreter**: Copeland has no inheritance or instance methods, so the
+  node classes become one recursive payload enum and `evaluate` becomes one
+  exhaustive `match`. `Random` becomes a one-element state array, and the
+  modulus is inlined because Copeland has no module-level constants.
+- **Binary trees**: Copeland rejects recursive records, so a node with nullable
+  children becomes `enum TreeNode { Empty, Node(left, right) }`. The leaf test
+  mirrors the TypeScript null check.
+
+Word frequency, JSON orders, and the closure pipeline need Map/Set, regex,
+JSON, sorting, and array methods, which Copeland does not have yet. Suite 06
+results are summarized separately from the headline findings. The [idiomatic oracle](workloads/idiomatic/oracle.mjs) computes every
 digest with a different method from the timed source (tagged arrays instead
 of classes, the closed form for tree node counts, word indices instead of a
 regex and a `Map`, plain loops instead of array methods). Sizes are set so

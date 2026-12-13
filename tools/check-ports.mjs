@@ -227,7 +227,9 @@ const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split
 if (isMain) {
   const verbose = process.argv.includes("--verbose");
   let failures = 0;
-  const ported = workloads.filter(workload => workload.copeland);
+  // Suite 06 sources are idiomatic TypeScript (class hierarchies, nullable references) with no
+  // mechanical Copeland equivalent; their Copeland versions are adaptations, described in the README.
+  const ported = workloads.filter(workload => workload.copeland && workload.suite !== "06");
   for (const workload of ported) {
     const { problems, details } = checkWorkload(workload);
     const source = relative(root, workload.copeland);

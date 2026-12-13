@@ -280,25 +280,26 @@ function abstract() {
     "The suite has a second purpose. We develop Copeland, a TypeScript dialect that compiles to JavaScript and to C# on .NET, and we use "
       + "this benchmark to find and fix its performance problems on both backends. That makes us an interested party, so the setup is "
       + "built to be checked: every toolchain version is pinned, every result is verified against an independent reference before it is "
-      + "timed, each Copeland port is mechanically checked against its TypeScript source, and anyone can fork the repository and rerun it.",
+      + "timed, each Copeland port in suites 00 to 05 is mechanically checked against its TypeScript source, and anyone can fork the repository and rerun it.",
     "The workloads are deliberately ordinary: sorting, parsing, hashing, matrix math, a small HTTP service. "
       + "All speeds are relative to TypeScript 7 on Node, which is 1.00×.",
     "Suite 06 is written the way most TypeScript is written: class hierarchies with virtual calls, short-lived objects, "
       + "closures and array methods, Map and Set, regular expressions, and JSON. It measures TypeScript 7 and the three native "
-      + "compilers only, has no Copeland lane yet, and is summarized separately from the findings for suites 00 to 05.",
+      + "compilers on every workload and Copeland only where Copeland can express it, and is summarized separately from the "
+      + "findings for suites 00 to 05.",
   ];
   const body = paragraphs.map(paragraph => `<p>${escape(paragraph)}</p>`).join("");
   return Panel("What this benchmark tests", "", `<div class="abstract">${body}</div>`);
 }
 
-const idiomaticLanes = mainLanes.filter(({ id }) => !id.startsWith("copeland"));
+const idiomaticLanes = mainLanes.filter(({ id }) => !id.startsWith("copeland-native"));
 
-function findings(comparisons, lanes, title, introText) {
+function findings(comparisons, lanes, title, introText, notRunReason) {
   const items = [];
   const rows = [];
   for (const lane of lanes) {
     const summary = summarizeLane(lane.id, comparisons);
-    const sentence = laneFinding(lane, summary, comparisons.length);
+    const sentence = laneFinding(lane, summary, comparisons.length, notRunReason);
     if (sentence === null) {
       continue;
     }
@@ -531,11 +532,12 @@ async function renderHostedDashboard(directory) {
       escape(suite.description), `${count} ${count === 1 ? "workload" : "workloads"}`);
   }).join("");
   const algorithmIntro = "<p>Where a faster algorithm exists, it is written in both dialects, so the comparison stays like for like.</p>";
-  const core = all.filter(({ ordinaryOnly }) => !ordinaryOnly);
-  const idiomatic = all.filter(({ ordinaryOnly }) => ordinaryOnly);
+  const core = all.filter(({ suite }) => suite !== "06");
+  const idiomatic = all.filter(({ suite }) => suite === "06");
   const idiomaticFindings = idiomatic.length === 0 ? "" : findings(idiomatic, idiomaticLanes,
     "Findings · Idiomatic TypeScript",
-    "Suite 06 only. Generated from this run's data. Copeland does not run these workloads yet.");
+    "Suite 06 only. Generated from this run's data. Copeland runs only the workloads it can express so far, as adapted ports.",
+    "that it cannot express yet");
   const front = abstract()
     + findings(core, mainLanes, "Findings",
       "Suites 00 to 05. Generated from this run's data each time the dashboard is built.")

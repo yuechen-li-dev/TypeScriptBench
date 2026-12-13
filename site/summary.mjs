@@ -104,7 +104,7 @@ function failureText(summary) {
 }
 
 // One factual sentence per lane, generated from its summary.
-export function laneFinding(lane, summary, totalWorkloads) {
+export function laneFinding(lane, summary, totalWorkloads, notRunReason = "that need a Node HTTP server") {
   if (summary.attempted === 0) {
     return null;
   }
@@ -119,7 +119,7 @@ export function laneFinding(lane, summary, totalWorkloads) {
   }
   const notRun = totalWorkloads - summary.attempted;
   if (notRun > 0 && !lane.id.includes("native")) {
-    sentence += ` It does not run the ${plural(notRun, "workload", "workloads")} that need a Node HTTP server.`;
+    sentence += ` It does not run the ${plural(notRun, "workload", "workloads")} ${notRunReason}.`;
   }
   return sentence;
 }
