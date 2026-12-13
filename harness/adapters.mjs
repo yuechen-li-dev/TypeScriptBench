@@ -68,6 +68,9 @@ export function adaptersFor(workload) {
         inputDialect: "copelandHttpClr", clock: "performance.now + Stopwatch", build: buildCopelandHttpClr },
     ];
   }
+  if (workload.ordinaryOnly) {
+    return adapters.filter(({ dialect }) => dialect === "ordinary");
+  }
   return [
     ...adapters.map(adapter => workload.pipeline && adapter.id === "gea"
       ? { ...adapter, inputDialect: "ordinaryGea" }

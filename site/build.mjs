@@ -181,6 +181,7 @@ function compare(workload, reports) {
     name: workload.name,
     native: workload.native ? { label: workload.native.label } : null,
     algorithm: workload.algorithm ? { label: workload.algorithm.label } : null,
+    ordinaryOnly: workload.ordinaryOnly === true,
     comparisons,
   };
 }
@@ -209,7 +210,9 @@ function ratioCell(comparison, laneId, missingLabel) {
 function workloadRow(comparison) {
   const cells = mainLanes.map(({ id }) => {
     let missing = "Not run for this workload";
-    if (id.includes("native")) {
+    if (comparison.ordinaryOnly && id.startsWith("copeland")) {
+      missing = "No Copeland implementation yet";
+    } else if (id.includes("native")) {
       missing = "No Copeland-native implementation";
     }
     return ratioCell(comparison, id, missing);
@@ -280,15 +283,20 @@ function abstract() {
       + "timed, each Copeland port is mechanically checked against its TypeScript source, and anyone can fork the repository and rerun it.",
     "The workloads are deliberately ordinary: sorting, parsing, hashing, matrix math, a small HTTP service. "
       + "All speeds are relative to TypeScript 7 on Node, which is 1.00×.",
+    "Suite 06 is written the way most TypeScript is written: class hierarchies with virtual calls, short-lived objects, "
+      + "closures and array methods, Map and Set, regular expressions, and JSON. It measures TypeScript 7 and the three native "
+      + "compilers only, has no Copeland lane yet, and is summarized separately from the findings for suites 00 to 05.",
   ];
   const body = paragraphs.map(paragraph => `<p>${escape(paragraph)}</p>`).join("");
   return Panel("What this benchmark tests", "", `<div class="abstract">${body}</div>`);
 }
 
-function findings(comparisons) {
+const idiomaticLanes = mainLanes.filter(({ id }) => !id.startsWith("copeland"));
+
+function findings(comparisons, lanes, title, introText) {
   const items = [];
   const rows = [];
-  for (const lane of mainLanes) {
+  for (const lane of lanes) {
     const summary = summarizeLane(lane.id, comparisons);
     const sentence = laneFinding(lane, summary, comparisons.length);
     if (sentence === null) {
@@ -307,8 +315,8 @@ function findings(comparisons) {
   const table = DataTable("Lane summary",
     "Computed from this run. Medians and counts cover workloads with correct results on both VMs.",
     head, rows.join(""));
-  const intro = "<p>Generated from this run's data each time the dashboard is built.</p>";
-  return Panel("Findings", intro, `<ul class="findings">${items.join("")}</ul>${table}`);
+  const intro = `<p>${escape(introText)}</p>`;
+  return Panel(title, intro, `<ul class="findings">${items.join("")}</ul>${table}`);
 }
 
 function formatBytes(bytes) {
@@ -523,8 +531,15 @@ async function renderHostedDashboard(directory) {
       escape(suite.description), `${count} ${count === 1 ? "workload" : "workloads"}`);
   }).join("");
   const algorithmIntro = "<p>Where a faster algorithm exists, it is written in both dialects, so the comparison stays like for like.</p>";
+  const core = all.filter(({ ordinaryOnly }) => !ordinaryOnly);
+  const idiomatic = all.filter(({ ordinaryOnly }) => ordinaryOnly);
+  const idiomaticFindings = idiomatic.length === 0 ? "" : findings(idiomatic, idiomaticLanes,
+    "Findings · Idiomatic TypeScript",
+    "Suite 06 only. Generated from this run's data. Copeland does not run these workloads yet.");
   const front = abstract()
-    + findings(all)
+    + findings(core, mainLanes, "Findings",
+      "Suites 00 to 05. Generated from this run's data each time the dashboard is built.")
+    + idiomaticFindings
     + Panel("All workloads", "", mainTable(all, true) + legend)
     + Panel("Same improved algorithm in both dialects", algorithmIntro, algorithmTable(all))
     + coldStart(reports)
@@ -535,11 +550,13 @@ async function renderHostedDashboard(directory) {
     Page("How fast are the TypeScript-to-native compilers, really?",
       "TypeScript 7 on Node, Copeland to JavaScript and .NET, and three compilers that turn TypeScript into native code, on the same ordinary workloads.",
       runLinks, front));
-  const laneSummaries = mainLanes.map(lane => summarizeLane(lane.id, all));
+  const laneSummaries = mainLanes.map(lane => summarizeLane(lane.id, core));
+  const idiomaticSummaries = idiomaticLanes.map(lane => summarizeLane(lane.id, idiomatic));
   await writeFile(resolve(output, "suite-results.json"), JSON.stringify({
     schemaVersion: 3, run: machine.githubRun, revision: machine.commit, copeland: versions.copeland,
     lanes: { main: mainLanes, algorithm: algorithmLanes },
     laneSummaries,
+    idiomaticSummaries,
     comparisons: all,
   }, null, 2) + "\n");
 }

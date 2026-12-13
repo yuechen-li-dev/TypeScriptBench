@@ -14,6 +14,7 @@ import * as sparse from "../workloads/numerics/csr-matvec/fixtures.mjs";
 import * as fft from "../workloads/numerics/fft/fixtures.mjs";
 import * as newton from "../workloads/numerics/newton/fixtures.mjs";
 import * as service from "../workloads/services/catalog/fixtures.mjs";
+import * as idiomaticOracle from "../workloads/idiomatic/oracle.mjs";
 
 export const telemetry = {
   id: "telemetry",
@@ -328,6 +329,36 @@ const catalogReplays = [
   catalogReplayCase(serviceWorkloads[1], service.profiles.heldOut),
 ];
 
+// Suite 06 measures idiomatic TypeScript: classes and dynamic dispatch, allocation churn, Map and Set,
+// regular expressions, JSON, and closures. It runs TypeScript 7 and the native compilers only; these
+// workloads have no Copeland implementation yet (ordinaryOnly).
+function idiomatic(id, name, description, unit, sizes, checks, expected) {
+  const directory = resolve(root, "workloads", "idiomatic", id);
+  return {
+    id, suite: "06", name, description, unit, sizes, checks, expected,
+    ordinary: resolve(directory, "TypeScript.ts"),
+    ordinaryOnly: true,
+  };
+}
+
+const idiomaticWorkloads = [
+  idiomatic("ast-interpreter", "AST interpreter",
+    "Build an expression tree from six node classes and evaluate it repeatedly through virtual evaluate methods.",
+    "evaluations", [1024, 4096, 16384], [[0, 1, 0], [1, 7, 64733], [37, 42, 531656]], idiomaticOracle.astInterpreter),
+  idiomatic("binary-trees", "Binary trees",
+    "Allocate and walk many short-lived binary trees next to one long-lived tree.",
+    "maximum depth", [10, 12, 14], [[4, 0, 15407], [5, 3, 33698], [6, 11, 297438]], idiomaticOracle.binaryTrees),
+  idiomatic("word-frequency", "Word frequency",
+    "Build a text, tokenize it with a regular expression, count words with a Map, collect distinct bigrams with a Set, and rank the top words.",
+    "words", [512, 8192, 131072], [[0, 1, 0], [1, 7, 573428], [50, 42, 146916]], idiomaticOracle.wordFrequency),
+  idiomatic("json-orders", "JSON order report",
+    "Serialize order records to JSON, parse them back, total paid orders with filter, reduce and a Map, and serialize a ranked report.",
+    "orders", [64, 1024, 16384], [[0, 1, 907565], [1, 7, 879731], [20, 42, 116086]], idiomaticOracle.jsonOrders),
+  idiomatic("higher-order", "Closures and array methods",
+    "Generate values from a stateful closure, transform them through composed closures and map, filter, flatMap, reduce and sort.",
+    "values", [8192, 32768, 131072], [[0, 1, 0], [1, 7, 148276], [300, 42, 734976]], idiomaticOracle.higherOrder),
+];
+
 export const suites = [
   {
     id: "00",
@@ -364,6 +395,12 @@ export const suites = [
     name: "Long-lived catalog service",
     description: "Measure the catalog over Node HTTP and replay the same development and held-out traces in-process across compilers.",
     workloads: [...serviceWorkloads, ...catalogReplays],
+  },
+  {
+    id: "06",
+    name: "Idiomatic TypeScript",
+    description: "Measure classes and dynamic dispatch, allocation churn, Map and Set, regular expressions, JSON, and closures, the way TypeScript is usually written.",
+    workloads: idiomaticWorkloads,
   },
 ];
 

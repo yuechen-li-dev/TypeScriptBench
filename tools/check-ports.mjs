@@ -227,7 +227,8 @@ const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split
 if (isMain) {
   const verbose = process.argv.includes("--verbose");
   let failures = 0;
-  for (const workload of workloads) {
+  const ported = workloads.filter(workload => workload.copeland);
+  for (const workload of ported) {
     const { problems, details } = checkWorkload(workload);
     const source = relative(root, workload.copeland);
     if (problems.length === 0) {
@@ -245,7 +246,7 @@ if (isMain) {
       }
     }
   }
-  console.log(`\n${workloads.length - failures} of ${workloads.length} Copeland ports match their TypeScript source.`);
+  console.log(`\n${ported.length - failures} of ${ported.length} Copeland ports match their TypeScript source.`);
   if (failures > 0) {
     process.exitCode = 1;
   }

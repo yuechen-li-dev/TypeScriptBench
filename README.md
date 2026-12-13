@@ -43,6 +43,8 @@ declared work sizes and verifies the results before reporting timings.
 
 **Suite 05** measures a long-lived catalog service over HTTP and in-process on development and held-out request traces.
 
+[**Suite 06**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-06.html) measures idiomatic TypeScript: virtual dispatch, allocation churn, closures and array methods, Map and Set, regular expressions, and JSON. It runs TypeScript 7 and the three native compilers only; see [Suite 06](#suite-06--idiomatic-typescript).
+
 | Suite 01 workload | Main operation |
 | --- | --- |
 | Integer mix | Bounded recurrence and integer remainder |
@@ -76,7 +78,7 @@ independently of the timed executables.
 Each workload has up to three kinds of implementation. Both Copeland backends
 compile the same Copeland file for each kind.
 
-- **Copeland ported** (`Copeland.ts`, every workload) is the TypeScript source
+- **Copeland ported** (`Copeland.ts`, every workload in suites 00 to 05) is the TypeScript source
   with only the changes the Copeland dialect forces: `number` becomes `int` or
   `float`, `switch` and ternaries become `if`/`else`, interfaces become records,
   growable arrays become `MutableArray` or `MutableList`, string methods become
@@ -325,3 +327,29 @@ BENCH_CASE=csr-matvec tspack run benchmark
 BENCH_CASE=fft tspack run benchmark
 BENCH_CASE=newton tspack run benchmark
 ```
+
+## Suite 06 · Idiomatic TypeScript
+
+Suites 00 to 05 are written so that a mechanical Copeland port exists, which
+keeps them close to the code shapes AOT compilers handle best: dense numeric
+arrays, plain loops, monomorphic records. Suite 06 is the other half of the
+claim. Its sources are written the way application TypeScript is usually
+written, and they exercise the parts of V8 that a native compiler has to
+replace ahead of time.
+
+| Workload | What it stresses |
+| --- | --- |
+| AST interpreter | A class hierarchy of eight expression nodes; megamorphic `evaluate` calls, the inline-cache case |
+| Binary trees | Millions of short-lived class instances; generational GC under allocation churn |
+| Word frequency | `join`, `toLowerCase`, a global regex `match`, `Map` counts, a `Set` of bigrams, sort with a comparator |
+| JSON orders | `JSON.stringify` and `JSON.parse` of nested records, `filter`/`forEach`/`reduce`, a `Map` rollup |
+| Higher-order pipeline | Closures returning closures, `reduce`-composed functions, `Array.from`, `map`/`filter`/`flatMap`/`sort` |
+
+Only TypeScript 7, ScriptC, Perry and GEA run this suite. There is no Copeland
+lane yet, and its results are summarized separately from the headline
+findings. The [idiomatic oracle](workloads/idiomatic/oracle.mjs) computes every
+digest with a different method from the timed source (tagged arrays instead
+of classes, the closed form for tree node counts, word indices instead of a
+regex and a `Map`, plain loops instead of array methods). Sizes are set so
+the largest TypeScript 7 late batch takes roughly 20 to 60 ms.
+
