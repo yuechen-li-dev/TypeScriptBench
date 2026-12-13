@@ -2,6 +2,35 @@
 
 [Browse benchmark suites](https://yuechen-li-dev.github.io/TypeScriptBench/)
 
+## What this benchmark tests
+
+Several projects now compile TypeScript ahead of time to native code: ScriptC
+and Perry through LLVM, GEA through C++ and Clang. The implied promise is that
+native code beats a JavaScript engine. We test that promise against the obvious
+baseline: the same TypeScript compiled by TypeScript 7 and run on Node's V8.
+
+V8 is not an interpreter that LLVM can simply outrun. It specializes code for
+the types it observes, speeds up property access with inline caches, allocates
+in a generational heap, and ships heavily optimized builtins. A compiler that
+drops the JIT has to do that work itself, ahead of time, without seeing the
+program run. Our hypothesis is that emitting native code does not, by itself,
+make TypeScript faster than V8.
+
+The suite has a second purpose. We develop
+[Copeland](https://github.com/yuechen-li-dev/Copeland), a TypeScript dialect
+that compiles to JavaScript and to C# on .NET, and we use this benchmark to find
+and fix its performance problems on both backends. That makes us an interested
+party, so the setup is built to be checked: every toolchain version is pinned,
+every result is verified against an independent reference before it is timed,
+each Copeland port is mechanically checked against its TypeScript source, and
+anyone can fork the repository and rerun it.
+
+The workloads are deliberately ordinary: sorting, parsing, hashing, matrix
+math, a small HTTP service. All speeds are relative to TypeScript 7 on Node,
+which is 1.00×.
+
+## Suites
+
 [**Suite 00**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-00.html) is the telemetry sanity check. It verifies the compiler, result
 protocol, and reporting path with a deterministic sensor aggregation workload.
 [**Suite 01**](https://yuechen-li-dev.github.io/TypeScriptBench/suite-01.html) contains ten classic microbenchmarks. Each fixture uses three

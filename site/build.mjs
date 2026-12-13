@@ -264,6 +264,27 @@ function algorithmTable(comparisons) {
     head, members.map(algorithmRow).join(""));
 }
 
+// The human-facing statement of what the benchmark investigates. It is fixed text, not run data.
+function abstract() {
+  const paragraphs = [
+    "Several projects now compile TypeScript ahead of time to native code: ScriptC and Perry through LLVM, GEA through C++ and Clang. "
+      + "The implied promise is that native code beats a JavaScript engine. We test that promise against the obvious baseline: "
+      + "the same TypeScript compiled by TypeScript 7 and run on Node's V8.",
+    "V8 is not an interpreter that LLVM can simply outrun. It specializes code for the types it observes, speeds up property access "
+      + "with inline caches, allocates in a generational heap, and ships heavily optimized builtins. A compiler that drops the JIT has to "
+      + "do that work itself, ahead of time, without seeing the program run. Our hypothesis is that emitting native code does not, "
+      + "by itself, make TypeScript faster than V8.",
+    "The suite has a second purpose. We develop Copeland, a TypeScript dialect that compiles to JavaScript and to C# on .NET, and we use "
+      + "this benchmark to find and fix its performance problems on both backends. That makes us an interested party, so the setup is "
+      + "built to be checked: every toolchain version is pinned, every result is verified against an independent reference before it is "
+      + "timed, each Copeland port is mechanically checked against its TypeScript source, and anyone can fork the repository and rerun it.",
+    "The workloads are deliberately ordinary: sorting, parsing, hashing, matrix math, a small HTTP service. "
+      + "All speeds are relative to TypeScript 7 on Node, which is 1.00×.",
+  ];
+  const body = paragraphs.map(paragraph => `<p>${escape(paragraph)}</p>`).join("");
+  return Panel("What this benchmark tests", "", `<div class="abstract">${body}</div>`);
+}
+
 function findings(comparisons) {
   const items = [];
   const rows = [];
@@ -286,9 +307,7 @@ function findings(comparisons) {
   const table = DataTable("Lane summary",
     "Computed from this run. Medians and counts cover workloads with correct results on both VMs.",
     head, rows.join(""));
-  const intro = `<p>Every workload is ordinary code: loops over arrays, string scanning, records, a small HTTP service. `
-    + `Each result is checked against an independent reference implementation before it is timed. `
-    + `These statements are generated from this run's data.</p>`;
+  const intro = "<p>Generated from this run's data each time the dashboard is built.</p>";
   return Panel("Findings", intro, `<ul class="findings">${items.join("")}</ul>${table}`);
 }
 
@@ -441,7 +460,8 @@ async function renderHostedDashboard(directory) {
       escape(suite.description), `${count} ${count === 1 ? "workload" : "workloads"}`);
   }).join("");
   const algorithmIntro = "<p>Where a faster algorithm exists, it is written in both dialects, so the comparison stays like for like.</p>";
-  const front = findings(all)
+  const front = abstract()
+    + findings(all)
     + Panel("All workloads", "", mainTable(all, true) + legend)
     + Panel("Same improved algorithm in both dialects", algorithmIntro, algorithmTable(all))
     + experimentalSetup(reports)
