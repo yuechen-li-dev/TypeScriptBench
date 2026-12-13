@@ -26,6 +26,8 @@ export const telemetry = {
   ordinary: resolve(root, "workloads", "telemetry", "ordinary", "Telemetry.ts"),
   copeland: resolve(root, "workloads", "telemetry", "copeland", "Telemetry.ts"),
   expected: expectedDigest,
+  // Also measured with Copeland compiled ahead of time by .NET NativeAOT, for the cold-start qualifier.
+  coldStart: true,
 };
 
 function micro(id, name, description, unit, sizes, checks, expected) {

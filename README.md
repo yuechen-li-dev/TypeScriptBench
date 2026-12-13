@@ -147,6 +147,14 @@ workload. To rebuild that dashboard, collect the
   The .NET build pipeline includes restore. Toolchain installation and
   fixture staging are outside the timer. Payload sizes exclude separately
   installed runtimes and .NET debug symbols.
+- **Cold start qualifier.** The telemetry workload also runs Copeland through
+  .NET NativeAOT, so time to first result compares ahead-of-time binaries with
+  ahead-of-time binaries. The front page reports it with each lane's build
+  time, because time to first result alone leaves out compilation.
+- **GEA input.** GEA's Node compatibility layer has no CommonJS `require` and no
+  synchronous `readFileSync`, so GEA reads pipeline fixtures with
+  `fs.promises.readFile` inside an async entry point. Its timed loop is the same
+  host text as every other lane's.
 - **Correctness.** Check known-answer cases and verify every recorded batch
   against its oracle. Build failures, incorrect results, crashes, timeouts,
   and malformed output remain visible with diagnostics and no timing bar.

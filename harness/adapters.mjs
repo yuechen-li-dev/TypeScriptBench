@@ -36,6 +36,17 @@ export function nativeAdapters(workload) {
   ];
 }
 
+// The cold-start qualifier: one workload also runs Copeland ahead-of-time compiled by .NET NativeAOT,
+// so time to first result compares native executables with native executables.
+export function coldStartAdapters(workload) {
+  if (!workload.coldStart) {
+    return [];
+  }
+  return [
+    { id: "copeland-nativeaot", name: "Copeland ported → C# → .NET 10 NativeAOT", dialect: "copeland", clock: "Stopwatch", build: buildCopelandAot },
+  ];
+}
+
 // Lanes a workload adds when the same improved algorithm is written in both dialects.
 export function algorithmAdapters(workload) {
   if (!workload.algorithm) {
@@ -58,11 +69,12 @@ export function adaptersFor(workload) {
     ];
   }
   return [
-    ...adapters.map(adapter => workload.pipeline?.catalogReplays && adapter.id === "gea"
+    ...adapters.map(adapter => workload.pipeline && adapter.id === "gea"
       ? { ...adapter, inputDialect: "ordinaryGea" }
       : adapter),
     ...nativeAdapters(workload),
     ...algorithmAdapters(workload),
+    ...coldStartAdapters(workload),
     ...(workload.deusMachina ? [deusAdapter] : []),
   ];
 }
@@ -132,6 +144,12 @@ export async function stageWorkload(workload, directory) {
     const geaSource = kernel + "\n" + host + "\n" + geaLoader;
     await writeFile(ordinaryGea, geaSource);
     inputSha256.ordinaryGea = createHash("sha256").update(geaSource).digest("hex");
+  } else if (pipeline) {
+    ordinaryGea = resolve(directory, "PipelineGea.ts");
+    const geaLoader = await readFile(resolve(hosts, binary ? "pipeline-read-binary-gea.ts" : "pipeline-read-text-gea.ts"), "utf8");
+    const geaSource = geaLoader + "\n" + kernel + "\n" + asyncPipelineHost(host);
+    await writeFile(ordinaryGea, geaSource);
+    inputSha256.ordinaryGea = createHash("sha256").update(geaSource).digest("hex");
   }
   for (const [dialect, { source, companion }] of Object.entries(copelandImplementations)) {
     if (!source) {
@@ -189,6 +207,17 @@ export async function stageWorkload(workload, directory) {
     ordinary, ordinaryNode: node.source, ordinaryAlgorithm, ordinaryGea, ...copelandSources, deusMachina,
     pipeline, binary, catalogReplay, inputSha256, companions,
   };
+}
+
+// GEA cannot read files synchronously, so its pipeline host is the shared host text with the input
+// line awaited inside an async entry point. The timed loop stays byte-identical to every other lane's.
+function asyncPipelineHost(host) {
+  const inputLine = "const input = ReadBenchmarkInput(process.argv[5]);";
+  if (!host.includes(inputLine)) {
+    throw new Error("The pipeline host no longer reads its input with the expected line.");
+  }
+  const body = host.replace(inputLine, "const input = await ReadBenchmarkInputAsync(process.argv[5]);");
+  return "async function RunBenchmark(): Promise<void> {\n" + body + "\n}\n\nvoid RunBenchmark();\n";
 }
 
 async function stageService(workload, directory) {
@@ -324,6 +353,21 @@ async function buildCopelandClr(output, build, copelandSource, { pipeline, binar
   const publishFlags = binary ? ["-p:DefineConstants=BENCH_BINARY"] : [];
   return publishCopelandClr(output, build, copelandSource,
     resolve(hosts, "Benchmark.csproj"), resolve(hosts, hostName), publishFlags);
+}
+
+async function buildCopelandAot(output, build, copelandSource) {
+  const project = resolve(output, "Benchmark.csproj");
+  const generated = resolve(output, "Benchmark.g.cs");
+  const published = resolve(output, "publish");
+  const runtime = process.arch === "arm64" ? "linux-arm64" : "linux-x64";
+  await copyFile(resolve(hosts, "BenchmarkAot.csproj"), project);
+  await copyFile(resolve(hosts, "Program.cs"), resolve(output, "Program.cs"));
+  await build(copeland("compile", copelandSource, "--emit", "csharp", "--out", generated));
+  await build(["dotnet", "restore", project, "--runtime", runtime, "--nologo"]);
+  await build(["dotnet", "publish", project, "--no-restore", "--configuration", "Release", "--runtime", runtime,
+    "--output", published, "--nologo"]);
+  const binary = resolve(published, "Benchmark");
+  return { launch: [binary], files: [binary] };
 }
 
 async function publishCopelandClr(output, build, source, projectTemplate, host, publishFlags = []) {

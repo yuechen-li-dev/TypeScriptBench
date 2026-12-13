@@ -311,6 +311,69 @@ function findings(comparisons) {
   return Panel("Findings", intro, `<ul class="findings">${items.join("")}</ul>${table}`);
 }
 
+function formatBytes(bytes) {
+  if (bytes < 1048576) {
+    return `${(bytes / 1024).toFixed(1)} KiB`;
+  }
+  return `${(bytes / 1048576).toFixed(2)} MiB`;
+}
+
+const coldStartLanes = [
+  { id: "ts7-node", label: "TypeScript 7 → Node" },
+  { id: "copeland-node", label: "Copeland ported → JS → Node" },
+  { id: "copeland-dotnet", label: "Copeland ported → .NET RyuJIT" },
+  { id: "copeland-nativeaot", label: "Copeland ported → .NET NativeAOT" },
+  { id: "scriptc", label: "ScriptC" },
+  { id: "perry", label: "Perry" },
+  { id: "gea", label: "GEA" },
+];
+
+// The cold-start qualifier: time to first result, build time and payload for the one workload that also
+// runs Copeland through NativeAOT. Each value is the median over both VMs of that VM's own median.
+function coldStart(reports) {
+  const workload = workloads.find(({ coldStart: flagged }) => flagged);
+  if (!workload) {
+    return "";
+  }
+  const replicas = reports.filter(({ workload: candidate }) => candidate.id === workload.id);
+  const size = workload.sizes[0];
+  const builds = [];
+  const rows = coldStartLanes.map(lane => {
+    const firstResults = [];
+    const buildTimes = [];
+    let bytes = null;
+    let failed = null;
+    for (const report of replicas) {
+      const row = report.results.find(({ id }) => id === lane.id);
+      if (!row || row.status !== "pass") {
+        failed = row ? statuses[row.status] ?? row.status : "Not measured";
+        continue;
+      }
+      firstResults.push(median(row.fresh[size].map(({ firstResultMs }) => firstResultMs)));
+      buildTimes.push(row.build.buildMs);
+      bytes = row.build.appBytes;
+    }
+    if (failed !== null || firstResults.length === 0) {
+      return `<tr><th scope="row">${escape(lane.label)}</th><td class="failed" colspan="3">${escape(failed ?? "Not measured")}</td></tr>`;
+    }
+    const buildMs = median(buildTimes);
+    builds.push(buildMs);
+    return `<tr><th scope="row">${escape(lane.label)}</th><td>${format(median(firstResults))} ms</td>`
+      + `<td>${(buildMs / 1000).toFixed(1)} s</td><td>${formatBytes(bytes)}</td></tr>`;
+  }).join("");
+  const head = '<th scope="col">Lane</th><th scope="col">Time to first result</th><th scope="col">Build</th><th scope="col">Application payload</th>';
+  const table = DataTable("Cold start",
+    `${escape(workload.name)} at ${formatSize(size)} ${escape(workload.unit)}, fresh processes. Payload excludes a separately installed Node or .NET runtime.`,
+    head, rows);
+  const fastestBuild = Math.min(...builds) / 1000;
+  const slowestBuild = Math.max(...builds) / 1000;
+  const intro = "<p>Ahead-of-time binaries reach their first result sooner than Node, because they skip starting the engine and compiling "
+    + "JavaScript. This holds for any ahead-of-time compiler, which is why Copeland also appears here through .NET NativeAOT. "
+    + `It is a qualifier, not a result: time to first result leaves out the build, which takes ${fastestBuild.toFixed(1)}–${slowestBuild.toFixed(1)} s here, `
+    + "and a process doing real work spends almost all of its life after startup, where the comparisons above apply.</p>";
+  return Panel("Cold start, for completeness", intro, table);
+}
+
 function setupRow(label, value) {
   return `<tr><th scope="row">${escape(label)}</th><td>${value}</td></tr>`;
 }
@@ -464,6 +527,7 @@ async function renderHostedDashboard(directory) {
     + findings(all)
     + Panel("All workloads", "", mainTable(all, true) + legend)
     + Panel("Same improved algorithm in both dialects", algorithmIntro, algorithmTable(all))
+    + coldStart(reports)
     + experimentalSetup(reports)
     + reproduce(reports[0])
     + Panel("Suites", "", SuiteIndex(cards));
