@@ -354,12 +354,17 @@ them:
   node classes become one recursive payload enum and `evaluate` becomes one
   exhaustive `match`. `Random` becomes a one-element state array, and the
   modulus is inlined because Copeland has no module-level constants.
-- **Binary trees**: Copeland rejects recursive records, so a node with nullable
-  children becomes `enum TreeNode { Empty, Node(left, right) }`. The leaf test
-  mirrors the TypeScript null check.
+- **Binary trees**: `record TreeNode { left: Option<TreeNode>; right:
+  Option<TreeNode>; }`, the TypeScript class with `Option` in place of `null`.
+- **Word frequency**: `String.AsciiLower` and `String.Matches(text, "[a-z]+")`
+  for tokenizing, `Tally` for counts, a `MutableSet` for bigrams, and stable
+  `SortedBy` plus `Top` for the ranking. The newline separator is built with
+  `String.FromCode(10)` because Copeland string literals keep backslashes.
+- **Closures and array methods**: explicit `capture` closures and a loop for
+  composition, one `collect` block for the map/filter/flatMap pipeline,
+  `SortedByDescending` and `Count`.
 
-Word frequency, JSON orders, and the closure pipeline need Map/Set, regex,
-JSON, sorting, and array methods, which Copeland does not have yet. Suite 06
+JSON orders needs JSON, which Copeland does not have yet. Suite 06
 results are summarized separately from the headline findings. The [idiomatic oracle](workloads/idiomatic/oracle.mjs) computes every
 digest with a different method from the timed source (tagged arrays instead
 of classes, the closed form for tree node counts, word indices instead of a
