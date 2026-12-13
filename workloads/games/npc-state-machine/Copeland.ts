@@ -23,86 +23,23 @@ export function Rank(trace: MutableArray<int>): int {
   return digest;
 }
 
-flow Agent(tape: int[], start: int) -> int {
-  board {
-    offset: int = start;
-    trace: int = 0;
-  }
-
-  state Patrol initial {
-    const event: int = tape[board.offset];
-    const strength: int = tape[board.offset + 1];
-    board.offset = board.offset + 2;
-    if (event == 4) {
-      board.trace = 28 * 4 + (strength & 3);
-      transition Recover;
-    }
-    if (event == 1 && strength >= 64) {
-      board.trace = 17 * 4 + (strength & 3);
-      transition Chase;
-    }
-    if (event == 2) {
-      board.trace = 10 * 4 + (strength & 3);
-      transition Investigate;
-    }
-    board.trace = 0 * 4 + (strength & 3);
-    yield;
-  }
-
-  state Investigate {
-    const event: int = tape[board.offset];
-    const strength: int = tape[board.offset + 1];
-    board.offset = board.offset + 2;
-    if (event == 4) {
-      board.trace = 28 * 4 + (strength & 3);
-      transition Recover;
-    }
-    if (event == 1 && strength >= 64) {
-      board.trace = 17 * 4 + (strength & 3);
-      transition Chase;
-    }
-    if (event == 5) {
-      board.trace = 5 * 4 + (strength & 3);
-      transition Patrol;
-    }
-    board.trace = 8 * 4 + (strength & 3);
-    yield;
-  }
-
-  state Chase {
-    const event: int = tape[board.offset];
-    const strength: int = tape[board.offset + 1];
-    board.offset = board.offset + 2;
-    if (event == 4) {
-      board.trace = 28 * 4 + (strength & 3);
-      transition Recover;
-    }
-    if (event == 3) {
-      board.trace = 11 * 4 + (strength & 3);
-      transition Investigate;
-    }
-    if (event == 1 && strength >= 64) {
-      board.trace = 17 * 4 + (strength & 3);
-      transition Chase;
-    }
-    board.trace = 16 * 4 + (strength & 3);
-    yield;
-  }
-
-  state Recover {
-    const event: int = tape[board.offset];
-    const strength: int = tape[board.offset + 1];
-    board.offset = board.offset + 2;
-    if (event == 4) {
-      board.trace = 28 * 4 + (strength & 3);
-      transition Recover;
-    }
-    if (event == 5) {
-      board.trace = 5 * 4 + (strength & 3);
-      transition Patrol;
-    }
-    board.trace = 24 * 4 + (strength & 3);
-    yield;
+function Dispatch(state: int, event: int, strength: int): int {
+  if (event == 4) { return 28; }
+  if (state == 0) {
+    if (event == 1 && strength >= 64) { return 17; }
+    if (event == 2) { return 10; }
+    return 0;
+  } else if (state == 1) {
+    if (event == 1 && strength >= 64) { return 17; }
+    if (event == 5) { return 5; }
+    return 8;
+  } else if (state == 2) {
+    if (event == 1 && strength >= 64) { return 17; }
+    if (event == 3) { return 11; }
+    return 16;
+  } else {
+    if (event == 5) { return 5; }
+    return 24;
   }
 }
 
@@ -111,11 +48,16 @@ export function Rollup(replay: Replay, seed: int): MutableArray<int> {
   if (!replay.valid) { trace[0] = -1; return trace; }
   trace[0] = seed;
   let output: int = 1;
+  let offset: int = 0;
   for (let agent: int = 0; agent < replay.agents; agent = agent + 1) {
-    let frame = Agent.start(replay.input, agent * 128);
+    let state: int = 0;
     for (let tick: int = 0; tick < 64; tick = tick + 1) {
-      frame = Agent.step(frame);
-      trace[output] = frame.board.trace;
+      const event: int = replay.input[offset];
+      const strength: int = replay.input[offset + 1];
+      offset = offset + 2;
+      const transition: int = Dispatch(state, event, strength);
+      state = transition >> 3;
+      trace[output] = transition * 4 + (strength & 3);
       output = output + 1;
     }
   }

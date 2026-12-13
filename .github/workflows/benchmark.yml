@@ -10,8 +10,18 @@ permissions:
   contents: read
 
 jobs:
+  ports:
+    name: Copeland ports match TypeScript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every Copeland port against its TypeScript source
+        run: node tools/check-ports.mjs
+
   measure:
     name: VM ${{ matrix.replica }} · ${{ matrix.group }}
+    needs: ports
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:

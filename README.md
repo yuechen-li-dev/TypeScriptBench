@@ -28,27 +28,40 @@ declared work sizes and verifies the results before reporting timings.
 | Binary search | Branches and indexed reads during lower-bound searches |
 
 All four ordinary TypeScript lanes compile the same kernel and equivalent hosts.
-Copeland uses a matching implementation in its own dialect, marked with
-`export type CopelandProfile = "Copeland"`. Both Copeland backends compile
-that same file. Sizes, known-answer cases, and oracle assignments are declared
-in [cases.mjs](harness/cases.mjs). The
+Sizes, known-answer cases, and oracle assignments are declared in
+[cases.mjs](harness/cases.mjs). The
 [microbenchmark oracle](workloads/micro/oracle.mjs) computes expected digests
 independently of the timed executables.
-
-The suite table labels the Copeland matrix multiply results that use the
-`Tensor.MatMul` builtin. The matrix detail page reports both the builtin and
-handwritten loops for each Copeland backend. All matrix lanes use the same
-inputs, oracle, sizes, and trials. The timing includes input initialization
-and the output digest.
 
 | Lane | Compiler and runtime |
 | --- | --- |
 | TypeScript 7 | Go-based `typescript@7.0.2` with Node/V8 |
-| Copeland JS | Copeland production JavaScript emission on the same Node/V8 |
-| Copeland .NET | Generated C# on .NET 10 RyuJIT |
+| Copeland ported → JS | Copeland production JavaScript emission on the same Node/V8 |
+| Copeland ported → .NET | Generated C# on .NET 10 RyuJIT |
 | ScriptC | Native through LLVM |
 | Perry | Native through LLVM |
 | GEA | Node-compatible C++ through Clang/LLVM |
+
+## Implementations
+
+Each workload has up to three kinds of implementation. Both Copeland backends
+compile the same Copeland file for each kind.
+
+- **Copeland ported** (`Copeland.ts`, every workload) is the TypeScript source
+  with only the changes the Copeland dialect forces: `number` becomes `int` or
+  `float`, `switch` and ternaries become `if`/`else`, interfaces become records,
+  growable arrays become `MutableArray` or `MutableList`, string methods become
+  `String.*`, and closures name their captures. [check-ports.mjs](tools/check-ports.mjs)
+  verifies that every port keeps the TypeScript functions, parameter counts,
+  loop nests, and call graph, and uses no Copeland-exclusive construct:
+  `node tools/check-ports.mjs`.
+- **Copeland native** uses Copeland-exclusive constructs, such as the
+  `Tensor.MatMul` and `Tensor.CsrMatVec` builtins or execution flows. A native
+  lane is kept only where it beats the port on at least one backend.
+- **Same improved algorithm in both dialects.** Where a faster algorithm exists,
+  it is written in TypeScript and in Copeland, and both run against the original
+  TypeScript baseline. This keeps algorithm changes separate from compiler
+  differences.
 
 ## Reproduce
 
@@ -172,12 +185,11 @@ separate process under GNU `time` measures peak RSS for the largest fixture
 and the first reused trial's batch count. That value includes the runtime and
 input buffer. Reports record the SHA-256 and size of each shared fixture.
 
-The **single-buffer** Copeland lanes also scan the input by offset using
-`String.IndexOf(input, newline, start)`. They build the same event buffer
-and use the same aggregation and ranking source as the split-based Copeland
-lanes. Both variants run the same fixtures, digests, and timing protocol on
-Node and .NET RyuJIT. The suite table shows the single-buffer variant on its
-own row, and the workload page contains all measurements and source links.
+The improved **single-buffer** algorithm, in both TypeScript and Copeland,
+scans the input by offset with `indexOf(newline, start)` instead of splitting
+it into lines. It builds the same event buffer and uses the same aggregation
+and ranking as the original, with the same fixtures, digests, and timing
+protocol.
 
 ### Additional pipelines
 
@@ -194,16 +206,16 @@ with the integer array ready to decode. The text index uses one document
 per line, recognizes lowercase ASCII words, and assigns term IDs in order
 of first occurrence. Its postings contain each matching document once.
 
-The **compact graph** Copeland lanes build contiguous dependent lists
-during decoding. They count affected parents during invalidation, then reuse
-the output buffer as the FIFO rebuild queue. Both graph variants produce the
-same rebuild order and cycle result. End-to-end timing compares all three
-stages, including reverse graph construction wherever it runs.
+The improved **compact graph** algorithm, in both dialects, builds contiguous
+dependent lists during decoding, counts affected parents during invalidation,
+then reuses the output buffer as the FIFO rebuild queue. It produces the same
+rebuild order and cycle result as the original. End-to-end timing compares all
+three stages, including reverse graph construction wherever it runs.
 
-The **packed tokens** Copeland lanes append term IDs and document separators
-to a growable list during tokenization. The original text index port reserves
-one slot per UTF-16 code unit plus room for the header and a final separator.
-Both versions use the same term-ID ordering and posting intersection rules.
+The improved **packed tokens** algorithm, in both dialects, appends term IDs and
+document separators to a growable list during tokenization. The original
+reserves one slot per UTF-16 code unit plus room for the header and a final
+separator. Both use the same term-ID ordering and posting intersection rules.
 
 ```sh
 BENCH_CASE=jsonl-rollup tspack run benchmark
@@ -227,23 +239,17 @@ intersects the triangle planes and checks the projected edges. Known
 answers include empty meshes, equal-distance hits, degenerate faces,
 and segment endpoints.
 
-The **array ranges** Copeland lanes use half-open loops and checked views of
-the triangle, node, and ordering buffers during BVH construction. Both Copeland
-variants share the same traversal and digest source and use the same split rule,
-triangle layout, and fixtures.
-
 | Workload | Sizes | Measured stages and checks |
 | --- | --- | --- |
 | Polygon tessellation | 64, 512, 4,096 outlines | Validate concave rectilinear contours with up to two holes, then emit indexed, counterclockwise triangles on a shared lattice. An independent point-in-polygon oracle checks coverage and verifies the expected mesh area against the contour area. |
 | MSDF generation | 8, 48, 192 outlines | Validate and color straight edges, then compute a 32×32 RGB distance field for each outline. A separate per-channel reference selects the nearest eligible edge and checks the quantized output. This measures raw fields before artifact correction or atlas packing. |
 | NPC state machines | 64, 512, 8,192 agents | Replay 64 events per agent through Patrol, Investigate, Chase, and Recover. The oracle checks state and action after every event, including the sight threshold and recovery. |
 
-The NPC row uses a plain switch for the TS7 baseline and a Copeland execution
-flow for both Copeland backends. The **transition match** row decodes events
-into a Copeland enum, selects each state's action with an exhaustive match,
-and writes the cursor and trace in one board update. It uses the same input
-tape, replay length, and oracle as the original row.
-A separate TS7/Node row uses the locked
+The NPC port keeps the TypeScript `Dispatch` function, with its `switch`
+written as `if`/`else`. The Copeland native lanes run each agent as a Copeland
+execution flow with one state per behavior. Both use the same input tape,
+replay length, and oracle.
+A separate TS7/Node lane, on the workload page, uses the locked
 `machinalayout/deus` package. The DeusMachina lane includes its machine validation,
 snapshot creation, and diagnostic trace work. The application payload metric
 counts the compiled benchmark and excludes the separately installed npm package.
@@ -265,23 +271,17 @@ reused batch timer.
 | Radix-2 complex FFT | 64, 256, 1,024 samples per transform | Compute a batch of 256 forward, unscaled complex transforms. Read shared twiddle coefficients with 46 fractional bits so each lane runs the same butterflies. An independent direct DFT checks every complex bin at 1/64 resolution. [FFTW transform convention](https://www.fftw.org/doc/Complex-One_002dDimensional-DFTs.html) |
 | Damped Newton optimization | 64, 1,024, 32,768 starting points | Minimize the two-dimensional Rosenbrock function using an analytic Hessian and Armijo backtracking. The kernel checks that every final objective is at most 1e-10. An independent Hessian solve checks accepted steps and objective trials. [NEOS line search](https://neos-guide.org/guide/algorithms/line-search/) |
 
-The separate **Tensor.CsrMatVec** row uses the same input format, fixtures, and
-digest as the handwritten sparse loops. Its multiply stage includes the
-builtin's validation of the CSR offsets, column indices, and buffer lengths
+The CSR native lanes use the **Tensor.CsrMatVec** builtin with the same input
+format, fixtures, and digest as the ported loops. Their multiply stage includes
+the builtin's validation of the CSR offsets, column indices, and buffer lengths
 before computing all 32 products.
 
-The handwritten Copeland CSR lane seals its decoder-owned storage as it finishes
-decoding. It still uses scalar vector-major dot products in the original sparse
-entry order. The multiply stage consumes the decoder's bounds proof.
-
-The **eight vectors at a time** row keeps eight accumulators per CSR row so
-both languages can reuse each sparse entry. Copeland validates two equal
-row views before walking their columns and weights. The **fused FFT** row
-loads samples directly in bit-reversed order and reuses each twiddle across
-blocks at a stage. Its Copeland butterfly stores can reuse the bounds
-established by the corresponding reads. The paired TS7 and Copeland variants
-use the same fixture, arithmetic order for each result, and oracle as their
-original rows.
+The improved **eight vectors at a time** CSR algorithm keeps eight accumulators
+per row so both languages can reuse each sparse entry. Its Copeland version
+validates two equal row views before walking their columns and weights. The
+improved **fused FFT** algorithm loads samples directly in bit-reversed order
+and reuses each twiddle across blocks at a stage. Both improved algorithms use
+the same fixture, arithmetic order for each result, and oracle as the originals.
 
 ```sh
 BENCH_CASE=csr-matvec tspack run benchmark

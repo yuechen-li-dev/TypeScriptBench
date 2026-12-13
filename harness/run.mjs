@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { arch, cpus, release } from "node:os";
 import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { adaptersFor, buildAdapter, clang, newRunDirectory, stageWorkload } from "./adapters.mjs";
+import { adaptersFor, buildAdapter, clang, newRunDirectory, stageWorkload, sourceFor } from "./adapters.mjs";
 import { workloads } from "./cases.mjs";
 import { dist, root, toolchains } from "./paths.mjs";
 import { execute, succeeded } from "./process.mjs";
@@ -80,7 +80,7 @@ if (workload.pipeline) {
 const results = [];
 for (const adapter of selected) {
   const build = await buildAdapter(adapter, runDirectory, input);
-  const source = workload[adapter.dialect];
+  const source = sourceFor(workload, adapter.dialect);
   const companion = input.companions[adapter.dialect];
   const sourceSha256 = createHash("sha256").update(await readFile(source)).digest("hex");
   results.push({

@@ -48,6 +48,24 @@ export function SuiteTable(columns: string, rows: string): string {
 </div>`;
 }
 
+export function Panel(title: string, intro: string, body: string): string {
+    return `<section class="panel" aria-label="${title}">
+<h2>${title}</h2>
+${intro}
+${body}
+</section>`;
+}
+
+export function DataTable(label: string, caption: string, head: string, rows: string): string {
+    return `<div class="table-scroll" tabindex="0" role="region" aria-label="${label}">
+<table class="suite-table">
+<caption>${caption}</caption>
+<thead><tr>${head}</tr></thead>
+<tbody>${rows}</tbody>
+</table>
+</div>`;
+}
+
 export function Page(title: string, description: string, links: string, contents: string): string {
     return `<!doctype html>
 <html lang="en">

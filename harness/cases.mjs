@@ -48,15 +48,11 @@ export const microbenchmarks = [
     "grid width", [32, 128, 768], [[2, 0, 83], [13, 7, 1821]], oracle.mandelbrot),
   {
     ...micro("matrix-multiply", "Matrix multiply",
-      "Multiply square dense integer matrices and fold the weighted product entries. The Tensor.MatMul lanes use Copeland’s matrix intrinsic with the same inputs and digest.",
+      "Multiply square dense integer matrices and fold the weighted product entries.",
       "matrix width", [16, 56, 224], [[1, 0, 100072], [4, 3, 600899]], oracle.matrixMultiply),
-    copelandTensor: resolve(root, "workloads", "micro", "matrix-multiply", "CopelandTensor.ts"),
-    summary: {
-      label: "Copeland uses Tensor.MatMul",
-      lanes: {
-        "copeland-node": "copeland-tensor-node",
-        "copeland-dotnet": "copeland-tensor-dotnet",
-      },
+    native: {
+      source: resolve(root, "workloads", "micro", "matrix-multiply", "CopelandTensor.ts"),
+      label: "Tensor.MatMul",
     },
   },
   micro("insertion-sort", "Insertion sort", "Sort a deterministic dense integer array and digest its order.",
@@ -82,17 +78,12 @@ const jsonlRollup = {
   checks: [[0, 1, 483639], [1, 0, 722291], [56, 7, 213515], [129, 42, 468503]],
   ordinary: resolve(rollup, "TypeScript.ts"),
   copeland: resolve(rollup, "Copeland.ts"),
-  copelandTuned: resolve(rollup, "CopelandSingleBuffer.ts"),
   copelandCompanion: resolve(rollup, "CopelandAggregation.ts"),
-  summary: { label: "Copeland splits the input into lines", lanes: {} },
-  tunedSummary: {
-    name: "JSONL event rollup · single buffer",
-    label: "Copeland scans the input by offset",
-    runtimeLabel: "single buffer",
-    lanes: {
-      "copeland-node": "copeland-single-buffer-node",
-      "copeland-dotnet": "copeland-single-buffer-dotnet",
-    },
+  algorithm: {
+    label: "Scan the input by offset instead of splitting it into lines",
+    ordinary: resolve(rollup, "TypeScriptSingleBuffer.ts"),
+    copeland: resolve(rollup, "CopelandSingleBuffer.ts"),
+    copelandCompanion: resolve(rollup, "CopelandAggregation.ts"),
   },
   expected: eventDigest,
   pipeline: {
@@ -130,7 +121,7 @@ const pipelineWorkloads = [
   {
     ...pipelineCase("dependency-graph", {
       name: "Dependency graph invalidation",
-      description: "Decode a package graph, find packages affected by changes, and emit a deterministic rebuild order that detects cycles. The compact Copeland port builds the reverse graph during decoding.",
+      description: "Decode a package graph, find packages affected by changes, and emit a deterministic rebuild order that detects cycles.",
       unit: "packages",
       sizes: [512, 4096, 32768],
       checks: [[0, 1, 217433], [1, 5, 500931], [6, 17, 252541], [7, 11, 234594], [8, 9, 234594], [9, 17, 190417], [129, 27, 756992]],
@@ -139,16 +130,11 @@ const pipelineWorkloads = [
       binary: true,
     }),
     copelandCompanion: resolve(root, "workloads", "pipelines", "dependency-graph", "CopelandDigest.ts"),
-    copelandTuned: resolve(root, "workloads", "pipelines", "dependency-graph", "CopelandCompact.ts"),
-    summary: { label: "Copeland uses linked dependent lists", lanes: {} },
-    tunedSummary: {
-      name: "Dependency graph invalidation · compact graph",
-      label: "Copeland uses contiguous dependent lists",
-      runtimeLabel: "compact graph",
-      lanes: {
-        "copeland-node": "copeland-compact-graph-node",
-        "copeland-dotnet": "copeland-compact-graph-dotnet",
-      },
+    algorithm: {
+      label: "Store dependents contiguously and build the reverse graph while decoding",
+      ordinary: resolve(root, "workloads", "pipelines", "dependency-graph", "TypeScriptCompact.ts"),
+      copeland: resolve(root, "workloads", "pipelines", "dependency-graph", "CopelandCompact.ts"),
+      copelandCompanion: resolve(root, "workloads", "pipelines", "dependency-graph", "CopelandDigest.ts"),
     },
   },
   {
@@ -161,17 +147,11 @@ const pipelineWorkloads = [
       reference: textIndex,
       stages: ["Tokenize and intern", "Index and query", "Digest"],
     }),
-    copelandCompanion: resolve(root, "workloads", "pipelines", "text-index", "CopelandQueries.ts"),
-    copelandTuned: resolve(root, "workloads", "pipelines", "text-index", "CopelandPackedTokens.ts"),
-    summary: { label: "Copeland sizes the token buffer from the input length", lanes: {} },
-    tunedSummary: {
-      name: "Text index build and query · packed tokens",
-      label: "Copeland appends tokens to a growable list",
-      runtimeLabel: "packed tokens",
-      lanes: {
-        "copeland-node": "copeland-packed-tokens-node",
-        "copeland-dotnet": "copeland-packed-tokens-dotnet",
-      },
+    algorithm: {
+      label: "Append tokens to a growable list instead of sizing a buffer from the input length",
+      ordinary: resolve(root, "workloads", "pipelines", "text-index", "TypeScriptPackedTokens.ts"),
+      copeland: resolve(root, "workloads", "pipelines", "text-index", "CopelandPackedTokens.ts"),
+      copelandCompanion: resolve(root, "workloads", "pipelines", "text-index", "CopelandQueries.ts"),
     },
   },
 ];
@@ -191,17 +171,6 @@ const rayQueryWorkload = {
     binary: true,
   }),
   copelandCompanion: resolve(rayQueryDirectory, "CopelandQueries.ts"),
-  copelandTuned: resolve(rayQueryDirectory, "CopelandRanges.ts"),
-  summary: { label: "Copeland indexes the original arrays", lanes: {} },
-  tunedSummary: {
-    name: "BVH build and ray queries · array ranges",
-    label: "Copeland builds the BVH with local array views",
-    runtimeLabel: "array ranges",
-    lanes: {
-      "copeland-node": "copeland-array-ranges-node",
-      "copeland-dotnet": "copeland-array-ranges-dotnet",
-    },
-  },
 };
 
 function gameCase(id, options) {
@@ -240,22 +209,10 @@ const gameWorkloads = [
     }),
     sampleTimeoutMs: 60_000,
     deusMachina: resolve(root, "workloads", "games", "npc-state-machine", "DeusMachina.mts"),
-    copelandTuned: resolve(root, "workloads", "games", "npc-state-machine", "CopelandTransitionMatch.ts"),
-    summary: { label: "Plain switch and Copeland flows", lanes: {} },
-    tunedSummary: {
-      name: "NPC state machines · transition match",
-      label: "Copeland flows match on an event enum",
-      runtimeLabel: "transition match",
-      lanes: {
-        "copeland-node": "copeland-transition-match-node",
-        "copeland-dotnet": "copeland-transition-match-dotnet",
-      },
+    native: {
+      source: resolve(root, "workloads", "games", "npc-state-machine", "CopelandFlow.ts"),
+      label: "flow state machines",
     },
-    extraSummaries: [{
-      name: "NPC state machines · DeusMachina",
-      label: "TS7 uses MachinaLayout's DeusMachina runtime",
-      lanes: { "ts7-node": "deusmachina-node" },
-    }],
   },
 ];
 
@@ -274,30 +231,16 @@ const numericWorkloads = [
       reference: sparse,
       stages: ["Decode CSR and vectors", "Multiply vectors", "Digest"],
     }),
-    copelandCompanion: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandInput.ts"),
-    copelandPrimaryCompanion: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandOwnedInput.ts"),
-    copelandTuned: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandCsr.ts"),
-    ordinaryPaired: resolve(root, "workloads", "numerics", "csr-matvec", "TypeScriptBlocked.ts"),
-    copelandPaired: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandBlocked.ts"),
-    pairedSummary: {
-      name: "CSR sparse matrix–vector multiply · eight vectors at a time",
-      label: "Both dialects reuse each row entry across eight vectors",
-      runtimeLabel: "eight-vector CSR",
-      lanes: {
-        "ts7-node": "ts7-blocked-csr-node",
-        "copeland-node": "copeland-blocked-csr-node",
-        "copeland-dotnet": "copeland-blocked-csr-dotnet",
-      },
+    native: {
+      source: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandCsr.ts"),
+      companion: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandInput.ts"),
+      label: "Tensor.CsrMatVec",
     },
-    summary: { label: "Handwritten CSR loops", lanes: {} },
-    tunedSummary: {
-      name: "CSR sparse matrix–vector multiply · Tensor.CsrMatVec",
-      label: "Copeland validates the CSR structure once per batch",
-      runtimeLabel: "Tensor.CsrMatVec",
-      lanes: {
-        "copeland-node": "copeland-csr-node",
-        "copeland-dotnet": "copeland-csr-dotnet",
-      },
+    algorithm: {
+      label: "Reuse each row entry across eight vectors",
+      ordinary: resolve(root, "workloads", "numerics", "csr-matvec", "TypeScriptBlocked.ts"),
+      copeland: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandBlocked.ts"),
+      copelandCompanion: resolve(root, "workloads", "numerics", "csr-matvec", "CopelandInput.ts"),
     },
   },
   {
@@ -310,17 +253,10 @@ const numericWorkloads = [
       reference: fft,
       stages: ["Decode and prepare", "Compute FFTs", "Digest"],
     }),
-    ordinaryPaired: resolve(root, "workloads", "numerics", "fft", "TypeScriptFused.ts"),
-    copelandPaired: resolve(root, "workloads", "numerics", "fft", "CopelandFused.ts"),
-    pairedSummary: {
-      name: "Radix-2 complex FFT · fused bit reversal and reused twiddles",
-      label: "Both dialects decode in bit-reversed order and share twiddles across blocks",
-      runtimeLabel: "fused FFT",
-      lanes: {
-        "ts7-node": "ts7-fused-fft-node",
-        "copeland-node": "copeland-fused-fft-node",
-        "copeland-dotnet": "copeland-fused-fft-dotnet",
-      },
+    algorithm: {
+      label: "Decode in bit-reversed order and share twiddles across blocks",
+      ordinary: resolve(root, "workloads", "numerics", "fft", "TypeScriptFused.ts"),
+      copeland: resolve(root, "workloads", "numerics", "fft", "CopelandFused.ts"),
     },
   },
   numericsCase("newton", {

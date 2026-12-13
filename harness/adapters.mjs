@@ -13,19 +13,40 @@ const hosts = resolve(root, "harness", "hosts");
 const peerRoot = resolve(root, "tools", "peers");
 const executable = process.platform === "win32" ? "benchmark.exe" : "benchmark";
 
+// Every workload runs these lanes. "Copeland ported" is the TypeScript source with only the changes the
+// Copeland dialect forces (checked by tools/check-ports.mjs).
 export const adapters = [
   { id: "ts7-node", name: "TypeScript 7 → Node", dialect: "ordinary", inputDialect: "ordinaryNode", clock: "performance.now", build: buildTs7 },
-  { id: "copeland-node", name: "Copeland TS → JS → Node", dialect: "copeland", clock: "performance.now", build: buildCopelandJs },
-  { id: "copeland-dotnet", name: "Copeland TS → C# → .NET 10 RyuJIT", dialect: "copeland", clock: "Stopwatch", build: buildCopelandClr },
+  { id: "copeland-node", name: "Copeland ported → JS → Node", dialect: "copeland", clock: "performance.now", build: buildCopelandJs },
+  { id: "copeland-dotnet", name: "Copeland ported → C# → .NET 10 RyuJIT", dialect: "copeland", clock: "Stopwatch", build: buildCopelandClr },
   { id: "scriptc", name: "ScriptC → LLVM", dialect: "ordinary", clock: "Date.now (1 ms)", build: buildScriptc },
   { id: "perry", name: "Perry → LLVM", dialect: "ordinary", clock: "Date.now (1 ms)", build: buildPerry },
   { id: "gea", name: "GEA → C++ → Clang/LLVM", dialect: "ordinary", clock: "Date.now (1 ms)", build: buildGea },
 ];
 
-const tensorAdapters = [
-  { id: "copeland-tensor-node", name: "Copeland Tensor.MatMul → JS → Node", dialect: "copelandTensor", clock: "performance.now", build: buildCopelandJs },
-  { id: "copeland-tensor-dotnet", name: "Copeland Tensor.MatMul → C# → .NET 10 RyuJIT", dialect: "copelandTensor", clock: "Stopwatch", build: buildCopelandClr },
-];
+// Lanes a workload adds when it has a Copeland-native implementation (Copeland-exclusive constructs).
+export function nativeAdapters(workload) {
+  if (!workload.native) {
+    return [];
+  }
+  const label = workload.native.label;
+  return [
+    { id: "copeland-native-node", name: `Copeland native (${label}) → JS → Node`, dialect: "copelandNative", clock: "performance.now", build: buildCopelandJs },
+    { id: "copeland-native-dotnet", name: `Copeland native (${label}) → C# → .NET 10 RyuJIT`, dialect: "copelandNative", clock: "Stopwatch", build: buildCopelandClr },
+  ];
+}
+
+// Lanes a workload adds when the same improved algorithm is written in both dialects.
+export function algorithmAdapters(workload) {
+  if (!workload.algorithm) {
+    return [];
+  }
+  return [
+    { id: "ts7-algorithm-node", name: "TypeScript 7, improved algorithm → Node", dialect: "ordinaryAlgorithm", clock: "performance.now", build: buildTs7 },
+    { id: "copeland-algorithm-node", name: "Copeland, improved algorithm → JS → Node", dialect: "copelandAlgorithm", clock: "performance.now", build: buildCopelandJs },
+    { id: "copeland-algorithm-dotnet", name: "Copeland, improved algorithm → C# → .NET 10 RyuJIT", dialect: "copelandAlgorithm", clock: "Stopwatch", build: buildCopelandClr },
+  ];
+}
 
 export function adaptersFor(workload) {
   if (workload.serviceHost) {
@@ -36,26 +57,28 @@ export function adaptersFor(workload) {
         inputDialect: "copelandHttpClr", clock: "performance.now + Stopwatch", build: buildCopelandHttpClr },
     ];
   }
-  const paired = workload.pairedSummary;
-  const pairedAdapters = paired ? [
-    { id: paired.lanes["ts7-node"], name: `TS7 ${paired.runtimeLabel} → Node`, dialect: "ordinaryPaired", clock: "performance.now", build: buildTs7 },
-    { id: paired.lanes["copeland-node"], name: `Copeland ${paired.runtimeLabel} → JS → Node`, dialect: "copelandPaired", clock: "performance.now", build: buildCopelandJs },
-    { id: paired.lanes["copeland-dotnet"], name: `Copeland ${paired.runtimeLabel} → C# → .NET 10 RyuJIT`, dialect: "copelandPaired", clock: "Stopwatch", build: buildCopelandClr },
-  ] : [];
-  const tuned = workload.tunedSummary;
-  const tunedAdapters = workload.copelandTuned ? [
-    { id: tuned.lanes["copeland-node"], name: `Copeland ${tuned.runtimeLabel} → JS → Node`, dialect: "copelandTuned", clock: "performance.now", build: buildCopelandJs },
-    { id: tuned.lanes["copeland-dotnet"], name: `Copeland ${tuned.runtimeLabel} → C# → .NET 10 RyuJIT`, dialect: "copelandTuned", clock: "Stopwatch", build: buildCopelandClr },
-  ] : [];
   return [
     ...adapters.map(adapter => workload.pipeline?.catalogReplays && adapter.id === "gea"
       ? { ...adapter, inputDialect: "ordinaryGea" }
       : adapter),
+    ...nativeAdapters(workload),
+    ...algorithmAdapters(workload),
     ...(workload.deusMachina ? [deusAdapter] : []),
-    ...(workload.copelandTensor ? tensorAdapters : []),
-    ...tunedAdapters,
-    ...pairedAdapters,
   ];
+}
+
+// The checked-in source file a lane is built from (before any companion is appended).
+export function sourceFor(workload, dialect) {
+  if (dialect === "copelandNative") {
+    return workload.native.source;
+  }
+  if (dialect === "copelandAlgorithm") {
+    return workload.algorithm.copeland;
+  }
+  if (dialect === "ordinaryAlgorithm") {
+    return workload.algorithm.ordinary;
+  }
+  return workload[dialect];
 }
 
 const deusAdapter = {
@@ -94,12 +117,13 @@ export async function stageWorkload(workload, directory) {
   await writeFile(ordinary, input);
   await copyFile(resolve(hosts, pipeline ? "pipeline-runtime.d.ts" : "runtime.d.ts"), resolve(directory, "runtime.d.ts"));
   await copyFile(resolve(hosts, "tsconfig.json"), resolve(directory, "tsconfig.json"));
-  const copelandSources = {
-    copeland: workload.copeland,
-    copelandTensor: workload.copelandTensor,
-    copelandTuned: workload.copelandTuned,
-    copelandPaired: workload.copelandPaired,
+  // Each Copeland implementation is its source plus an optional companion file appended to it.
+  const copelandImplementations = {
+    copeland: { source: workload.copeland, companion: workload.copelandCompanion },
+    copelandNative: { source: workload.native?.source, companion: workload.native?.companion },
+    copelandAlgorithm: { source: workload.algorithm?.copeland, companion: workload.algorithm?.copelandCompanion },
   };
+  const copelandSources = {};
   const inputSha256 = { ordinary: createHash("sha256").update(input).digest("hex") };
   let ordinaryGea;
   if (catalogReplay) {
@@ -109,24 +133,21 @@ export async function stageWorkload(workload, directory) {
     await writeFile(ordinaryGea, geaSource);
     inputSha256.ordinaryGea = createHash("sha256").update(geaSource).digest("hex");
   }
-  const companionFiles = new Map();
-  for (const [dialect, source] of Object.entries(copelandSources)) {
-    if (!source) continue;
-    const path = dialect === "copeland"
-      ? workload.copelandPrimaryCompanion ?? workload.copelandCompanion
-      : workload.copelandCompanion;
-    if (!path) continue;
-    if (!companionFiles.has(path)) {
-      const bytes = await readFile(path);
-      companionFiles.set(path, { bytes, sha256: createHash("sha256").update(bytes).digest("hex") });
+  for (const [dialect, { source, companion }] of Object.entries(copelandImplementations)) {
+    if (!source) {
+      continue;
     }
-    const { bytes, sha256 } = companionFiles.get(path);
-    const combined = Buffer.concat([await readFile(source), Buffer.from("\n"), bytes]);
+    if (!companion) {
+      copelandSources[dialect] = source;
+      continue;
+    }
+    const companionBytes = await readFile(companion);
+    const combined = Buffer.concat([await readFile(source), Buffer.from("\n"), companionBytes]);
     const staged = resolve(directory, dialect + ".ts");
     await writeFile(staged, combined);
     copelandSources[dialect] = staged;
     inputSha256[dialect] = createHash("sha256").update(combined).digest("hex");
-    companions[dialect] = { path, sha256 };
+    companions[dialect] = { path: companion, sha256: createHash("sha256").update(companionBytes).digest("hex") };
   }
   const nodeHost = host.replaceAll("Date.now()", "performance.now()");
   async function stageNode(directoryName, kernelSource) {
@@ -141,11 +162,11 @@ export async function stageWorkload(workload, directory) {
   }
   const node = await stageNode("node", kernel);
   inputSha256.ordinaryNode = node.sha256;
-  let ordinaryPaired;
-  if (workload.ordinaryPaired) {
-    const paired = await stageNode("paired", await readFile(workload.ordinaryPaired, "utf8"));
-    ordinaryPaired = paired.source;
-    inputSha256.ordinaryPaired = paired.sha256;
+  let ordinaryAlgorithm;
+  if (workload.algorithm) {
+    const algorithm = await stageNode("algorithm", await readFile(workload.algorithm.ordinary, "utf8"));
+    ordinaryAlgorithm = algorithm.source;
+    inputSha256.ordinaryAlgorithm = algorithm.sha256;
   }
   let deusMachina;
   if (workload.deusMachina) {
@@ -165,7 +186,7 @@ export async function stageWorkload(workload, directory) {
     inputSha256.deusMachina = createHash("sha256").update(combined).digest("hex");
   }
   return {
-    ordinary, ordinaryNode: node.source, ordinaryPaired, ordinaryGea, ...copelandSources, deusMachina,
+    ordinary, ordinaryNode: node.source, ordinaryAlgorithm, ordinaryGea, ...copelandSources, deusMachina,
     pipeline, binary, catalogReplay, inputSha256, companions,
   };
 }

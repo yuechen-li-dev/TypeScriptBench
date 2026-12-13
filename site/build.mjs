@@ -1,10 +1,14 @@
 import { appendFile, copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { adapters, adaptersFor } from "../harness/adapters.mjs";
+import { adaptersFor } from "../harness/adapters.mjs";
 import { suites, workloads } from "../harness/cases.mjs";
 import { copeland, dist, root } from "../harness/paths.mjs";
 import { execute, succeeded } from "../harness/process.mjs";
+import {
+  algorithmLanes, dotnetRuntimeUsed, laneFinding, machineCounts, mainLanes, median, sharedVersion,
+  statusLabels, summarizeLane,
+} from "./summary.mjs";
 
 const output = resolve(dist, "site");
 const compiled = resolve(dist, "dashboard.cjs");
@@ -15,27 +19,17 @@ const compilation = await execute(copeland(
 if (!succeeded(compilation)) {
   throw new Error(compilation.stderr || compilation.stdout || compilation.error);
 }
-await appendFile(compiled, "\nmodule.exports = { Page, Section, Runner, Metric, SuiteCard, SuiteIndex, SuiteTable, SuiteRow };\n");
-const { Page, Section, Runner, Metric, SuiteCard, SuiteIndex, SuiteTable, SuiteRow } = createRequire(import.meta.url)(compiled);
+await appendFile(compiled, "\nmodule.exports = { Page, Section, Runner, Metric, SuiteCard, SuiteIndex, SuiteTable, SuiteRow, Panel, DataTable };\n");
+const {
+  Page, Section, Runner, Metric, SuiteCard, SuiteIndex, SuiteTable, SuiteRow, Panel, DataTable,
+} = createRequire(import.meta.url)(compiled);
 
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (match) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[match]);
 const format = (milliseconds) => milliseconds.toFixed(milliseconds >= 100 ? 1 : 2);
 const formatSize = (size) => size.toLocaleString("en-US");
-const statuses = {
-  pass: "Pass", build_error: "Build failed", build_timeout: "Build timed out", unavailable: "Unavailable",
-  runtime_error: "Runtime error", timeout: "Timed out", protocol_error: "Invalid result protocol", wrong_result: "Wrong result",
-};
-
-function median(samples) {
-  const sorted = [...samples].sort((left, right) => left - right);
-  const middle = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 0) {
-    return (sorted[middle - 1] + sorted[middle]) / 2;
-  }
-  return sorted[middle];
-}
+const statuses = statusLabels;
 
 function lateBatches(report, row) {
   return row.reused.flatMap(({ batches }) => batches.slice(report.protocol.firstReportedTailBatch - 1));
@@ -179,42 +173,194 @@ function compare(workload, reports) {
     });
     const usable = observations.filter(({ speedup }) => speedup !== null);
     const speedup = usable.length === reports.length ? median(usable.map((item) => item.speedup)) : null;
-    comparisons.push({ id: adapter.id, observations, speedup });
+    comparisons.push({ id: adapter.id, name: adapter.name, observations, speedup });
   }
-  const extraSummaries = [...(workload.extraSummaries ?? [])];
-  if (workload.pairedSummary) extraSummaries.push(workload.pairedSummary);
   return {
     id: workload.id,
+    suite: workload.suite,
     name: workload.name,
-    summary: workload.summary,
-    tunedSummary: workload.tunedSummary,
-    extraSummaries,
+    native: workload.native ? { label: workload.native.label } : null,
+    algorithm: workload.algorithm ? { label: workload.algorithm.label } : null,
     comparisons,
   };
 }
 
-function renderComparison(comparison, laneIds, tunedSummary) {
-  const summary = tunedSummary ?? comparison.summary;
-  const cells = laneIds.map(id => {
-    if (tunedSummary && !tunedSummary.lanes[id]) {
-      return '<td aria-label="No separate variant measured">—</td>';
+function ratioCell(comparison, laneId, missingLabel) {
+  const result = comparison.comparisons.find((item) => item.id === laneId);
+  if (!result) {
+    return `<td class="absent" aria-label="${escape(missingLabel)}">—</td>`;
+  }
+  const { observations, speedup } = result;
+  if (speedup !== null) {
+    const samples = observations.map((item) => `VM ${item.replica} ${item.speedup.toFixed(2)}×`).join(" · ");
+    const tone = speedup >= 1 ? "faster" : "slower";
+    return `<td class="${tone}" title="${escape(samples)}"><strong>${speedup.toFixed(2)}×</strong></td>`;
+  }
+  const failures = observations.filter(({ status }) => status !== "pass");
+  if (failures.length === 0) {
+    return '<td aria-label="Below clock resolution or baseline unavailable">—</td>';
+  }
+  const label = failures.length === observations.length
+    ? statuses[failures[0].status] ?? failures[0].status
+    : `${observations.length - failures.length}/${observations.length} pass`;
+  return `<td class="failed">${escape(label)}</td>`;
+}
+
+function workloadRow(comparison) {
+  const cells = mainLanes.map(({ id }) => {
+    let missing = "Not run for this workload";
+    if (id.includes("native")) {
+      missing = "No Copeland-native implementation";
     }
-    const lane = summary?.lanes[id] ?? id;
-    const result = comparison.comparisons.find((item) => item.id === lane);
-    if (!result) {
-      if (summary?.lanes[id]) throw new Error(`Missing summary lane ${lane} for ${comparison.id}.`);
-      return '<td aria-label="Lane unavailable for this workload">—</td>';
-    }
-    const { observations, speedup } = result;
-    if (speedup !== null) {
-      const samples = observations.map((item) => `VM ${item.replica} ${item.speedup.toFixed(2)}×`).join(" · ");
-      return `<td title="${escape(samples)}"><strong>${speedup.toFixed(2)}×</strong></td>`;
-    }
-    const failures = observations.filter(({ status }) => status !== "pass");
-    const label = failures.length === 0 ? "—" : `${observations.length - failures.length}/${observations.length} pass`;
-    return `<td aria-label="${escape(failures.length ? label : "Below clock resolution or baseline unavailable")}">${escape(label)}</td>`;
+    return ratioCell(comparison, id, missing);
   }).join("");
-  return SuiteRow(comparison.id + ".html", escape(tunedSummary?.name ?? comparison.name), escape(summary?.label), cells);
+  let note = "";
+  if (comparison.native) {
+    note = `Copeland native uses ${comparison.native.label}`;
+  }
+  return SuiteRow(comparison.id + ".html", escape(comparison.name), escape(note), cells);
+}
+
+function algorithmRow(comparison) {
+  const cells = algorithmLanes.map(({ id }) => ratioCell(comparison, id, "Not measured")).join("");
+  const typescript = comparison.comparisons.find(({ id }) => id === "ts7-algorithm-node");
+  const copeland = comparison.comparisons.find(({ id }) => id === "copeland-algorithm-node");
+  let sameAlgorithm = '<td aria-label="Not available">—</td>';
+  if (typescript?.speedup && copeland?.speedup) {
+    const ratio = copeland.speedup / typescript.speedup;
+    sameAlgorithm = `<td class="${ratio >= 1 ? "faster" : "slower"}"><strong>${ratio.toFixed(2)}×</strong></td>`;
+  }
+  return SuiteRow(comparison.id + ".html", escape(comparison.name), escape(comparison.algorithm.label), cells + sameAlgorithm);
+}
+
+function mainTable(comparisons, groupBySuite) {
+  const head = '<th scope="col">Workload</th>' + mainLanes.map(({ label }) => `<th scope="col">${escape(label)}</th>`).join("");
+  let rows = "";
+  for (const suite of suites) {
+    const members = comparisons.filter(({ suite: id }) => id === suite.id);
+    if (members.length === 0) {
+      continue;
+    }
+    if (groupBySuite) {
+      rows += `<tr class="group"><th scope="rowgroup" colspan="${mainLanes.length + 1}"><a href="${escape(suiteHref(suite.id))}">Suite ${escape(suite.id)} · ${escape(suite.name)}</a></th></tr>`;
+    }
+    rows += members.map(workloadRow).join("");
+  }
+  return DataTable("Workload comparison",
+    "Late-batch speed relative to TypeScript 7 on Node (1.00×) on the same VM, median of two VMs. Higher is faster.",
+    head, rows);
+}
+
+function algorithmTable(comparisons) {
+  const members = comparisons.filter(({ algorithm }) => algorithm !== null);
+  if (members.length === 0) {
+    return "";
+  }
+  const head = '<th scope="col">Workload and algorithm change</th>'
+    + algorithmLanes.map(({ label }) => `<th scope="col">${escape(label)}</th>`).join("")
+    + '<th scope="col">Copeland vs TS 7, same algorithm</th>';
+  return DataTable("Improved algorithms in both dialects",
+    "Speed relative to the original TypeScript 7 version on Node. The last column compares the two improved versions directly.",
+    head, members.map(algorithmRow).join(""));
+}
+
+function findings(comparisons) {
+  const items = [];
+  const rows = [];
+  for (const lane of mainLanes) {
+    const summary = summarizeLane(lane.id, comparisons);
+    const sentence = laneFinding(lane, summary, comparisons.length);
+    if (sentence === null) {
+      continue;
+    }
+    items.push(`<li>${escape(sentence)}</li>`);
+    const medianCell = summary.median === null ? "—" : `${summary.median.toFixed(2)}×`;
+    const slowestCell = summary.slowest === null
+      ? "—"
+      : `${summary.slowest.speedup.toFixed(2)}× · ${escape(summary.slowest.name)}`;
+    rows.push(`<tr><th scope="row">${escape(lane.label)}</th><td>${summary.correct} / ${summary.attempted}</td>`
+      + `<td>${medianCell}</td><td>${summary.fasterThanTs7} / ${summary.timed}</td><td>${slowestCell}</td></tr>`);
+  }
+  const head = '<th scope="col">Lane</th><th scope="col">Correct results</th><th scope="col">Median vs TS 7</th>'
+    + '<th scope="col">Faster than TS 7</th><th scope="col">Slowest result</th>';
+  const table = DataTable("Lane summary",
+    "Computed from this run. Medians and counts cover workloads with correct results on both VMs.",
+    head, rows.join(""));
+  const intro = `<p>Every workload is ordinary code: loops over arrays, string scanning, records, a small HTTP service. `
+    + `Each result is checked against an independent reference implementation before it is timed. `
+    + `These statements are generated from this run's data.</p>`;
+  return Panel("Findings", intro, `<ul class="findings">${items.join("")}</ul>${table}`);
+}
+
+function setupRow(label, value) {
+  return `<tr><th scope="row">${escape(label)}</th><td>${value}</td></tr>`;
+}
+
+function listOrValue(values) {
+  if (values.length === 0) {
+    return "—";
+  }
+  return values.map(value => escape(value)).join("<br>");
+}
+
+function experimentalSetup(reports) {
+  const first = reports[0];
+  const versions = (read) => listOrValue(sharedVersion(reports, read));
+  const peer = (name) => versions(report => report.versions.peers?.[name]);
+  const copelandCommit = first.versions.copeland;
+  const benchmarkCommit = first.machine.commit;
+  const runtimes = sharedVersion(reports, report => dotnetRuntimeUsed(report.versions.dotnetRuntimes));
+  const clangLines = sharedVersion(reports, report => report.versions.cxx?.split("\n")[0]);
+  const toolchainRows = [
+    setupRow("TypeScriptBench", link(`https://github.com/yuechen-li-dev/TypeScriptBench/commit/${benchmarkCommit}`, benchmarkCommit.slice(0, 12))),
+    setupRow("Copeland", link(`https://github.com/yuechen-li-dev/Copeland/commit/${copelandCommit}`, copelandCommit.slice(0, 12))),
+    setupRow("TypeScript", versions(report => report.versions.typescript)),
+    setupRow("Node.js", versions(report => report.versions.node)),
+    setupRow("V8", versions(report => report.versions.v8)),
+    setupRow(".NET SDK", versions(report => report.versions.dotnetSdk)),
+    setupRow(".NET runtime", `${listOrValue(runtimes)} <small>(newest installed 10.0 patch; net10.0 apps roll forward to it by default)</small>`),
+    setupRow("TSPack", versions(report => report.versions.tspack)),
+    setupRow("ScriptC", peer("scriptc")),
+    setupRow("Perry", peer("@perryts/perry")),
+    setupRow("GEA", `compiler ${peer("@geastack/compiler")} · core ${peer("@geastack/core")} · host ${peer("@geastack/host")}`),
+    setupRow("Clang (GEA backend)", listOrValue(clangLines)),
+    setupRow("MachinaLayout (DeusMachina)", versions(report => report.versions.machinalayout)),
+  ].join("");
+  const cpuRows = machineCounts(reports, "cpu")
+    .map(([cpu, count]) => `${escape(cpu)} <small>(${count} reports)</small>`).join("<br>");
+  const imageReports = reports.map(report => ({
+    machine: { image: `${report.machine.runnerImage} ${report.machine.runnerImageVersion}` },
+  }));
+  const imageRows = machineCounts(imageReports, "image")
+    .map(([image, count]) => `${escape(image)} <small>(${count} reports)</small>`).join("<br>");
+  const protocol = first.protocol;
+  const machineRows = [
+    setupRow("Runner", `GitHub-hosted ubuntu-24.04, ${escape(first.machine.platform)}/${escape(first.machine.arch)}, ${versions(report => report.machine.logicalCpus)} logical CPUs`),
+    setupRow("Runner image", imageRows),
+    setupRow("CPU models seen", cpuRows),
+    setupRow("Kernel", versions(report => report.machine.osRelease)),
+    setupRow("Replicas", `Every workload runs on two separate VMs; each ratio is the median of the two same-VM comparisons. ${reports.length} reports in this run.`),
+    setupRow("Timing", `${protocol.freshTrials} fresh processes per size for time to first result; ${protocol.reusedTrials} reused processes × ${protocol.batches} batches, of which batches ${protocol.firstReportedTailBatch}–${protocol.batches} are reported (late batches).`),
+    setupRow("Correctness", "Every lane's digest is checked against an independent JavaScript reference for every checked size and seed before any timing is reported."),
+    setupRow("CI run", link(`https://github.com/yuechen-li-dev/TypeScriptBench/actions/runs/${first.machine.githubRun}`, first.machine.githubRun)),
+  ].join("");
+  const intro = "<p>Every version below is read from the run's own reports. Hosted runners vary in hardware between runs, so compare ratios within a run rather than across runs.</p>";
+  const tables = `<div class="table-scroll"><table class="setup-table"><caption>Toolchains</caption><tbody>${toolchainRows}</tbody></table></div>`
+    + `<div class="table-scroll"><table class="setup-table"><caption>Machines and protocol</caption><tbody>${machineRows}</tbody></table></div>`;
+  return Panel("Experimental setup", intro, tables);
+}
+
+function reproduce(report) {
+  const commands = [
+    "tspack sync",
+    "npm ci --prefix tools/peers --ignore-scripts --no-audit --no-fund",
+    "npm rebuild --prefix tools/peers scriptc",
+    "BENCH_CASE=mandelbrot tspack run benchmark",
+    "tspack run dashboard",
+  ].join("\n");
+  const readme = link(sourceRoot(report) + "/README.md#reproduce", "full instructions");
+  const body = `<p>Fork the repository, install the pinned toolchains, and run any workload. See the ${readme}.</p><pre>${escape(commands)}</pre>`;
+  return Panel("Reproduce", "", body);
 }
 
 async function renderHostedDashboard(directory) {
@@ -231,7 +377,7 @@ async function renderHostedDashboard(directory) {
   await mkdir(rawDir, { recursive: true });
   const comparisons = new Map();
   const methodology = link(sourceRoot(reports[0]) + "/README.md#measurement", "Methodology");
-  const allSuites = link("index.html", "All suites");
+  const allSuites = link("index.html", "Overview");
   for (const workload of workloads) {
     const replicas = reports.filter(({ workload: candidate }) => candidate.id === workload.id)
       .sort((left, right) => left.replica - right.replica);
@@ -272,30 +418,21 @@ async function renderHostedDashboard(directory) {
       Page(escape(`Suite ${workload.suite} · ${workload.name}`), escape(workload.description), links, sections));
   }
 
-  const shortNames = {
-    "ts7-node": "TS 7 · Node", "copeland-node": "Copeland · Node", "copeland-dotnet": "Copeland · RyuJIT",
-    scriptc: "ScriptC", perry: "Perry", gea: "GEA",
-  };
+  const all = [...comparisons.values()];
   const runLinks = [
     link("suite-results.json", "Comparison data"),
     methodology,
     link(`https://github.com/yuechen-li-dev/TypeScriptBench/actions/runs/${machine.githubRun}`, "CI run"),
   ].join("");
-  const note = '<p class="method-note">Each ratio is the median of two comparisons against Node on the same VM. A dash indicates an unmeasured variant, a result below the clock threshold, or a missing baseline. Select a workload to see exact timings, build outcomes, sources and raw samples.</p>';
+  const legend = '<p class="method-note">Copeland ported is the TypeScript source with only the changes the Copeland dialect forces, checked by tools/check-ports.mjs. Copeland native uses Copeland-exclusive constructs and is included only where it beats the port on at least one backend. A dash means the lane does not apply; a status means the lane ran and failed. Select a workload for exact timings, build output, sources and raw samples.</p>';
   for (const suite of suites) {
-    const suiteLanes = new Set(suite.workloads.flatMap(workload => adaptersFor(workload).map(({ id }) => id)));
-    const laneIds = adapters.map(({ id }) => id).filter(id => suiteLanes.has(id));
-    const columns = laneIds.map(id => `<th scope="col">${escape(shortNames[id])}</th>`).join("");
-    const rows = suite.workloads.map(({ id }) => {
-      const comparison = comparisons.get(id);
-      const variants = comparison.tunedSummary
-        ? [comparison.tunedSummary, ...comparison.extraSummaries]
-        : comparison.extraSummaries;
-      return renderComparison(comparison, laneIds) + variants.map(summary => renderComparison(comparison, laneIds, summary)).join("");
-    }).join("");
+    const members = all.filter(({ suite: id }) => id === suite.id);
+    const contents = Panel("Workloads", "", mainTable(members, false) + legend)
+      + (members.some(({ algorithm }) => algorithm !== null)
+        ? Panel("Same improved algorithm in both dialects", "", algorithmTable(members))
+        : "");
     await writeFile(resolve(output, suiteHref(suite.id)),
-      Page(escape(`Suite ${suite.id} · ${suite.name}`), escape(suite.description), allSuites + runLinks,
-        SuiteTable(columns, rows) + note));
+      Page(escape(`Suite ${suite.id} · ${suite.name}`), escape(suite.description), allSuites + runLinks, contents));
   }
 
   const cards = suites.map(suite => {
@@ -303,11 +440,23 @@ async function renderHostedDashboard(directory) {
     return SuiteCard(escape(suiteHref(suite.id)), escape(`Suite ${suite.id}`), escape(suite.name),
       escape(suite.description), `${count} ${count === 1 ? "workload" : "workloads"}`);
   }).join("");
+  const algorithmIntro = "<p>Where a faster algorithm exists, it is written in both dialects, so the comparison stays like for like.</p>";
+  const front = findings(all)
+    + Panel("All workloads", "", mainTable(all, true) + legend)
+    + Panel("Same improved algorithm in both dialects", algorithmIntro, algorithmTable(all))
+    + experimentalSetup(reports)
+    + reproduce(reports[0])
+    + Panel("Suites", "", SuiteIndex(cards));
   await writeFile(resolve(output, "index.html"),
-    Page("Benchmark suites", "Compare TypeScript compilers and runtimes across two Linux replicas.", runLinks, SuiteIndex(cards)));
+    Page("How fast are the TypeScript-to-native compilers, really?",
+      "TypeScript 7 on Node, Copeland to JavaScript and .NET, and three compilers that turn TypeScript into native code, on the same ordinary workloads.",
+      runLinks, front));
+  const laneSummaries = mainLanes.map(lane => summarizeLane(lane.id, all));
   await writeFile(resolve(output, "suite-results.json"), JSON.stringify({
-    schemaVersion: 2, run: machine.githubRun, revision: machine.commit, copeland: versions.copeland,
-    comparisons: [...comparisons.values()],
+    schemaVersion: 3, run: machine.githubRun, revision: machine.commit, copeland: versions.copeland,
+    lanes: { main: mainLanes, algorithm: algorithmLanes },
+    laneSummaries,
+    comparisons: all,
   }, null, 2) + "\n");
 }
 
