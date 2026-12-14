@@ -363,9 +363,15 @@ them:
 - **Closures and array methods**: explicit `capture` closures and a loop for
   composition, one `collect` block for the map/filter/flatMap pipeline,
   `SortedByDescending` and `Count`.
+- **JSON orders**: the interfaces become records, `JSON.stringify` becomes
+  `jsonEncode(value)!` and `JSON.parse(text) as Order[]` becomes the checked
+  `jsonDecode<Order[]>(text)!`. Records list their fields in the same order as
+  the TypeScript object literals, so the encoded text is byte-identical to
+  `JSON.stringify` and the digest needs no adapter. The `filter` becomes a
+  `collect` block, the `Map` rollup a `MutableMap`, and the comparator sort
+  stable `SortedBy` plus `Top`.
 
-JSON orders needs JSON, which Copeland does not have yet. Suite 06
-results are summarized separately from the headline findings. The [idiomatic oracle](workloads/idiomatic/oracle.mjs) computes every
+Suite 06 results are summarized separately from the headline findings. The [idiomatic oracle](workloads/idiomatic/oracle.mjs) computes every
 digest with a different method from the timed source (tagged arrays instead
 of classes, the closed form for tree node counts, word indices instead of a
 regex and a `Map`, plain loops instead of array methods). Sizes are set so
